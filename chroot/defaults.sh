@@ -465,8 +465,9 @@ for p in s.get("plugins", []):
     if not any(q.get("id") == p["id"] for q in plugins):
         plugins.append(p)
 for key in ("disabledPlugins", "cloneSourceRestores"):
-    have = d.setdefault(key, [])
-    have.extend(x for x in s.get(key, []) if x not in have)
+    add = [x for x in s.get(key, []) if x not in d.get(key, [])]
+    if add:
+        d.setdefault(key, []).extend(add)
 json.dump(d, open(path, "w"), indent=2, ensure_ascii=False)
 open(path, "a").write("\n")
 PY

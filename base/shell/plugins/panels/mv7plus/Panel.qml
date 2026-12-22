@@ -194,9 +194,8 @@ Panel {
   }
 
   function moveCursor(dy) {
-    var i = cursorRows.indexOf(cursorRow)
-    if (i < 0) i = 1
-    cursorRow = cursorRows[Math.max(0, Math.min(cursorRows.length - 1, i + dy))]
+    var rows = cursorRows.map(function(row) { return SectionCursor.section(row) })
+    cursorRow = SectionCursor.step(rows, { section: cursorRow, index: 0 }, dy).section
     if (cursorRow === "mute" && panelFlick) panelFlick.contentY = 0
   }
 

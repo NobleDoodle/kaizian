@@ -369,7 +369,7 @@ Item {
   }
 
   function down() {
-    // No progress status here — the greyed icon and hero line already convey
+    // No progress status here — the grayed icon and hero line already convey
     // the optimistic off; only surface a message if the command fails.
     _desired = 0
     runAction(["tailscale", "down"])

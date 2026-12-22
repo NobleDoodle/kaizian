@@ -209,12 +209,12 @@ Item {
   readonly property real textBlock:
       headline.height + (hasBody ? column.spacing + bodyBox.height : 0)
 
-  // The same block at its two-line height: the icon is centred on this so a
+  // The same block at its two-line height: the icon is centered on this so a
   // body opening on hover does not walk it down the card.
   readonly property real restingBlock:
       headline.height + (hasBody ? column.spacing + bodyBox.restHeight : 0)
 
-  // A block shorter than the mark is centred against it, measured at rest.
+  // A block shorter than the mark is centered against it, measured at rest.
   readonly property real textOffset: Math.max(0, (thumb.height - restingBlock) / 2)
 
   readonly property real fixedHeight: plate.borderTop + plate.borderBottom
@@ -270,7 +270,7 @@ Item {
 
     Row {
       id: layout
-      // Top-anchored: centred content would slide up as the card grows.
+      // Top-anchored: centered content would slide up as the card grows.
       // Always measure at targetWidth so cards collapsed behind a wider or
       // narrower front card keep a stable wrapped height across deck motion.
       anchors { left: parent.left; top: parent.top
@@ -389,8 +389,8 @@ Item {
           asynchronous: true
           // A sender may write each picture to the same path (cover art, say).
           cache: !(thumb.photo && thumb.best.indexOf("file:") === 0)
-          // A one-colour icon is brightened to a silhouette and tinted with the
-          // theme's text colour, keeping its anti-aliased edge. A photo is
+          // A one-color icon is brightened to a silhouette and tinted with the
+          // theme's text color, keeping its anti-aliased edge. A photo is
           // rounded like the card, only when the theme rounds at all.
           readonly property bool rounded: thumb.photo && Style.cornerRadius > 0
           opacity: thumb.mono ? 0.85 : 1

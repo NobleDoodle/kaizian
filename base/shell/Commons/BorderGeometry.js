@@ -1,24 +1,19 @@
 .pragma library
-
-function clamp(value, min, max) {
-  var n = Number(value)
-  if (!isFinite(n)) return min
-  return Math.max(min, Math.min(max, n))
-}
+.import "Numbers.js" as Numbers
 
 function clampAlpha(value) {
-  return clamp(value, 0, 1)
+  return Numbers.clamp(value, 0, 1)
 }
 
 function padHex(value) {
-  var n = clamp(Math.round(Number(value)), 0, 255)
+  var n = Numbers.clamp(Math.round(Number(value)), 0, 255)
   var h = n.toString(16)
   return h.length < 2 ? "0" + h : h
 }
 
 function qmlHexColor(rgb, alphaByte) {
   var rgbPart = String(rgb || "").replace(/^#/, "")
-  var a = clamp(Math.round(Number(alphaByte)), 0, 255)
+  var a = Numbers.clamp(Math.round(Number(alphaByte)), 0, 255)
 
   if (typeof Qt !== "undefined" && Qt.rgba && rgbPart.length >= 6) {
     return Qt.rgba(

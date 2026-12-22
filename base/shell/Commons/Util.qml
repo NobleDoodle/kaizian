@@ -1,6 +1,8 @@
 pragma Singleton
 import Quickshell
 import QtQuick
+import "Numbers.js" as Numbers
+import "ShellWords.js" as ShellWords
 
 // Shared utility helpers used across plugins. Pure functions only — no
 // state. Anything stateful belongs on Color, Style, or a service.
@@ -19,9 +21,7 @@ QtObject {
   }
 
   function clamp(value, min, max) {
-    var n = Number(value)
-    if (!isFinite(n)) return min
-    return Math.max(min, Math.min(max, n))
+    return Numbers.clamp(value, min, max)
   }
 
   function clampAlpha(value) {
@@ -89,7 +89,7 @@ QtObject {
   // Single-quote a string for bash. The replace handles embedded single
   // quotes by closing, escaping, and re-opening the literal.
   function shellQuote(value) {
-    return "'" + String(value || "").replace(/'/g, "'\\''") + "'"
+    return ShellWords.quote(value)
   }
 
   function execDetached(command) {
@@ -112,6 +112,15 @@ QtObject {
   // another binary in its place.
   function trustedArgv(argv) {
     return ["/usr/bin/env", "-u", "MALLOC_CONF", "PATH=/usr/local/bin:/usr/bin:/bin"].concat(argv)
+  }
+
+  // A plugin manifest's Kaizian metadata (clonedFrom, capabilities, ...): its
+  // `kaizian` object, or `omarchy` for a third-party Omarchy plugin (2F).
+  // Null when it has neither.
+  function manifestMetadata(manifest) {
+    if (!isPlainObject(manifest)) return null
+    if (isPlainObject(manifest.kaizian)) return manifest.kaizian
+    return isPlainObject(manifest.omarchy) ? manifest.omarchy : null
   }
 
   function isPlainObject(value) {

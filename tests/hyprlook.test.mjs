@@ -2,15 +2,10 @@
 // (Style.qml, and through it the lock screen's side panel, Alt-Tab and the dock).
 //   node --test tests/hyprlook.test.mjs
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
 import { test } from "node:test"
-import vm from "node:vm"
+import { loadQmlJs } from "./lib/qml-js.mjs"
 
-const source = readFileSync(new URL("../base/shell/Commons/HyprLook.js", import.meta.url), "utf8")
-  .replace(/^\.pragma library\s*/m, "")
-const look = {}
-vm.createContext(look)
-vm.runInContext(source, look, { filename: "HyprLook.js" })
+const look = loadQmlJs(new URL("../base/shell/Commons/HyprLook.js", import.meta.url))
 
 // What `hyprctl -j --batch` prints: pretty JSON objects separated by blank lines.
 const answer = (option, field, value) => JSON.stringify({ option, [field]: value, set: true }, null, 2)

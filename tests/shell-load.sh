@@ -16,10 +16,11 @@ for tool in sway quickshell; do
   command -v "$tool" >/dev/null 2>&1 || { echo "skip: $tool is not installed"; exit 0; }
 done
 
-scratch=$(mktemp -d)
+scratch=$(mktemp -d -t kz-shell.XXXXXX)
 [[ ${1:-} == --keep ]] && echo "scratch: $scratch" || trap 'rm -rf "$scratch"' EXIT
 mkdir -p "$scratch/home" "$scratch/kaizian"
 mkdir -m 700 "$scratch/run"
+printf '\x89PNG\r\n\x1a\n' >"$scratch/still.png"
 # KAIZIAN_PATH as a package installs it: base/ with the plugins beside the shell.
 for entry in "$repo"/base/*; do ln -s "$entry" "$scratch/kaizian/"; done
 # Kaizian's plugins, plus the fixtures in tests/fixtures/shell-plugins, which the
@@ -28,14 +29,14 @@ mkdir "$scratch/kaizian/plugins"
 for plugin in "$repo"/plugins/*/ "$repo"/tests/fixtures/shell-plugins/*/; do
   ln -s "${plugin%/}" "$scratch/kaizian/plugins/"
 done
-mkdir -p "$scratch/home/.config/kaizian"
+mkdir -p "$scratch/home/.config/kaizian" "$scratch/home/.local/state/kaizian/current"
 jq '.plugins += [{id: "org.kaizian.test-auth", word: "configured"}]' "$repo/base/config/kaizian/shell.json" \
   >"$scratch/home/.config/kaizian/shell.json"
 
 shell_qml="$repo/base/shell/shell.qml"
 cat >"$scratch/inner.sh" <<INNER
 #!/bin/bash
-QT_QPA_PLATFORM=wayland KAIZIAN_PATH="$scratch/kaizian" \
+QT_QPA_PLATFORM=wayland KAIZIAN_PATH="$scratch/kaizian" KAIZIAN_SESSION_ID=kz-shell-load \
   quickshell --no-duplicate -p "$shell_qml" >"$scratch/shell.log" 2>&1 &
 shell=\$!
 ready=false
@@ -52,6 +53,9 @@ for id in ${KAIZIAN_SUMMON:-}; do
   sleep 2
   timeout 5 quickshell ipc -p "$shell_qml" call shell hide "\$id" >/dev/null 2>&1
 done
+timeout 5 quickshell ipc -p "$shell_qml" call shell switchBackground "$scratch/still.png" >"$scratch/switch" 2>&1
+sleep 1
+timeout 5 quickshell ipc -p "$shell_qml" call shell selectedBackground >>"$scratch/switch" 2>&1
 timeout 5 quickshell ipc -p "$shell_qml" call shell toggleBarTransparency >"$scratch/toggle" 2>/dev/null
 sleep 1
 kill \$shell; wait \$shell
@@ -61,6 +65,8 @@ chmod +x "$scratch/inner.sh"
 printf 'output HEADLESS-1 resolution 1920x1080\nexec %s\n' "$scratch/inner.sh" >"$scratch/sway.conf"
 
 env -i PATH=/usr/bin:/bin LANG=C.UTF-8 HOME="$scratch/home" XDG_RUNTIME_DIR="$scratch/run" \
+    XDG_CONFIG_HOME="$scratch/home/.config" XDG_DATA_HOME="$scratch/home/.local/share" \
+    XDG_STATE_HOME="$scratch/home/.local/state" XDG_CACHE_HOME="$scratch/home/.cache" \
   DBUS_SYSTEM_BUS_ADDRESS=unix:path=/nonexistent WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 \
   WLR_RENDERER=pixman timeout 90 sway -c "$scratch/sway.conf" >"$scratch/sway.log" 2>&1
 
@@ -107,6 +113,19 @@ if [[ $(grep -o 'test-auth overlay: service .*' <<<"$log" | tail -1) == "test-au
   echo "ok - an authentication service's overlay is handed its facade, never the service"
 else
   echo "not ok - the test overlay was handed: $(grep -o 'test-auth overlay: service .*' <<<"$log" | tr '\n' ' ')"
+  failed=1
+fi
+if [[ $(tr '\n' ' ' <"$scratch/switch") == "ok $scratch/still.png " ]] \
+   && [[ $(readlink "$scratch/home/.local/state/kaizian/current/background") == "$scratch/still.png" ]]; then
+  echo "ok - switchBackground takes the still and moves the link"
+else
+  echo "not ok - switchBackground: $(tr '\n' ' ' <"$scratch/switch"), link $(readlink "$scratch/home/.local/state/kaizian/current/background")"
+  failed=1
+fi
+if [[ $(cat "$scratch/home/.local/state/kaizian/background-intro.session-id" 2>/dev/null) == kz-shell-load ]]; then
+  echo "ok - a new login writes the session marker"
+else
+  echo "not ok - the session marker is '$(cat "$scratch/home/.local/state/kaizian/background-intro.session-id" 2>/dev/null)'"
   failed=1
 fi
 exit "$failed"

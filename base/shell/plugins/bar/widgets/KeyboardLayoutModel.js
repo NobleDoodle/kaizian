@@ -82,7 +82,7 @@ function eventKeyboardName(event) {
 // is keyboards, which is what the rest of this file can then assume.
 //
 // Missing a name here costs the accuracy the seat had before, never a keyboard:
-// anything unrecognised stays in the list.
+// anything unrecognized stays in the list.
 var UNTYPED_KEYBOARDS = /^(hl-virtual-keyboard|power-button|sleep-button|lid-switch|video-bus)|(-wmi-hotkeys|-wireless-radio-control)(-\d+)?$/
 
 function isTypedKeyboard(name) {

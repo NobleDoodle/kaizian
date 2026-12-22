@@ -340,7 +340,7 @@ Ui.SectionBody {
 
               width: bar.span * Math.max(0, Number(modelData.bytes))
               height: parent.height
-              color: Ui.Palette.sliceColour(index)
+              color: Ui.Palette.sliceColor(index)
             }
           }
 
@@ -350,7 +350,7 @@ Ui.SectionBody {
             visible: slices.length === 0
             width: bar.span * Math.max(0, Number(space.used))
             height: parent.height
-            color: Ui.Palette.sliceColour(0)
+            color: Ui.Palette.sliceColor(0)
           }
 
           // Whatever the named slices do not account for is free.
@@ -392,7 +392,7 @@ Ui.SectionBody {
                 height: Style.space(10)
                 radius: Style.space(2)
                 color: modelData.free === true ? Ui.Palette.shade(0.12)
-                     : Ui.Palette.sliceColour(index)
+                     : Ui.Palette.sliceColor(index)
               }
 
               Text {
