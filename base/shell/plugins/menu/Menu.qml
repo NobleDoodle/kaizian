@@ -347,11 +347,6 @@ Item {
     return root.items[id] || null
   }
 
-  // ------------------------------------------------------------------
-  // JSONC → normalized item array. Mirrors the bash bin's jq pipeline so
-  // the on-disk authoring format stays untouched.
-  // ------------------------------------------------------------------
-
   function parseCatalog(raw) {
     try {
       var parsed = JSON.parse(raw || "{}")

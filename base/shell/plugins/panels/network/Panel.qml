@@ -1301,9 +1301,9 @@ Panel {
     onPressed: function(b) {
       if (root.opened) root.close()
       // open() is enough: onOpenedChanged runs refresh(true), which defers the
-      // PHY scan past the first frame. The bare refresh() that used to follow
-      // took the no-scan branch and set scannerEnabled synchronously, undoing
-      // that deferral and stalling the open on NetworkManager's AP flood.
+      // PHY scan past the first frame. A bare refresh() here would take the
+      // no-scan branch and set scannerEnabled synchronously, undoing that
+      // deferral and stalling the open on NetworkManager's AP flood.
       else root.open()
     }
   }
@@ -1613,10 +1613,9 @@ Panel {
           columnSpacing: Style.space(20)
           rowSpacing: Style.spacing.labelGap
 
-          // Always mounted: these two used to appear a beat after the panel
-          // opened, once the first probe returned, shoving everything below
-          // them down. They now hold their place and read "--" until there is
-          // a sample, and while the internet is out of reach.
+          // Always mounted, so nothing below them moves when the first probe
+          // returns: they read "--" until there is a sample, and while the
+          // internet is out of reach.
           InfoLabel { text: Commons.I18n.t("network.ping") }
           DetailValue {
             text: root.formatPingLatency(root.internetPingLatency)

@@ -358,7 +358,7 @@ QtObject {
     if (inBar(id)) return ""
     var config = shellConfigProvider ? shellConfigProvider() : null
     // Enabling a source whose clone is active switches back to the built-in,
-    // which is the owner's call, not an unattended caller's.
+    // which is the user's call, not an unattended caller's.
     if (findRelativeBarLocation(config, id, "").found) return ""
     // The manifest scan is a subprocess and IPC answers before it returns, so
     // an id it has not reached yet is not one that does not exist.

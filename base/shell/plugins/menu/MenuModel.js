@@ -126,9 +126,8 @@ function mergeMenuSources(defaultItems, userItems, rootLabel) {
 // assign in one go. They must never write into the maps they are handed: those
 // live in QML `var` properties, and an in-place write into such an object is
 // occasionally dropped by the engine — the key lands with an undefined value.
-// A lost write used to leave an id in itemOrder with no item behind it, and
-// the next merge then kept that orphan and appended a second row for the same
-// app, so the launcher listed it twice (and again on every later rescan).
+// A lost write leaves an id in itemOrder with no item behind it, and the next
+// merge would keep that orphan and append a second row for the same app.
 
 // Swaps every app row for the current set. Rows keep the order they arrive in;
 // ids already claimed (including duplicate desktop ids) are listed once.
