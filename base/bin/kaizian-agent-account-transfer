@@ -160,17 +160,11 @@ def validate(payload: Any) -> None:
       raise accounts.AccountError("Invalid active account in transfer")
 
 
+# Its temporary file is named for this process, so a copy killed midway leaves
+# one that cleanup_transfers knows to remove.
 def write_json(path: Path, data: Any) -> None:
   path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-  prefix = f".account-copy-{os.getpid()}-{accounts.process_start(os.getpid())}-"
-  fd, tmp = tempfile.mkstemp(prefix=prefix, dir=str(path.parent))
-  try:
-    with os.fdopen(fd, "w", encoding="utf-8") as handle:
-      json.dump(data, handle)
-    os.chmod(tmp, 0o600)
-    os.replace(tmp, path)
-  finally:
-    Path(tmp).unlink(missing_ok=True)
+  accounts.write_private(path, json.dumps(data), prefix=f".account-copy-{os.getpid()}-{accounts.process_start(os.getpid())}-")
 
 
 def file_path(provider: str, home: Path, name: str) -> Path:
