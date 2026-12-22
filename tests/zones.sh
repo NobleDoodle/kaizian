@@ -48,7 +48,8 @@ echo '{"x":960,"y":540}' >"$T/cursor.json"
 zones() { PATH="$T/bin:/usr/bin:/bin" HYPRLAND_INSTANCE_SIGNATURE="${ZONES_HIS:-}" XDG_STATE_HOME="$T/state" XDG_CONFIG_HOME="$T/config" XDG_RUNTIME_DIR="$T/run" "$REPO/bin/kaizian-zones" "$@"; }
 mkdir -p "$T/run"
 shown() { cat "$T/shell.log" 2>/dev/null; : >"$T/shell.log"; }
-cursor() { echo "{\"x\":$1,\"y\":$2}" >"$T/cursor.json"; }
+# Written whole and moved in place: a watcher reading it mid-write would see half a position.
+cursor() { echo "{\"x\":$1,\"y\":$2}" >"$T/cursor.json.new" && mv "$T/cursor.json.new" "$T/cursor.json"; }
 # Workspace 1 is in Floating mode, as Super + L leaves it; 3 is not.
 mkdir -p "$T/state/kaizian/workspace-layouts"
 echo 'o.workspace_mode({ workspace = "1", mode = "floating" })' >"$T/state/kaizian/workspace-layouts/1.lua"
