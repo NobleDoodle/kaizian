@@ -6,11 +6,16 @@ set -uo pipefail
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 m=$(mktemp -d -t kz-shell.XXXXXX)
 trap 'rm -rf "$m"' EXIT
+mkdir -m 700 "$m/run"
 failures=0
 is() { if [[ $2 == "$3" ]]; then echo "ok    $1"; else echo "FAIL  $1: expected [$2], got [$3]"; failures=$((failures + 1)); fi; }
 
 cfg=$m/home/.config/kaizian
-migrate() { (cd "$REPO" && HOME="$m/home" XDG_CONFIG_HOME="$m/home/.config" bash -euo pipefail base/migrations/0024.sh 2>&1); }
+migrate() {
+  (cd "$REPO" && env -i PATH=/usr/bin:/bin HOME="$m/home" XDG_CONFIG_HOME="$m/home/.config" \
+    XDG_DATA_HOME="$m/home/.local/share" XDG_STATE_HOME="$m/home/.local/state" XDG_CACHE_HOME="$m/home/.cache" \
+    XDG_RUNTIME_DIR="$m/run" bash -euo pipefail base/migrations/0024.sh 2>&1)
+}
 old=io.github.nobledoodle.buoybar
 
 mkdir -p "$cfg/layouts"

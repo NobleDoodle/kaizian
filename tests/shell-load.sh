@@ -65,6 +65,8 @@ chmod +x "$scratch/inner.sh"
 printf 'output HEADLESS-1 resolution 1920x1080\nexec %s\n' "$scratch/inner.sh" >"$scratch/sway.conf"
 
 env -i PATH=/usr/bin:/bin LANG=C.UTF-8 HOME="$scratch/home" XDG_RUNTIME_DIR="$scratch/run" \
+    XDG_CONFIG_HOME="$scratch/home/.config" XDG_DATA_HOME="$scratch/home/.local/share" \
+    XDG_STATE_HOME="$scratch/home/.local/state" XDG_CACHE_HOME="$scratch/home/.cache" \
   DBUS_SYSTEM_BUS_ADDRESS=unix:path=/nonexistent WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 \
   WLR_RENDERER=pixman timeout 90 sway -c "$scratch/sway.conf" >"$scratch/sway.log" 2>&1
 
