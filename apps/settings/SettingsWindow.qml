@@ -1616,8 +1616,8 @@ Item {
       || command === "packages" || command === "apps" || command === "usage"
       || command === "themesync" || command === "icons"
       || command === "about"
-      // Opening an editor changes nothing until the editor is closed.
-      || command === "hosts"
+      // Opening an editor, or a terminal for an install, changes nothing until it is closed.
+      || command === "hosts" || command === "lockscreen"
       // Brightness is the screen in front of you and nothing this window holds.
       || command === "display"
   }

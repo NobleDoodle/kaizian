@@ -29,7 +29,7 @@ lockscreen_state() {
   # One reply per file, all asked at once: sixteen in a row is two seconds.
   for k in status designs monitors favorites followTheme rotateDesigns ownerMessage openAs \
            barIcon clockFormat inputMonitor bootShutdown bootClock avatar \
-           lockOnKeyRemoval wakeOnKeyInsert clipSpeed clipWallpaper; do
+           lockOnKeyRemoval wakeOnKeyInsert clipSpeed clipWallpaper video sting; do
     lockscreen_get "$k" > "$dir/$k" &
   done
   wait
@@ -63,6 +63,8 @@ lockscreen_state() {
     --arg wakeOnKeyInsert "$(r wakeOnKeyInsert)" \
     --arg clipSpeed "$(r clipSpeed)" \
     --arg clipWallpaper "$(r clipWallpaper)" \
+    --arg video "$(r video)" \
+    --arg sting "$(r sting)" \
     '{ available: true, status: $status[0], designs: $designs[0], monitors: $monitors[0],
        backgroundPath: $backgroundPath,
        favorites: ($favorites | split("\n") | map(select(length > 0))),
@@ -71,7 +73,9 @@ lockscreen_state() {
        clock: $clock, inputMonitor: $inputMonitor,
        bootShutdown: $bootShutdown, bootClock: $bootClock, avatar: $avatar,
        lockOnKeyRemoval: ($lockOnKeyRemoval == "on"), wakeOnKeyInsert: ($wakeOnKeyInsert == "on"),
-       clipSpeed: ($clipSpeed | tonumber? // 1), clipWallpaper: ($clipWallpaper == "on") }'
+       clipSpeed: ($clipSpeed | tonumber? // 1), clipWallpaper: ($clipWallpaper == "on"),
+       video: (if $video == "none" then "" else $video end),
+       sting: (if $sting == "none" then "" else $sting end) }'
   rm -rf "$dir"
 }
 
@@ -96,6 +100,11 @@ lockscreen_cmd() {
     state) lockscreen_state ;;
     status) lockscreen_status ;;
     call) shift; lockscreen_call "$@" ;;
-    *) die "usage: omacontrol lockscreen state | status | call <function> [args...]" ;;
+    # Video designs, clip designs and the unlock clip need Qt's multimedia module; the
+    # shell loads it at start, hence the restart. In a terminal: it asks for a password.
+    install-multimedia)
+      setsid -f kaizian-launch-floating-terminal-with-presentation \
+        "kaizian-pkg-add qml6-module-qtmultimedia && kaizian restart shell" >/dev/null 2>&1 ;;
+    *) die "usage: omacontrol lockscreen state | status | call <function> [args...] | install-multimedia" ;;
   esac
 }

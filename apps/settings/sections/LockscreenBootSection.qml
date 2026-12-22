@@ -152,13 +152,6 @@ Ui.SectionBody {
     }
 
     Ui.ActionRow {
-      label: "More settings"
-      description: "The unlock clip and video wallpapers."
-      buttonText: "Open"
-      onTriggered: page.app.lockscreenCall("exploreTab", ["settings"])
-    }
-
-    Ui.ActionRow {
       label: "Check this install"
       description: "Looks for what the lock screen needs, in a terminal, and offers the fixes."
       buttonText: "Check"

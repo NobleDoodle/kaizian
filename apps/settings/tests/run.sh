@@ -597,6 +597,8 @@ case \$1 in
   useBoot|setBootResync|setFido2Enabled|setClipSpeed|doctor) echo ok ;;
   clipSpeed) echo 1.5 ;;
   clipWallpaper) echo on ;;
+  video) echo none ;;
+  sting) echo /home/u/Videos/door.mp4 ;;
   *) echo "" ;;
 esac
 SH
@@ -606,7 +608,11 @@ is "status alone, with the phase and the rebuild switch" '["password","snapshot:
   "$(om lockscreen status | jq -c '[.bootPhase, .bootPhaseTarget, .bootApplying, .bootResync]')"
 is "the whole page carries it too" '["password","Aurora"]' \
   "$(om lockscreen state | jq -c '[.status.bootPhase, .designs[0].name]')"
-is "the clip speed and the clip as wallpaper" '[1.5,true]' "$(om lockscreen state | jq -c '[.clipSpeed, .clipWallpaper]')"
+is "the clip speed, the clip as wallpaper, no Motion video and the unlock clip" '[1.5,true,"","/home/u/Videos/door.mp4"]' \
+  "$(om lockscreen state | jq -c '[.clipSpeed, .clipWallpaper, .video, .sting]')"
+om lockscreen install-multimedia
+is "the multimedia module installs in a terminal, then the shell restarts" \
+  "kaizian-pkg-add qml6-module-qtmultimedia && kaizian restart shell" "$(launched)"
 rm -f "$T/lock-calls"
 for c in "setFido2Enabled off" "setClipSpeed 2" "doctor" "setMenuEntry on" "setFaceStart wake" "setLanguage da"; do
   # shellcheck disable=SC2086

@@ -145,6 +145,34 @@ Ui.SectionBody {
       checked: page.st.clipWallpaper === true
       onRequested: function(next) { page.app.lockscreenCall("setClipWallpaper", [next ? "on" : "off"]) }
     }
+
+    Ui.ActionRow {
+      label: "Unlock clip"
+      description: page.st.sting ? String(page.st.sting) : "None: a video of your own, played as you unlock, whatever the design."
+      buttonText: "Choose"
+      onTriggered: page.app.lockscreenCall("pickSting", [])
+    }
+
+    Ui.ActionRow {
+      label: "Remove unlock clip"
+      visible: !!page.st.sting
+      buttonText: "Remove"
+      onTriggered: page.app.lockscreenCall("clearSting", [])
+    }
+
+    Ui.ActionRow {
+      label: "Motion video"
+      description: page.st.video ? String(page.st.video) : "None: the Motion design plays a video of your own behind the clock."
+      buttonText: "Choose"
+      onTriggered: page.app.lockscreenCall("pickVideo", [])
+    }
+
+    Ui.ActionRow {
+      label: "Remove Motion video"
+      visible: !!page.st.video
+      buttonText: "Remove"
+      onTriggered: page.app.lockscreenCall("clearVideo", [])
+    }
   }
 
   Ui.SettingGroup {
