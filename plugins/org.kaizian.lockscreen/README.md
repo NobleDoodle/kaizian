@@ -17,8 +17,8 @@ and blur, as Settings > Windows and Effects set them.
 
 It is Lock Screen Explorer by SirJul1337
 (<https://github.com/SirJul1337/omarchy-lock-explorer>, MIT), renamed for Kaizian and
-adapted to Debian. It replaces the stock lock screen (`clonedFrom: kaizian.lock`), so
-everything that locks the screen keeps working.
+adapted to Debian. It is Kaizian's lock screen: the shell trusts it with the session lock
+and sign-in (`capabilities` in `manifest.json`) because Kaizian's packages install it.
 
 ## Commands
 
@@ -60,5 +60,5 @@ prompt; picking Kaizian again restores Kaizian's splash.
 bash ~/.config/kaizian/plugins/org.kaizian.lockscreen/extras/doctor.sh
 ```
 
-checks the install: that this plugin answers `kaizian-shell lock`, that the stock lock is
-off, the packages the designs use, and the sign-in PAM files.
+checks the install: that this plugin is enabled and answers `kaizian-shell lock`, the
+packages the designs use, and the sign-in PAM files.

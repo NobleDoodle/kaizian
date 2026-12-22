@@ -8,9 +8,28 @@ import "plugin" as Lockscreen
 ShellRoot {
   id: shell
 
+  // The part of the shell's PluginShellApi the service uses: its own entry,
+  // written back whole and current at once, as the shell does, and the bar.
+  QtObject {
+    id: fakeShell
+    property var pluginConfig: ({ id: "org.kaizian.lockscreen", enabled: true })
+    property var barConfig: ({ layout: { left: [], center: [], right: [{ id: "clock" }, { id: "lockscreen", type: "qml" }] } })
+    property int writes: 0
+    function updateEntryInline(id, settings) {
+      if (id !== "org.kaizian.lockscreen") return false
+      var next = JSON.parse(JSON.stringify(settings))
+      next.id = id
+      pluginConfig = next
+      writes++
+      return true
+    }
+    function serviceFor(id) { return null }
+  }
+
   Lockscreen.Service {
     id: service
     kaizianPath: Quickshell.env("KAIZIAN_PATH")
+    shell: fakeShell
   }
 
   // Danish from a fixture catalog (run.sh sets the language to da).
@@ -24,6 +43,12 @@ ShellRoot {
   Lockscreen.Explorer {
     id: explorer
     service: service.explorerApi
+  }
+  // The overlay entry, on the facade as the shell hands it over: it builds
+  // its explorer on the first open.
+  Lockscreen.ExplorerHost {
+    id: overlay
+    service: service.overlayApi
   }
   property var explorerSteps: [
     function() { explorer.requestedView = "full"; explorer.open("{}") },
@@ -39,9 +64,12 @@ ShellRoot {
     },
     function() { shell.report("designer", explorer.designing) },
     function() { explorer.dismiss(); explorer.requestedView = "panel"; explorer.open("{}") },
+    function() { shell.report("panel", [explorer.opened, explorer.view]) },
+    function() { explorer.dismiss(); overlay.open("{}") },
     function() {
-      shell.report("explorer", [explorer.opened, explorer.view, explorer.tr("Locked")])
-      explorer.dismiss()
+      shell.report("overlay", [overlay.opened, overlay.service === service.explorerApi])
+      overlay.close()
+      shell.report("explorer", explorer.tr("Locked"))
       console.log("LOCKSCREEN_OFFSCREEN done")
       Qt.quit()
     }
@@ -79,6 +107,9 @@ ShellRoot {
       shell.report("designs", ipc ? JSON.parse(ipc.designs()).length : -1)
       shell.report("setDesign", ipc ? [ipc.setDesign("split"), ipc.design()] : null)
       shell.report("setOpenAs", ipc ? [ipc.setOpenAs("bogus"), ipc.setOpenAs("panel"), ipc.openAs()] : null)
+      // Two settings back to back both land on the entry.
+      shell.report("entry", ipc ? [ipc.setClockFormat("12"), ipc.setWallpaperDim("darker"), fakeShell.pluginConfig.design,
+        fakeShell.pluginConfig.openAs, fakeShell.pluginConfig.clock12, fakeShell.pluginConfig.wallpaperDim, ipc.barIcon(), service.overlayApi === service.explorerApi] : null)
       shell.report("isLocked", ipc ? ipc.isLocked() : null)
       shell.report("setFido2Enabled", ipc ? [ipc.setFido2Enabled("maybe"), ipc.setFido2Enabled("off"), JSON.parse(ipc.status()).fido2Enabled] : null)
       shell.report("strings", [service.language, fixtureStrings.language, fixtureStrings.formatLocale,

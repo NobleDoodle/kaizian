@@ -11,7 +11,6 @@ import "designs"
 import "Designs.js" as Designs
 import "designs/Bounded.js" as Bounded
 import "Designer.js" as Layout
-import "Bridge.js" as Bridge
 
 Item {
   id: root
@@ -19,29 +18,10 @@ Item {
   property string kaizianPath: Quickshell.env("KAIZIAN_PATH")
   property var shell: null
   property var manifest: null
+  // The service's facade (Service.qml overlayApi), or in the application
+  // its mirror (ExplorerLink.qml).
   property var service: null
   readonly property var userDesigns: service && service.userDesigns ? service.userDesigns : []
-
-  // Kaizian 4.0.3 hands this overlay `service = null`: the service is an
-  // authentication service (a clone of kaizian.lock) and the host keeps those
-  // private. The service publishes a facade of itself through
-  // Bridge.js instead; adopt it whenever the injected one is missing, and
-  // again whenever the service is reloaded. Older hosts still inject the
-  // service directly and nothing here gets in their way.
-  function adoptService() {
-    if (root.service) return
-    var api = Bridge.current()
-    if (api) root.service = api
-  }
-  onServiceChanged: if (!service) Qt.callLater(root.adoptService)
-  property var bridgeUnsubscribe: null
-  Component.onCompleted: {
-    root.bridgeUnsubscribe = Bridge.subscribe(function() { Qt.callLater(root.adoptService) })
-    root.adoptService()
-  }
-  Component.onDestruction: if (root.bridgeUnsubscribe) root.bridgeUnsubscribe()
-
-  LocalSettings { id: localSettings; pluginId: root.pluginId }
 
   // A key, drawn as the key, as in Settings' keyhint bar.
   component KeyCap: Rectangle {
@@ -188,11 +168,7 @@ Item {
   readonly property bool sideView: view === "panel"
   property string requestedView: ""
   property bool everOpened: false
-  readonly property string openAs: {
-    if (service && service.openAs !== undefined) return String(service.openAs)
-    var saved = String(localSettings.entry.openAs || "")
-    return saved === "panel" || saved === "full" ? saved : "full"
-  }
+  readonly property string openAs: service && service.openAs !== undefined ? String(service.openAs) : "full"
   readonly property var openAsOptions: [{ id: "panel", name: root.tr("Side panel") }, { id: "full", name: root.tr("Lockscreen Settings") }]
   readonly property bool barIconShown: !!service && service.barIconShown === true
   readonly property bool followTheme: !!service && service.followTheme === true
@@ -499,8 +475,7 @@ Item {
     return Designs.stylings(root.userDesigns)
   }
   readonly property string pluginId: manifest && manifest.id ? String(manifest.id) : "org.kaizian.lockscreen"
-  readonly property string activeDesignId: service ? service.designId
-    : String(localSettings.entry.design || Designs.DEFAULT_ID)
+  readonly property string activeDesignId: service ? service.designId : Designs.DEFAULT_ID
   readonly property var selectedDesign: designs.length > 0 ? designs[Math.max(0, Math.min(selectedIndex, designs.length - 1))] : null
   readonly property string avatarUrl: service ? service.avatarUrl : ""
 
@@ -1894,32 +1869,12 @@ Item {
   }
 
   function useDesign(id, dismissAfter, everywhere) {
-    if (!Designs.byId(String(id), root.userDesigns) || selectDesignProc.running) return
+    if (!Designs.byId(String(id), root.userDesigns) || !root.service) return
     root.selectionError = ""
     var how = everywhere && root.followTheme ? "all" : undefined
-    if (root.service && typeof root.service.setDesign === "function") {
-      if (root.service.setDesign(id, how)) {
-        if (dismissAfter && !root.appMode) root.dismiss()
-      } else root.selectionError = "Could not select this lock design"
-      return
-    }
-    // The authentication service is intentionally private in Kaizian 4.0.3.
-    // Use its existing settings command, never expose the PAM service to UI.
-    selectDesignProc.dismissAfter = dismissAfter
-    selectDesignProc.command = Bounded.run(["kaizian-shell", "lock", how === "all" ? "setDesignForAll" : "setDesign", String(id)], { deadline: 15, cap: 65536 })
-    selectDesignProc.running = true
-  }
-
-  Process {
-    id: selectDesignProc
-    property bool dismissAfter: false
-    stdout: StdioCollector { id: selectDesignOut; waitForEnd: true }
-    onExited: function(code) {
-      if (code === 0 && String(selectDesignOut.text || "").trim() === "ok") {
-        localSettings.reload()
-        if (dismissAfter && !root.appMode) root.dismiss()
-      } else root.selectionError = "Could not select this lock design; please try again"
-    }
+    if (root.service.setDesign(id, how)) {
+      if (dismissAfter && !root.appMode) root.dismiss()
+    } else root.selectionError = "Could not select this lock design"
   }
 
   function apply(everywhere) {

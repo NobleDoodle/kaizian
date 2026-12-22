@@ -59,13 +59,19 @@ test("settings round trip through the IPC target, and a bad value is refused", {
   assert.deepEqual(report("setFido2Enabled"), ["invalid-value (on or off)", "ok", false])
 })
 
+test("settings are the shell's pluginConfig entry, written back whole; the bar icon is read off barConfig", { skip }, () => {
+  assert.deepEqual(report("entry"), ["ok", "ok", "split", "panel", true, "darker", "on", true])
+})
+
 test("the lock screen follows Kaizian's language, from its catalogs", { skip }, () => {
   assert.deepEqual(report("strings"), ["da", "da", "da-DK", "Låst", "󰌾  LÅST  ·  Esc rydder feltet", "Not translated"])
 })
 
 test("the explorer opens full, shows every page and the designer, then the side panel", { skip }, () => {
   assert.equal(report("designer"), true)
-  assert.deepEqual(report("explorer"), [true, "panel", "Locked"])
+  assert.deepEqual(report("panel"), [true, "panel"])
+  assert.equal(report("explorer"), "Locked")
+  assert.deepEqual(report("overlay"), [true, true], "the overlay entry builds its explorer on the facade and opens it")
 })
 
 test("no QML error from the plugin while it ran", { skip }, () => {

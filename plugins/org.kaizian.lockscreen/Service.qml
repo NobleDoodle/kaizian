@@ -7,7 +7,6 @@ import qs.Commons
 import qs.Commons as Commons
 import "Designs.js" as Designs
 import "DisplayPower.js" as DisplayPower
-import "Bridge.js" as Bridge
 import "designs/Bounded.js" as Bounded
 import "designs" as Parts
 
@@ -18,20 +17,18 @@ Item {
   property var manifest: null
   property string kaizianPath: ""
 
-  LocalSettings { id: localSettings; pluginId: root.pluginId }
-  readonly property var settingsConfig: shell && shell.shellConfig
-    ? shell.shellConfig : localSettings.config
+  // This plugin's entry in shell.json's plugins[], which the shell keeps
+  // current (pluginConfig); every setting below is read from it and written
+  // back whole through updateEntryInline (writeEntry).
+  readonly property var settingsEntry: shell && shell.pluginConfig && typeof shell.pluginConfig === "object"
+    ? shell.pluginConfig : ({})
 
   // selected design lives on this plugin's entry in shell.json
   readonly property string pluginId: manifest && manifest.id ? String(manifest.id) : "org.kaizian.lockscreen"
   property string designOverride: ""
   readonly property string configuredDesignId: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.design) return String(entry.design)
-    }
+    var entry = root.settingsEntry
+    if (entry.design) return String(entry.design)
     return Designs.DEFAULT_ID
   }
   readonly property string designId: designOverride.length > 0 ? designOverride : configuredDesignId
@@ -53,12 +50,8 @@ Item {
   // monitors get the companion screen.
   property string inputMonitorOverride: ""
   readonly property string configuredInputMonitor: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.inputMonitor) return String(entry.inputMonitor)
-    }
+    var entry = root.settingsEntry
+    if (entry.inputMonitor) return String(entry.inputMonitor)
     return "all"
   }
   readonly property string inputMonitor: inputMonitorOverride.length > 0 ? inputMonitorOverride : configuredInputMonitor
@@ -71,22 +64,14 @@ Item {
   property string unlockOverride: ""
   property int unlockDurationOverride: -1
   readonly property string configuredUnlock: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.unlock) return String(entry.unlock)
-    }
+    var entry = root.settingsEntry
+    if (entry.unlock) return String(entry.unlock)
     return "none"
   }
   readonly property int configuredUnlockDuration: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.unlockMs !== undefined)
-        return Math.max(0, Math.min(2000, Number(entry.unlockMs) || 0))
-    }
+    var entry = root.settingsEntry
+    if (entry.unlockMs !== undefined)
+      return Math.max(0, Math.min(2000, Number(entry.unlockMs) || 0))
     return defaultUnlockDuration
   }
   readonly property string unlockAnimation: {
@@ -103,13 +88,9 @@ Item {
   readonly property int defaultBlankDelay: 5000
   property int blankDelayOverride: -1
   readonly property int configuredBlankDelay: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.blankMs !== undefined)
-        return Math.max(1000, Math.min(3600000, Number(entry.blankMs) || defaultBlankDelay))
-    }
+    var entry = root.settingsEntry
+    if (entry.blankMs !== undefined)
+      return Math.max(1000, Math.min(3600000, Number(entry.blankMs) || defaultBlankDelay))
     return defaultBlankDelay
   }
   readonly property int blankDelay: blankDelayOverride >= 0 ? blankDelayOverride : configuredBlankDelay
@@ -123,13 +104,9 @@ Item {
   readonly property int maxWakeGrace: 5000
   property int wakeGraceOverride: -1
   readonly property int configuredWakeGrace: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.wakeGraceMs !== undefined)
-        return Math.max(0, Math.min(maxWakeGrace, Number(entry.wakeGraceMs) || 0))
-    }
+    var entry = root.settingsEntry
+    if (entry.wakeGraceMs !== undefined)
+      return Math.max(0, Math.min(maxWakeGrace, Number(entry.wakeGraceMs) || 0))
     return defaultWakeGrace
   }
   readonly property int wakeInputGrace: wakeGraceOverride >= 0 ? wakeGraceOverride : configuredWakeGrace
@@ -140,13 +117,8 @@ Item {
   // on the plugin entry as `powerActions`.
   property int powerActionsOverride: -1
   readonly property bool configuredPowerActions: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId) return entry.powerActions === true
-    }
-    return false
+    var entry = root.settingsEntry
+    return entry.powerActions === true
   }
   readonly property bool powerActions: powerActionsOverride >= 0 ? powerActionsOverride === 1 : configuredPowerActions
 
@@ -167,13 +139,8 @@ Item {
   // in shell.json.
   property int keepDisplayOnOverride: -1
   readonly property bool configuredKeepDisplayOn: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId) return entry.keepDisplayOn === true
-    }
-    return false
+    var entry = root.settingsEntry
+    return entry.keepDisplayOn === true
   }
   readonly property bool keepDisplayOn: keepDisplayOnOverride >= 0 ? keepDisplayOnOverride === 1 : configuredKeepDisplayOn
 
@@ -190,7 +157,7 @@ Item {
 
   // Opt-in HDMI workaround; Never still applies independently on every setup.
   readonly property bool displayBlankingSuppressed: keepDisplayOn || blankCrashed || DisplayPower.keepDisplaysOn(
-    root.settingsConfig, pluginId, Quickshell.screens)
+    root.settingsEntry, Quickshell.screens)
   onDisplayBlankingSuppressedChanged: {
     // The one-shot blank timer may already have fired while HDMI was present.
     // Start a fresh delay on disconnect (or when the option is turned off).
@@ -202,12 +169,8 @@ Item {
   // wants the initial back, an empty setting falls back to the usual dotfiles.
   property string avatarOverride: ""
   readonly property string configuredAvatar: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.avatar) return String(entry.avatar)
-    }
+    var entry = root.settingsEntry
+    if (entry.avatar) return String(entry.avatar)
     return ""
   }
   property string detectedAvatar: ""
@@ -227,12 +190,8 @@ Item {
   // it was cleared on purpose.
   property string videoOverride: ""
   readonly property string configuredVideo: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.video) return String(entry.video)
-    }
+    var entry = root.settingsEntry
+    if (entry.video) return String(entry.video)
     return ""
   }
   readonly property string videoSetting: videoOverride.length > 0 ? videoOverride : configuredVideo
@@ -240,12 +199,8 @@ Item {
 
   property string stingOverride: ""
   readonly property string configuredSting: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.sting) return String(entry.sting)
-    }
+    var entry = root.settingsEntry
+    if (entry.sting) return String(entry.sting)
     return ""
   }
   readonly property string stingSetting: stingOverride.length > 0 ? stingOverride : configuredSting
@@ -258,13 +213,9 @@ Item {
 
   property int stingVolumeOverride: -1
   readonly property int configuredStingVolume: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.stingVolume !== undefined)
-        return Math.max(0, Math.min(100, Number(entry.stingVolume) || 0))
-    }
+    var entry = root.settingsEntry
+    if (entry.stingVolume !== undefined)
+      return Math.max(0, Math.min(100, Number(entry.stingVolume) || 0))
     return 0
   }
   readonly property int stingVolume: stingVolumeOverride >= 0 ? stingVolumeOverride : configuredStingVolume
@@ -274,14 +225,10 @@ Item {
   // `clipSpeed` when it is not 1.
   property real clipSpeedOverride: -1
   readonly property real configuredClipSpeed: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.clipSpeed !== undefined) {
-        var v = Number(entry.clipSpeed)
-        if (isFinite(v) && v > 0) return Math.max(0.25, Math.min(4, v))
-      }
+    var entry = root.settingsEntry
+    if (entry.clipSpeed !== undefined) {
+      var v = Number(entry.clipSpeed)
+      if (isFinite(v) && v > 0) return Math.max(0.25, Math.min(4, v))
     }
     return 1
   }
@@ -307,13 +254,9 @@ Item {
   // 24-hour setup keeps the entry it always had.
   property int twelveHourOverride: -1
   readonly property bool configuredTwelveHour: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.clock12 !== undefined)
-        return entry.clock12 === true || String(entry.clock12) === "true"
-    }
+    var entry = root.settingsEntry
+    if (entry.clock12 !== undefined)
+      return entry.clock12 === true || String(entry.clock12) === "true"
     return false
   }
   readonly property bool twelveHour: twelveHourOverride >= 0 ? twelveHourOverride === 1 : configuredTwelveHour
@@ -339,15 +282,9 @@ Item {
   // the first setting saved, so it does not flip once there is one.
   property string openAsOverride: ""
   readonly property string configuredOpenAs: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (!entry || String(entry.id || "") !== pluginId) continue
-      if (entry.openAs === "panel" || entry.openAs === "full") return entry.openAs
-      return settingKeys(entry).length > 0 ? "full" : "panel"
-    }
-    return "panel"
+    var entry = root.settingsEntry
+    if (entry.openAs === "panel" || entry.openAs === "full") return entry.openAs
+    return settingKeys(entry).length > 0 ? "full" : "panel"
   }
   readonly property string openAs: openAsOverride.length > 0 ? openAsOverride : configuredOpenAs
 
@@ -370,15 +307,9 @@ Item {
   // plugin entry as `explorerZoom`.
   property int explorerZoomOverride: -1
   readonly property int configuredExplorerZoom: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (!entry || String(entry.id || "") !== pluginId) continue
-      var n = Math.round(Number(entry.explorerZoom))
-      return isFinite(n) && n > 0 ? Math.min(n, 4000) : 0
-    }
-    return 0
+    var entry = root.settingsEntry
+    var n = Math.round(Number(entry.explorerZoom))
+    return isFinite(n) && n > 0 ? Math.min(n, 4000) : 0
   }
   readonly property int explorerZoom: explorerZoomOverride >= 0 ? explorerZoomOverride : configuredExplorerZoom
 
@@ -399,13 +330,9 @@ Item {
   // the plugin entry as `tourSeen`, so it shows once per install.
   property int tourSeenOverride: -1
   readonly property bool configuredTourSeen: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.tourSeen !== undefined)
-        return entry.tourSeen === true || String(entry.tourSeen) === "true"
-    }
+    var entry = root.settingsEntry
+    if (entry.tourSeen !== undefined)
+      return entry.tourSeen === true || String(entry.tourSeen) === "true"
     return false
   }
   readonly property bool tourSeen: tourSeenOverride >= 0 ? tourSeenOverride === 1 : configuredTourSeen
@@ -428,13 +355,9 @@ Item {
   // the plugin entry as `awayReportOff` only when it is turned off.
   property int awayReportOverride: -1
   readonly property bool configuredAwayReport: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.awayReportOff !== undefined)
-        return !(entry.awayReportOff === true || String(entry.awayReportOff) === "true")
-    }
+    var entry = root.settingsEntry
+    if (entry.awayReportOff !== undefined)
+      return !(entry.awayReportOff === true || String(entry.awayReportOff) === "true")
     return true
   }
   readonly property bool awayReport: awayReportOverride >= 0 ? awayReportOverride === 1 : configuredAwayReport
@@ -458,13 +381,8 @@ Item {
   readonly property bool fingerprintInDark: !(fingerprintDarkOffOverride >= 0 ? fingerprintDarkOffOverride === 1 : configuredFingerprintDarkOff)
 
   function pluginFlag(name) {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId) return entry[name] === true
-    }
-    return false
+    var entry = root.settingsEntry
+    return entry[name] === true
   }
 
   function setPluginFlag(name, value) {
@@ -546,13 +464,9 @@ Item {
   // one; ids of designs that no longer exist are kept and simply not shown.
   property var favoritesOverride: null
   readonly property var configuredFavorites: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && Array.isArray(entry.favorites))
-        return entry.favorites.map(function(id) { return String(id) })
-    }
+    var entry = root.settingsEntry
+    if (Array.isArray(entry.favorites))
+      return entry.favorites.map(function(id) { return String(id) })
     return []
   }
   readonly property var favorites: favoritesOverride !== null ? favoritesOverride : configuredFavorites
@@ -585,13 +499,8 @@ Item {
   property var fieldItemOverrides: ({})
   function fieldItemHidden(key) {
     if (fieldItemOverrides[key] !== undefined) return fieldItemOverrides[key]
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId) return entry[key] === true
-    }
-    return false
+    var entry = root.settingsEntry
+    return entry[key] === true
   }
   readonly property bool showLayoutBadge: !fieldItemHidden("hideLayoutBadge")
   readonly property bool showCapsBadge: !fieldItemHidden("hideCapsBadge")
@@ -631,23 +540,15 @@ Item {
   property string reduceMotionOverride: ""
   property real uiScaleOverride: 0
   readonly property string configuredReduceMotion: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && reduceMotionOptions.indexOf(String(entry.reduceMotion)) !== -1)
-        return String(entry.reduceMotion)
-    }
+    var entry = root.settingsEntry
+    if (reduceMotionOptions.indexOf(String(entry.reduceMotion)) !== -1)
+      return String(entry.reduceMotion)
     return "off"
   }
   readonly property real configuredUiScale: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && uiScaleOptions.indexOf(Number(entry.uiScale)) !== -1)
-        return Number(entry.uiScale)
-    }
+    var entry = root.settingsEntry
+    if (uiScaleOptions.indexOf(Number(entry.uiScale)) !== -1)
+      return Number(entry.uiScale)
     return 1
   }
   readonly property string reduceMotion: reduceMotionOverride.length > 0 ? reduceMotionOverride : configuredReduceMotion
@@ -709,13 +610,9 @@ Item {
   property string wallpaperBlurOverride: ""
   property string wallpaperDimOverride: ""
   function configuredWallpaperOption(key, options) {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && options[String(entry[key])] !== undefined)
-        return String(entry[key])
-    }
+    var entry = root.settingsEntry
+    if (options[String(entry[key])] !== undefined)
+      return String(entry[key])
     return "design"
   }
   readonly property string wallpaperBlur: wallpaperBlurOverride.length > 0 ? wallpaperBlurOverride
@@ -747,13 +644,9 @@ Item {
   // touches this keeps the entry it always had.
   property int fido2EnabledOverride: -1
   readonly property bool configuredFido2Enabled: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.fido2Off !== undefined)
-        return !(entry.fido2Off === true || String(entry.fido2Off) === "true")
-    }
+    var entry = root.settingsEntry
+    if (entry.fido2Off !== undefined)
+      return !(entry.fido2Off === true || String(entry.fido2Off) === "true")
     return true
   }
   readonly property bool fido2Enabled: fido2EnabledOverride >= 0 ? fido2EnabledOverride === 1 : configuredFido2Enabled
@@ -789,20 +682,14 @@ Item {
   }
 
   function pluginEntry() {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++)
-      if (list[i] && String(list[i].id || "") === pluginId) return Util.cloneJson(list[i])
-    return {}
+    return Util.cloneJson(root.settingsEntry)
   }
 
   // Every setting is saved read-modify-write on this plugin's entry, and the
-  // host replaces the entry with what it is handed. The write-through copy in
-  // LocalSettings is what keeps two changes made back to back from clobbering
-  // each other while the file watcher catches up.
+  // shell replaces the entry with what it is handed and updates pluginConfig
+  // before it returns, so two changes made back to back both land.
   function writeEntry(entry) {
     if (entry.openAs === undefined) entry.openAs = root.openAs
-    localSettings.remember(entry)
     saveSettingsBackup(entry)
     return shell.updateEntryInline(pluginId, entry)
   }
@@ -951,13 +838,8 @@ Item {
   // `mediaControls`, and only on the screen the password goes in.
   property int mediaControlsOverride: -1
   readonly property bool configuredMediaControls: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId) return entry.mediaControls === true
-    }
-    return false
+    var entry = root.settingsEntry
+    return entry.mediaControls === true
   }
   readonly property bool mediaControls: mediaControlsOverride >= 0 ? mediaControlsOverride === 1 : configuredMediaControls
 
@@ -985,28 +867,17 @@ Item {
   // map stays when it is turned off, so turning it on again finds it.
   property int followThemeOverride: -1
   readonly property bool configuredFollowTheme: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId) return entry.followTheme === true
-    }
-    return false
+    var entry = root.settingsEntry
+    return entry.followTheme === true
   }
   readonly property bool followTheme: followThemeOverride >= 0 ? followThemeOverride === 1 : configuredFollowTheme
   // The entry may load after the theme name did; the check runs again then.
   onConfiguredFollowThemeChanged: followThemeDesign()
   property var themeDesignsOverride: null
   readonly property var configuredThemeDesigns: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (!entry || String(entry.id || "") !== pluginId) continue
-      var map = entry.themeDesigns
-      return map && typeof map === "object" && !Array.isArray(map) ? map : {}
-    }
-    return {}
+    var entry = root.settingsEntry
+    var map = entry.themeDesigns
+    return map && typeof map === "object" && !Array.isArray(map) ? map : {}
   }
   readonly property var themeDesigns: themeDesignsOverride ? themeDesignsOverride : configuredThemeDesigns
 
@@ -1054,13 +925,9 @@ Item {
   // length capped so a corner note stays one.
   property var ownerMessageOverride: null
   readonly property string configuredOwnerMessage: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      // The same cap as setOwnerMessage: the file can say anything.
-      if (entry && String(entry.id || "") === pluginId && entry.ownerMessage !== undefined) return String(entry.ownerMessage).substring(0, 120)
-    }
+    var entry = root.settingsEntry
+    // The same cap as setOwnerMessage: the file can say anything.
+    if (entry.ownerMessage !== undefined) return String(entry.ownerMessage).substring(0, 120)
     return ""
   }
   readonly property string ownerMessage: ownerMessageOverride !== null ? ownerMessageOverride : configuredOwnerMessage
@@ -1089,24 +956,16 @@ Item {
   readonly property var rotateDesignsOptions: ["off", "lock", "day"]
   property string rotateDesignsOverride: ""
   readonly property string configuredRotateDesigns: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && (entry.rotateDesigns === "lock" || entry.rotateDesigns === "day"))
-        return entry.rotateDesigns
-    }
+    var entry = root.settingsEntry
+    if ((entry.rotateDesigns === "lock" || entry.rotateDesigns === "day"))
+      return entry.rotateDesigns
     return "off"
   }
   readonly property string rotateDesigns: rotateDesignsOverride.length > 0 ? rotateDesignsOverride : configuredRotateDesigns
   property string rotatedOnOverride: ""
   readonly property string configuredRotatedOn: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.rotatedOn) return String(entry.rotatedOn)
-    }
+    var entry = root.settingsEntry
+    if (entry.rotatedOn) return String(entry.rotatedOn)
     return ""
   }
   readonly property string rotatedOn: rotatedOnOverride.length > 0 ? rotatedOnOverride : configuredRotatedOn
@@ -1290,17 +1149,18 @@ Item {
     }
   }
 
-  // Another enabled plugin that also replaces kaizian.lock registers the same
-  // `lock` IPC target. Whichever loads first keeps it, so `kaizian-shell lock
-  // explore` answers "Function not found" and nothing in the shell says why.
-  // Ask the shell which plugins are on and name the other one.
+  // A third-party lock screen made to replace Kaizian's lock (clonedFrom
+  // kaizian.lock) registers the same `lock` IPC target. Whichever loads first
+  // keeps it, so `kaizian-shell lock explore` answers "Function not found" and
+  // nothing in the shell says why. Ask the shell which plugins are on and name
+  // the other one.
   property var rivalLockPlugins: []
   property bool rivalLockNotified: false
 
   Timer {
     id: rivalLockCheckTimer
-    // After the shell has settled; right after a reload it may still list the
-    // stock lock being swapped out.
+    // After the shell has settled; right after a reload it may still list
+    // plugins being swapped out.
     interval: 5000
     onTriggered: if (!rivalLockProc.running) rivalLockProc.running = true
   }
@@ -1403,7 +1263,16 @@ Item {
   // icon" row and `kaizian-shell lock setBarIcon on`. Whether it is there is
   // read off the file, which the shell rewrites when the layout changes.
   readonly property string barIconPath: pluginDir + "/extras/bar-icon.sh"
-  readonly property bool barIconShown: localSettings.barHasWidget
+  readonly property bool barIconShown: {
+    var layout = shell && shell.barConfig && shell.barConfig.layout ? shell.barConfig.layout : null
+    var sections = ["left", "center", "right"]
+    for (var s = 0; layout && s < sections.length; s++) {
+      var items = Array.isArray(layout[sections[s]]) ? layout[sections[s]] : []
+      for (var i = 0; i < items.length; i++)
+        if (items[i] && String(items[i].id || "") === "lockscreen") return true
+    }
+    return false
+  }
 
   function setBarIcon(v) {
     var on = v === true || v === 1 || v === "true" || v === "on" || v === "1"
@@ -1416,7 +1285,6 @@ Item {
 
   Process {
     id: barIconApplyProc
-    onExited: localSettings.reload()
   }
 
   // Every embedded script that writes a file of the user's sources this first
@@ -2035,12 +1903,8 @@ esac
   // entry as `clipWallpaper: true`, off by default.
   property int clipWallpaperOverride: -1
   readonly property bool configuredClipWallpaper: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.clipWallpaper === true) return true
-    }
+    var entry = root.settingsEntry
+    if (entry.clipWallpaper === true) return true
     return false
   }
   readonly property bool clipWallpaper: clipWallpaperOverride === -1 ? configuredClipWallpaper : clipWallpaperOverride === 1
@@ -2112,12 +1976,8 @@ echo "$out"
   // through a single polkit prompt (see plymouth/apply.sh).
   property string bootOverride: ""
   readonly property string configuredBoot: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.boot) return String(entry.boot)
-    }
+    var entry = root.settingsEntry
+    if (entry.boot) return String(entry.boot)
     return "stock"
   }
   readonly property string bootSetting: {
@@ -2318,12 +2178,8 @@ echo "$out"
   property string bootCurrentTheme: ""
   property int bootResyncOverride: -1
   readonly property bool configuredBootResync: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.bootResync === false) return false
-    }
+    var entry = root.settingsEntry
+    if (entry.bootResync === false) return false
     return true
   }
   readonly property bool bootResync: bootResyncOverride === -1 ? configuredBootResync : bootResyncOverride === 1
@@ -2455,13 +2311,9 @@ echo "$out"
   // on the plugin entry as bootClipSeconds.
   property int bootClipSecondsOverride: -1
   readonly property int configuredBootClipSeconds: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.bootClipSeconds !== undefined)
-        return Math.max(0, Math.min(30, Number(entry.bootClipSeconds) || 0))
-    }
+    var entry = root.settingsEntry
+    if (entry.bootClipSeconds !== undefined)
+      return Math.max(0, Math.min(30, Number(entry.bootClipSeconds) || 0))
     return 0
   }
   readonly property int bootClipSeconds: bootClipSecondsOverride >= 0 ? bootClipSecondsOverride : configuredBootClipSeconds
@@ -2492,13 +2344,9 @@ echo "$out"
   // the plugin entry as bootClock; absent means "show".
   property string bootClockOverride: ""
   readonly property string configuredBootClock: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.bootClock === "hide")
-        return "hide"
-    }
+    var entry = root.settingsEntry
+    if (entry.bootClock === "hide")
+      return "hide"
     return "show"
   }
   readonly property string bootClock: bootClockOverride.length > 0 ? bootClockOverride : configuredBootClock
@@ -2526,13 +2374,9 @@ echo "$out"
   // the plugin entry as bootShutdown; absent means "design".
   property string bootShutdownOverride: ""
   readonly property string configuredBootShutdown: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && entry.bootShutdown === "plain")
-        return "plain"
-    }
+    var entry = root.settingsEntry
+    if (entry.bootShutdown === "plain")
+      return "plain"
     return "design"
   }
   readonly property string bootShutdown: bootShutdownOverride.length > 0 ? bootShutdownOverride : configuredBootShutdown
@@ -2647,13 +2491,9 @@ echo "$out"
   // change. Saved on the plugin entry as bootRotation.
   property var bootRotationOverride: null
   readonly property var configuredBootRotation: {
-    var cfg = root.settingsConfig
-    var list = cfg && Array.isArray(cfg.plugins) ? cfg.plugins : []
-    for (var i = 0; i < list.length; i++) {
-      var entry = list[i]
-      if (entry && String(entry.id || "") === pluginId && Array.isArray(entry.bootRotation))
-        return entry.bootRotation.filter(function(x) { return root.bootItemValid(x) })
-    }
+    var entry = root.settingsEntry
+    if (Array.isArray(entry.bootRotation))
+      return entry.bootRotation.filter(function(x) { return root.bootItemValid(x) })
     return []
   }
   readonly property var bootRotation: bootRotationOverride !== null ? bootRotationOverride : configuredBootRotation
@@ -4494,13 +4334,15 @@ echo "$out"
   }
 
   // ------------------------------------------------- explorer facade
-  // What the explorer, editor and designer get to see of this service on
-  // Kaizian 4.0.3+, where the host keeps authentication services private
-  // and hands the overlay `service = null`. Published through
-  // Bridge.js; it has no QObject parent and no reference back to this
-  // object, so nothing here leads to the PAM contexts or the typed
-  // password. extras/test-service-api.py keeps it in step with the UI.
+  // What the explorer, editor and designer get to see of this service: the
+  // shell keeps authentication services private and hands the plugin's own
+  // overlay this instead (overlayApi). It has no QObject parent and no
+  // reference back to this object, so nothing here leads to the PAM contexts
+  // or the typed password. The Lockscreen Settings application gets a mirror
+  // of it (ExplorerLink.qml); tests/explorer-protocol.test.mjs keeps the two
+  // in step.
   property var explorerApi: null
+  readonly property var overlayApi: explorerApi
 
   Component {
     id: explorerApiComponent
@@ -4733,14 +4575,12 @@ echo "$out"
     root.exploreViewRequested.connect(api.exploreViewRequested)
     root.bootDesignLoaded.connect(api.bootDesignLoaded)
     explorerApi = api
-    Bridge.publish(api)
   }
 
   function retireExplorerApi() {
     if (!explorerApi) return
     var api = explorerApi
     explorerApi = null
-    Bridge.unpublish(api)
     api.destroy()
   }
 

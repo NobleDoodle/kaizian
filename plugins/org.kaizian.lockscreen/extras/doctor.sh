@@ -1,16 +1,15 @@
 #!/bin/bash
 # Check an install of this plugin and say what to do about anything wrong.
 #   doctor.sh           the checks, one line each, with the fix under a failure
-#   doctor.sh --fix     the same, then the fixes that are safe to do unasked:
-#                       a second copy of the plugin is moved out of the plugins
+#   doctor.sh --fix     the same, then the fix that is safe to do unasked: a
+#                       second copy of the plugin is moved out of the plugins
 #                       folder (to ~/.local/share/kaizian/lockscreen-backups,
-#                       never deleted), and Kaizian's own lock is switched back
-#                       on when neither lock screen is
+#                       never deleted)
 #
 # Runs on its own, not through the shell: the problem it is most often needed
-# for is Kaizian's own lock still answering `kaizian-shell lock`, and then
-# nothing this plugin registers can be reached that way. Without --fix it only
-# reads; nothing here needs root.
+# for is something else answering `kaizian-shell lock`, and then nothing this
+# plugin registers can be reached that way. Without --fix it only reads;
+# nothing here needs root.
 set -uo pipefail
 
 FIX=0
@@ -19,7 +18,6 @@ case "${1:-}" in
   "") ;;
   *) echo "usage: doctor.sh [--fix]" >&2; exit 2 ;;
 esac
-restore_stock=0
 
 ID="org.kaizian.lockscreen"
 PLUGINS="$HOME/.config/kaizian/plugins"
@@ -48,40 +46,21 @@ echo
 echo "Lock service"
 
 plugin_state=""
-stock_state=""
 if command -v kaizian >/dev/null 2>&1; then
-  list="$(kaizian plugin list 2>/dev/null || true)"
-  plugin_state="$(awk -v id="$ID" '$1 == id { print $2 }' <<<"$list")"
-  stock_state="$(awk '$1 == "kaizian.lock" { print $2 }' <<<"$list")"
+  plugin_state="$(kaizian plugin list 2>/dev/null | awk -v id="$ID" '$1 == id { print $2 }')"
 fi
 
+# Nothing else locks the screen: without this plugin enabled, nothing does.
 case "$plugin_state" in
   enabled) ok "the plugin is enabled" ;;
-  "") fail "the plugin is not installed where Kaizian looks for it" \
-        "cp -R /etc/skel/.config/kaizian/plugins/$ID ~/.config/kaizian/plugins/ && kaizian restart shell" ;;
-  *) fail "the plugin is $plugin_state" "kaizian plugin enable $ID" ;;
+  "") fail "nothing locks the screen: the plugin is not installed where Kaizian looks for it" \
+        "kaizian-pkg-add kaizian-plugins && kaizian restart shell" ;;
+  *) fail "nothing locks the screen: the plugin is $plugin_state" "kaizian plugin enable $ID && kaizian restart shell" ;;
 esac
 
-stock_disabled=0
-if command -v jq >/dev/null 2>&1 && [[ -f $SHELL_JSON ]] \
-   && jq -e '(.disabledPlugins // []) | index("kaizian.lock")' "$SHELL_JSON" >/dev/null 2>&1; then
-  stock_disabled=1
-fi
-if [[ $plugin_state != enabled && ( $stock_disabled == 1 || $stock_state == disabled ) ]]; then
-  # Kaizian switches its own lock off for this plugin and does not always
-  # switch it back on when the plugin is disabled or removed.
-  restore_stock=1
-  fail "nothing locks the screen: this plugin is not enabled and Kaizian's own lock is switched off"        "Either enable this plugin: kaizian plugin enable $ID"        "or go back to Kaizian's lock: kaizian plugin enable kaizian.lock (--fix does this)"
-elif [[ $stock_disabled == 1 || $stock_state == disabled ]]; then
-  ok "Kaizian's own lock screen is switched off"
-else
-  fail "Kaizian's own lock screen is still switched on (${stock_state:-state unknown})" \
-       "The shell switches it off when this plugin is enabled. Enable it again, then restart the shell:" \
-       "kaizian plugin enable $ID && kaizian restart shell"
-fi
-
-# Another enabled plugin that also replaces kaizian.lock registers the same
-# `lock` IPC target, and whichever loads first keeps it.
+# A third-party lock screen made to replace Kaizian's lock (clonedFrom
+# kaizian.lock) registers the same `lock` IPC target, and whichever loads
+# first keeps it.
 rivals=()
 if command -v jq >/dev/null 2>&1; then
   mapfile -t rivals < <(timeout 5 kaizian-shell shell listPlugins 2>/dev/null \
@@ -99,9 +78,8 @@ if [[ $answer == \{* && $answer == *'"wakeGraceMs"'* ]]; then
 elif (( ${#rivals[@]} > 0 )) && [[ $answer == \{* || $answer == *"Function not found"* ]]; then
   fail "kaizian-shell lock is answered by ${rivals[0]}, not this plugin (see above)"
 elif [[ $answer == \{* || $answer == *"Function not found"* ]]; then
-  fail "kaizian-shell lock is answered by Kaizian's own lock screen, not this plugin" \
-       "Restart the shell so it hands the lock over: kaizian restart shell" \
-       "If this line is still here afterwards, include this whole report in an issue."
+  fail "kaizian-shell lock is answered by something other than this plugin" \
+       "kaizian restart shell; if this line is still here afterwards, include this whole report in an issue."
 elif [[ $answer == *"Target not found"* ]]; then
   fail "no lock service is loaded at all" \
        "The shell log says why: journalctl --user -b | grep -i lockscreen" \
@@ -171,14 +149,6 @@ if (( FIX )); then
   echo
   echo "Fixing"
   fixed=0
-  if (( restore_stock )); then
-    if kaizian plugin enable kaizian.lock >/dev/null 2>&1; then
-      ok "switched Kaizian's own lock screen back on"
-      fixed=$((fixed + 1))
-    else
-      warn "could not switch Kaizian's own lock screen on; run: kaizian plugin enable kaizian.lock"
-    fi
-  fi
   if (( ${#others[@]} > 0 )); then
     dest="${XDG_DATA_HOME:-$HOME/.local/share}/kaizian/lockscreen-backups"
     mkdir -p -- "$dest"
