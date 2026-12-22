@@ -135,7 +135,7 @@ clear message.
   `kaizian-settings <page>`.
 - A widget meant for the tray's chevron drawer: Kaizian has none (Pocket is the bar's
   drawer). Put the widget in Pocket's `members` instead.
-- The bar is Buoybar: `kaizian bar put <id> --section right` places a widget as usual.
+- The bar is `kaizian.bar`: `kaizian bar put <id> --section right` places a widget as usual.
 
 ## 4. Check it renders
 

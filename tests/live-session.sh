@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The Try Kaizian live session's rules (ROADMAP 5B, iso/LIVE-SESSION.md), without booting one:
+# The Try Kaizian live session's rules (iso/LIVE-SESSION.md), without booting one:
 # kaizian-live-session itself, every command that refuses there, the shutdown confirmation,
 # Welcome's live walk and the menu rows' `when`, with the live marker in a scratch root
 # (KAIZIAN_ROOT) and stand-ins on PATH for everything that would reach the system. Nothing on
@@ -154,7 +154,7 @@ is "installed: the install rows hidden, the others asked as before" \
 
 echo "== The sign-in notice wears Kaizian's mark"
 # Sent as the image, which a notification card draws before any icon named "kaizian": an
-# account's icon set from before 2026-12-12 holds the upstream maze mark under that name.
+# account's older icon set can hold the upstream maze mark under that name.
 is "the notice sends /usr/share/pixmaps/kaizian.png as its image-path hint" yes \
     "$(grep -q -- '--hint=string:image-path:"$mark"' "$REPO/iso/live/kaizian-live-hello" && grep -q '^mark=/usr/share/pixmaps/kaizian.png$' "$REPO/iso/live/kaizian-live-hello" && echo yes)"
 

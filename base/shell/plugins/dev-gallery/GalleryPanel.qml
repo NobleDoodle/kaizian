@@ -1243,7 +1243,6 @@ Item {
               id: sliderWrapper
               width: parent.width
               implicitHeight: sliderRow.implicitHeight + Style.spacing.rowPaddingX * 2
-              outline: true
               foreground: root.foreground
               hasCursor: root.focusSection === "slider"
               onHasCursorChanged: if (hasCursor) root.ensureCursorVisible(this)

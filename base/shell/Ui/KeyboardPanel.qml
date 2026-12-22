@@ -53,7 +53,7 @@ PanelWindow {
   property real drawnHeight: contentHeight
   property bool heightLive: false
   Behavior on drawnHeight {
-    enabled: root.heightLive && root.morph >= 1
+    enabled: root.heightLive
     NumberAnimation {
       duration: Style.duration(200)
       easing.type: Easing.Bezier
@@ -315,9 +315,7 @@ PanelWindow {
     if (open) {
       popoutSwitchClosing = false
       popoutSwitching = bar.activePopout && bar.activePopout !== coordinatorKey
-      if (popoutSwitching) morphFromLastCard()
       bar.requestPopout(coordinatorKey)
-      publishCard()
       if (popoutSwitching) popoutSwitchTimer.restart()
     } else {
       popoutSwitchClosing = !!(owner && owner.popoutSwitchClosing)
@@ -339,55 +337,13 @@ PanelWindow {
 
   Timer {
     id: popoutSwitchTimer
-    // Outlasts the morph, so the card stays shown until it has landed.
+    // A panel taking over from another keeps its card shown this long, while
+    // the one giving way fades.
     interval: 250
     onTriggered: root.popoutSwitching = false
   }
 
   // --- switching between panels --------------------------------------------
-
-  // One card, not two: a panel taking over from another in the same section of
-  // the bar starts its card where the last one stood, at its size, and morphs
-  // it into its own place while the new content fades in. Each panel tells the
-  // bar where its card is, at the height it's drawn, so a switch while it's
-  // still growing starts from what's on screen. Across sections the new panel
-  // opens fresh.
-  readonly property rect cardTarget: Qt.rect(cardOrigin.x, cardOrigin.y, contentWidth, drawnHeight)
-  onCardTargetChanged: publishCard()
-
-  function publishCard() {
-    if (!open || !bar || !screen || typeof bar.notePopoutCard !== "function") return
-    bar.notePopoutCard({ screen: screen.name, x: cardTarget.x, y: cardTarget.y,
-                         width: cardTarget.width, height: cardTarget.height })
-  }
-
-  // Already true as `open` flips, before onOpenChanged marks the switch, so
-  // the card never starts growing in on top of the morph. Only a takeover in
-  // the same section morphs; across sections the card grows in as usual.
-  readonly property bool takingOver: !!bar && !!bar.activePopout && bar.activePopout !== coordinatorKey
-    && typeof bar.popoutCardFor === "function" && !!bar.popoutCardFor(coordinatorKey)
-
-  property rect morphFrom: Qt.rect(0, 0, 0, 0)
-  property real morph: 1
-
-  function morphFromLastCard() {
-    var last = bar && typeof bar.popoutCardFor === "function" ? bar.popoutCardFor(coordinatorKey) : null
-    if (!last || !screen || last.screen !== screen.name) return
-    morphFrom = Qt.rect(last.x, last.y, last.width, last.height)
-    morphRun.restart()
-  }
-
-  NumberAnimation {
-    id: morphRun
-    target: root; property: "morph"; from: 0; to: 1
-    duration: Style.duration(220)
-    easing.type: Easing.Bezier
-    easing.bezierCurve: Style.easeOut
-  }
-
-  function morphed(from, to) {
-    return morph >= 1 ? to : from + (to - from) * morph
-  }
 
   Timer {
     id: closeSwitchTimer
@@ -521,28 +477,24 @@ PanelWindow {
 
   BorderSurface {
     id: card
-    x: root.morphed(root.morphFrom.x, root.cardOrigin.x)
-    y: root.morphed(root.morphFrom.y, root.cardOrigin.y)
-    width: root.morphed(root.morphFrom.width, root.contentWidth)
-    height: root.morphed(root.morphFrom.height, root.drawnHeight)
-    // While it morphs or grows, the content keeps its own size and the card
-    // crops it.
-    clip: root.morph < 1 || root.drawnHeight < root.contentHeight - 0.5
+    x: root.cardOrigin.x
+    y: root.cardOrigin.y
+    width: root.contentWidth
+    height: root.drawnHeight
+    // While it grows, the content keeps its own size and the card crops it.
+    clip: root.drawnHeight < root.contentHeight - 0.5
     color: Commons.Color.popups.background
     borderSpec: root.borderSpec
     padding: root.padding
     radius: Style.cornerRadius
 
     // The card fades in as it grows out of the bar from just under full size,
-    // toward the icon it hangs from, and goes in two thirds of the time. On a
-    // switch within a section of the bar it doesn't: the card morphs over from
-    // the last one.
+    // toward the icon it hangs from, and goes in two thirds of the time.
     property real shown: root.open || root.popoutSwitching ? 1 : 0
     Behavior on shown {
       id: showing
       // The card giving way on a switch still fades out, briefly over the one
       // taking its place, so there's no empty frame while that one maps.
-      enabled: !root.takingOver && !(root.popoutSwitching && root.morph < 1)
       NumberAnimation {
         duration: Style.duration(showing.targetValue > 0 ? 180 : 120)
         easing.type: Easing.Bezier
@@ -576,8 +528,6 @@ PanelWindow {
       LayoutMirroring.childrenInherit: true
       anchors.topMargin: card.contentTopInset
       anchors.leftMargin: card.contentLeftInset
-      // Fades in with the morph, done by the time the card has mostly landed.
-      opacity: Math.min(1, root.morph * 1.6)
 
       Loader {
         id: contentLoader

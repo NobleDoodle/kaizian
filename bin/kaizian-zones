@@ -3,7 +3,7 @@
 # kaizian:args=<left|right|up|down|maximize|restore|toggle-maximize|minimize|zone <name>|place <name> <address>|monitor <l|r|u|d>|resize <dx> <dy>|pick|state|area|zones|drag-watch|drop|hover <address>|hover-end|settings [get <key>|set <key> <value>|reset [key]]> [address]
 # kaizian:examples=kaizian zones left | kaizian zones zone top-right 0x55d0c0ffee00 | kaizian zones state
 #
-# kaizian-zones: window zones for floating windows (roadmap 4A). Super + the arrow keys reach
+# kaizian-zones: window zones for floating windows. Super + the arrow keys reach
 # it from default/hypr/zones.lua, which leaves the keys to Hyprland's focus and swap dispatchers
 # while the active window is tiled. The title bar's maximize button and double-click reach it
 # through kaizian-titlebars.lua.
@@ -54,7 +54,7 @@
 # any number of zones and monitors. A window dragged or resized out of its zone counts as
 # unzoned, and the next zone saves where it was dragged to.
 #
-# Snap groups (roadmap 4A): windows snapped side by side on a workspace, flush across the inner
+# Snap groups: windows snapped side by side on a workspace, flush across the inner
 # gap, share kaizian-zone-group-<id>; a shared edge dragged with the mouse (kaizian-hyprbars,
 # kaizian-zones-snap-groups.patch) or moved with the keys (resize) carries the neighbors on it,
 # none narrower than MIN_SIZE. A window whose zone an edge moved keeps its zone's name and its

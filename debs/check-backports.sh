@@ -4,7 +4,7 @@
 # (kaizian-update: "apt-get dist-upgrade", no -t) still install a new dependency whose trixie
 # version needs older libraries? And what does an apt pin change?
 #
-#   debs/check-backports.sh [deb folder]    (default out/debs; podman, "sudo podman" unless PODMAN)
+#   debs/check-backports.sh [deb folder]    (default out/debs; PODMAN: debs/lib.sh)
 #
 # The test package is bluez: in trixie it needs libdw1t64 0.192, which pins libelf1t64 to 0.192,
 # while backports' Hyprland stack brings libelf1t64 0.196 (the clash debs/check-system.sh met).
@@ -62,12 +62,13 @@ if [[ ${1:-} == --inside ]]; then inside "$2"; exit; fi
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 DEBS=$(realpath "${1:-$REPO/out/debs}")
-PODMAN=${PODMAN:-sudo podman}
+# shellcheck source=lib.sh
+. "$REPO/debs/lib.sh"
 # shellcheck source=versions.env
 . "${KAIZIAN_VERSIONS:-$REPO/debs/versions.env}"
 compgen -G "$DEBS/kaizian-desktop_*.deb" >/dev/null || die "no kaizian-desktop package in $DEBS"
 for c in nopin pin pinfull; do
-    $PODMAN run --rm --network host --memory="${KAIZIAN_CHECK_MEM:-2g}" --memory-swap="${KAIZIAN_CHECK_MEM:-2g}" \
+    "${podman[@]}" run --rm --network host --memory="${KAIZIAN_CHECK_MEM:-2g}" --memory-swap="${KAIZIAN_CHECK_MEM:-2g}" \
         -v "$REPO/debs/check-backports.sh":/check.sh:ro -v "$DEBS":/debs:ro \
         -v "$REPO/debs/recipes/kaizian-core/debian/kaizian-backports":/pin:ro \
         "$DEBIAN_IMAGE" bash /check.sh --inside "$c"

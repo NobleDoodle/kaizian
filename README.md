@@ -71,7 +71,7 @@ Switching your **default file manager** updates folder opens (`inode/directory`)
 - **100% Local Offline Dictation** — Voxtype with Parakeet Ultra GGUF runs completely offline on your machine. Off until you choose it in Welcome or Settings › Defaults; then toggle it with `Super+Ctrl` or right `Ctrl+Alt`. Not using it? Delete it and its model (about 1.7 GB) from the same places, and pick it again to download it.
 - **Optional AI (`kaizian ai`)** — Keep coding agents one key away, or run `kaizian ai off` to remove AI from the bar, launchers, shortcuts, and Install menu without uninstalling anything.
 - **Debian 13 Foundation & Bootable Snapshots** — Installed offline from a self-contained squashfs image onto LUKS2-encrypted Btrfs. Every `apt` run creates pre/post Snapper snapshots synced into the Limine boot menu (`apt-snapper`, `limine-snapper-sync`). Flatpak with Flathub is configured; `snapd` is pinned out.
-- **Wayland Desktop Polish** — Includes Buoybar, Pocket drawer, `kaizian-runner`, Workspaces (`kaizian.msn-ctrl`), LocalSend panel, the lock screen (`org.kaizian.lockscreen`, with Lockscreen Settings, `kaizian-lockscreen`, for its designs, designer and settings), `disktree`, Snap (screenshots), Calculator, Write, and Aether.
+- **Wayland Desktop Polish** — Includes the floating bar, Pocket drawer, `kaizian-runner`, Workspaces (`kaizian.msn-ctrl`), LocalSend panel, the lock screen (`org.kaizian.lockscreen`, with Lockscreen Settings, `kaizian-lockscreen`, for its designs, designer and settings), `disktree`, Snap (screenshots), Calculator, Write, and Aether.
 
 ---
 
@@ -87,12 +87,19 @@ Boot the ISO in UEFI mode. It signs in on its own, helps connect to Wi-Fi if nee
 
 ## Test
 
-On a host with KVM (`qemu-system-x86`, `qemu-utils`, `ovmf`, `socat`, about 5 GB free memory):
+The ISO check, on a host with KVM (`qemu-system-x86`, `qemu-utils`, `ovmf`, `socat`, about 5 GB free memory):
 
 ```bash
 tests/vm-test.sh --iso out/kaizian-YYYYMMDD.iso   # boot the ISO, answer, install, unlock, screenshots
-tests/vm-test.sh                                  # install from this checkout through qemu-nbd
-tests/server-run.sh [--test-only|--iso-only]      # build image + ISO, offline install test, as a background unit
+tests/server-run.sh [--test-only|--iso-only]      # build image + ISO, then the ISO check, as a background unit
+```
+
+Changes to the desktop are checked by hand on real hardware: install the ISO on a spare machine,
+then `KAIZIAN_LIVE=user@host tests/live-apply.sh <stage>` copies this checkout there and applies
+it (a Snapper snapshot first), and [tests/walk/](tests/walk/README.md) walks every menu row and
+Settings page.
+
+```bash
 tests/check-packages.sh                           # every mapped Debian name exists
 tests/extras-smoke.sh                             # the extras start on a clean Debian 13
 tests/pkg-layer.sh                                # package layer on apt, mise agents
@@ -121,7 +128,7 @@ pkg/                Debian package mapping layer (packages/*.map), vendor repos,
 lib/                prompts, apt, mimeapps, and hardware helpers
 themes/             Kaizian (the default), joyful, verdant, scotch
 previews/           shoot.sh takes every theme's preview.png on a real Kaizian desktop in a sandbox
-plugins/            Buoybar, Workspaces, kaizian-runner, Theme Sync, Lockscreen Settings, Dock, Pocket, LocalSend
+plugins/            Workspaces, kaizian-runner, Theme Sync, Lockscreen Settings, Dock, Pocket, LocalSend
 files/              Plymouth script, Limine look, shell setups (fish/zsh), default bindings, kaizian-art-sync, limine-snapper-sync, apt-snapper
 base/               Intact, Debian-adapted and Kaizian-rebranded base desktop tree (shell, scripts, themes, defaults)
 iso/                live-build config, launcher, tty1 autologin

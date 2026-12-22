@@ -2,10 +2,13 @@
 # Tests Kaizian's kaizian-pkg-* layer (pkg/) in a Debian 13 container: the catalog and upstream names,
 # present/missing, apt and backports installs, "not yet" answers, and an agent CLI
 # installed through mise for an ordinary user.
-#   tests/pkg-layer.sh      (podman + sudo, network)
+#   tests/pkg-layer.sh      (PODMAN: debs/lib.sh; network)
 set -Eeuo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-sudo podman run --rm --memory=3g -v "$REPO":/src:ro,Z docker.io/library/debian:trixie bash -c '
+die() { echo "pkg-layer: $*" >&2; exit 1; }
+# shellcheck source=../debs/lib.sh
+. "$REPO/debs/lib.sh"
+"${podman[@]}" run --rm --memory=3g -v "$REPO":/src:ro,Z docker.io/library/debian:trixie bash -c '
     set -uo pipefail
     export DEBIAN_FRONTEND=noninteractive
     sed -i "s/^Components: main$/Components: main contrib non-free non-free-firmware/" /etc/apt/sources.list.d/debian.sources

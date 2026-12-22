@@ -22,7 +22,7 @@ program it merely installs is almost always that program's or Debian's.
 Kaizian's sphere of control:
 
 - the `kaizian` / `kaizian` commands and everything in `/usr/share/kaizian` and `/usr/share/kaizian`
-- the shell, its plugins (Buoybar, Pocket, kaizian-runner, Lockscreen Settings, Theme Sync,
+- the shell, its plugins (Pocket, kaizian-runner, Lockscreen Settings, Theme Sync,
   Workspaces), Settings and Welcome
 - the Hyprland, terminal and application configuration it ships, and its themes
 - the installer, the boot (Limine, Plymouth, greetd), snapshots (apt-snapper,

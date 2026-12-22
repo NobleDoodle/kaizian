@@ -6,7 +6,6 @@ import Quickshell.Wayland
 import Quickshell.Io
 import qs.Commons
 import qs.Commons as Commons
-import qs.Ui
 
 // Keep startup and theme covers alive across background service handoffs.
 Item {
@@ -330,10 +329,7 @@ Item {
         id: outgoing
         anchors.fill: parent
         opacity: root.themeOpacity
-        // Fading, the still and its mist go as one picture: faded each on
-        // its own, the mist over them would thin halfway through and thicken
-        // again.
-        layer.enabled: (root.themeCut && root.themeCutProgress > 0) || (coverMist.visible && root.themeOpacity < 1)
+        layer.enabled: root.themeCut && root.themeCutProgress > 0
         layer.smooth: true
         layer.effect: root.themeCut ? cutEffect : null
 
@@ -366,20 +362,6 @@ Item {
           onStatusChanged: panel.coverFrames = 0
         }
 
-        EdgeMist {
-          id: coverMist
-          readonly property var bar: root.host && root.host.bar && typeof root.host.bar.mistDepthFor === "function" ? root.host.bar : null
-          readonly property int depth: bar ? bar.mistDepthFor(panel.screen) : 0
-          // Not over the startup cover, which the bar's own mist maps above.
-          visible: !!bar && !root.cover && bar.requestedTransparent && !bar.barHidden && bar.mistLevel > 0 && outgoingFrame.status === Image.Ready
-          opacity: bar ? bar.mistLevel : 0
-          tint: bar ? bar.background : "black"
-          edge: bar ? bar.position : "top"
-          x: edge === "right" ? parent.width - width : 0
-          y: edge === "bottom" ? parent.height - height : 0
-          width: vertical ? depth : parent.width
-          height: vertical ? parent.height : depth
-        }
       }
 
       // The background service's reveal band, opening a hole in the cover.

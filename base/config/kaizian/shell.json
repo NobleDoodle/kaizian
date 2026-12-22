@@ -82,7 +82,7 @@
         }
       ]
     },
-    "id": "io.github.nobledoodle.buoybar",
+    "id": "kaizian.bar",
     "floating": true,
     "iconSize": "compact",
     "transparent": false,

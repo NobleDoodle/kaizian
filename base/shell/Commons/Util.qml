@@ -107,6 +107,13 @@ QtObject {
     Quickshell.execDetached(["env", "-u", "MALLOC_CONF", "bash", "-lc", 'exec "$@"', "bash"].concat(argv))
   }
 
+  // A command run with a fixed system PATH and without Quickshell's
+  // MALLOC_CONF, for a Process.command or execArgv: a user's PATH cannot put
+  // another binary in its place.
+  function trustedArgv(argv) {
+    return ["/usr/bin/env", "-u", "MALLOC_CONF", "PATH=/usr/local/bin:/usr/bin:/bin"].concat(argv)
+  }
+
   function isPlainObject(value) {
     return value !== null && typeof value === "object" && !Array.isArray(value)
   }

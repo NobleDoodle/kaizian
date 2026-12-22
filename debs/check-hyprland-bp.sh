@@ -3,7 +3,7 @@
 # If so: finds the matching pins, rebuilds the plugin, checks it (ABI, then loaded into the
 # new Hyprland by tests/debs-smoke.sh), and only then replaces out/debs.
 #
-#   debs/check-hyprland-bp.sh            check, rebuild when needed      (podman + sudo)
+#   debs/check-hyprland-bp.sh            check, rebuild when needed      (PODMAN: debs/lib.sh)
 #   debs/check-hyprland-bp.sh --check    only check: exit 0 up to date, 100 rebuild needed
 #
 # New pins are written to out/debs/versions.next.env, not to the checkout, so that build is a
@@ -52,10 +52,12 @@ REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 VERSIONS=$(realpath "${KAIZIAN_VERSIONS:-$REPO/debs/versions.env}")
 # shellcheck source=versions.env
 . "$VERSIONS"
+# shellcheck source=lib.sh
+. "$REPO/debs/lib.sh"
 OUT=$REPO/out/debs
 [[ ${1:-} == "" || ${1:-} == --check ]] || die "usage: check-hyprland-bp.sh [--check]"
 run() {
-    sudo podman run --rm --network host --memory=2g --memory-swap=2g -v "$REPO/debs":/debs:ro \
+    "${podman[@]}" run --rm --network host --memory=2g --memory-swap=2g -v "$REPO/debs":/debs:ro \
         -e HYPRBARS_REPO="$HYPRBARS_REPO" -e HYPRBARS_COMMIT="$HYPRBARS_COMMIT" \
         -e HYPRBARS_UPSTREAM="$HYPRBARS_UPSTREAM" -e HYPRBARS_REV="$HYPRBARS_REV" \
         "$DEBIAN_IMAGE" bash /debs/check-hyprland-bp.sh --inside "$1"

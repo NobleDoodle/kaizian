@@ -5,6 +5,9 @@
 
 set -e
 
+# shellcheck source=../lib/kaizian.sh
+source "${KAIZIAN_PATH:-/usr/share/kaizian}/lib/kaizian.sh"
+
 ICON_DIR="$HOME/.local/share/icons/hicolor/256x256/apps"
 
 safe_icon_name() {
@@ -24,18 +27,6 @@ require_plain_name() {
     echo "App name cannot contain '/' or be '.'/'..': $1" >&2
     exit 1
   fi
-}
-
-desktop_string_escape() {
-  local value="$1"
-
-  value=${value//\\/\\\\}
-  value=${value//$'\t'/\\t}
-  value=${value//$'\r'/\\r}
-  value=${value//$'\n'/\\n}
-  [[ $value == " "* ]] && value="\\s${value# }"
-
-  printf '%s' "$value"
 }
 
 icon_name_from_ref() {
@@ -121,9 +112,9 @@ else
   APP_CLASS="TUI.tile"
 fi
 
-name_field=$(desktop_string_escape "$APP_NAME")
-exec_field=$(desktop_string_escape "xdg-terminal-exec --app-id=$APP_CLASS -e $APP_EXEC")
-icon_field=$(desktop_string_escape "$ICON_VALUE")
+name_field=$(desktop_escape "$APP_NAME")
+exec_field=$(desktop_escape "xdg-terminal-exec --app-id=$APP_CLASS -e $APP_EXEC")
+icon_field=$(desktop_escape "$ICON_VALUE")
 
 cat >"$DESKTOP_FILE" <<EOF
 [Desktop Entry]

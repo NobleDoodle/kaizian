@@ -691,7 +691,7 @@ echo
 echo "== Migration 0005: the title bar file in existing homes"
 m=$T/m; mkdir -p "$m/skel/.config/hypr" "$m/home/.config/hypr"
 cp "$REPO/files/defaults/hypr/kaizian-titlebars.lua" "$m/skel/.config/hypr/"
-migrate() { (cd "$REPO" && HOME="$m/home" XDG_CONFIG_HOME="$m/home/.config" HYPRLAND_INSTANCE_SIGNATURE= bash -c 'sed "s#^new=/etc/skel/#new='"$m"'/skel/#" base/migrations/0005.sh | bash' 2>&1); }
+migrate() { (cd "$REPO" && HOME="$m/home" XDG_CONFIG_HOME="$m/home/.config" HYPRLAND_INSTANCE_SIGNATURE='' bash -c 'sed "s#^new=/etc/skel/#new='"$m"'/skel/#" base/migrations/0005.sh | bash' 2>&1); }
 git -C "$REPO" show dc3b7a4:files/defaults/hypr/kaizian-titlebars.lua >"$m/home/.config/hypr/kaizian-titlebars.lua"
 migrate >/dev/null
 is "a copy Kaizian shipped is replaced" "same" "$(cmp -s "$m/home/.config/hypr/kaizian-titlebars.lua" "$m/skel/.config/hypr/kaizian-titlebars.lua" && echo same)"

@@ -2,7 +2,7 @@
 # Smoke test for out/debs: installs the packages in a clean Debian 13 container from today's
 # trixie + trixie-backports (not the snapshot they were built on), then loads the plugin into
 # a Hyprland nothing is connected to, opens a window so it draws a title bar, and unloads it again.
-#   tests/debs-smoke.sh [dir]      (podman + sudo; default out/debs)
+#   tests/debs-smoke.sh [dir]      (default out/debs; PODMAN: debs/lib.sh)
 # Hyprland cannot allocate buffers with its headless backend alone, so it runs nested in a
 # virtual KWin (sway and mutter in Debian 13 lack protocol versions aquamarine binds). That
 # takes a GPU render node (/dev/dri/renderD*), the container's only device: no display, no input.
@@ -14,8 +14,11 @@ if [[ ${1:-} != --inside ]]; then
     compgen -G "$D/*.deb" >/dev/null || { echo "no packages in $D: run debs/build.sh" >&2; exit 1; }
     # shellcheck source=../debs/versions.env
     . "$REPO/debs/versions.env"
+    die() { echo "debs-smoke: $*" >&2; exit 1; }
+    # shellcheck source=../debs/lib.sh
+    . "$REPO/debs/lib.sh"
     dev=(); for n in /dev/dri/renderD*; do [[ -e $n ]] && dev=(--device "$n") && break; done
-    exec sudo podman run --rm --network host --memory=4g --memory-swap=4g "${dev[@]}" \
+    exec "${podman[@]}" run --rm --network host --memory=4g --memory-swap=4g "${dev[@]}" \
         -v "$D":/debs:ro -v "$REPO/tests/debs-smoke.sh":/smoke.sh:ro "$DEBIAN_IMAGE" bash /smoke.sh --inside
 fi
 
@@ -95,14 +98,13 @@ for _ in {1..40}; do
     sleep 0.5
 done
 ctl() { as timeout 10 hyprctl -i "$sig" "$@" 2>&1; }
-if ! ctl version | grep -q '^Hyprland '; then
+if ! grep -q '^Hyprland ' < <(ctl version); then
     bad "Hyprland starts"; tail -40 /tmp/hypr.log; finish
 fi
 ok "Hyprland starts ($(ctl version | head -1 | cut -c1-40))"
-listed() { ctl plugin list | grep -qi hyprbars; }
+listed() { grep -qi hyprbars < <(ctl plugin list); }
 window() {      # a mapped foot window, and the compositor still answering
-    local i
-    for i in {1..20}; do ctl clients | grep -q 'class: foot' && return 0; sleep 0.5; done
+    for _ in {1..20}; do grep -q 'class: foot' < <(ctl clients) && return 0; sleep 0.5; done
     return 1
 }
 r=$(ctl plugin load $so); check "plugin load: $r" test "$r" = ok
