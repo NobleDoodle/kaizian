@@ -44,3 +44,8 @@ test("Qt and KDE are Kaizian's own: there is no qt-kde target", () => {
   assert.equal(result.status, 2)
   assert.doesNotMatch(run("--help").stdout, /qt-kde/)
 })
+
+test("the palette comes from the Kaizian theme: no palette command", () => {
+  assert.equal(run("palette", "--capture").status, 2)
+  assert.doesNotMatch(run("--help").stdout, /palette/)
+})

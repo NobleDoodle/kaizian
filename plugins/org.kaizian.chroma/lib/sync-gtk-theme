@@ -76,7 +76,7 @@ load_palette() {
              "$HYPRCHROMA_LIB/hyprchroma-palette" --all 2>&1
            fi)
   if [[ -z ${PALETTE[background]:-} ]]; then
-    echo "sync-gtk-theme: no palette available; see 'hyprchroma palette --template'" >&2
+    echo "sync-gtk-theme: no palette available" >&2
     exit 1
   fi
   PALETTE_LOADED=1

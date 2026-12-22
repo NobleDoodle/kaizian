@@ -101,12 +101,6 @@ migrate_from_omarchroma() {
 install_hooks() {
   local hook source="$HYPRCHROMA_SHARE/hooks/hyprchroma"
   [[ -r $source ]] || return 0
-  # Only where Kaizian is actually the palette source. These hooks exist to
-  # catch an Kaizian theme change; on a system driven by a palette file they
-  # would be directories nothing owns holding a hook nothing runs. Asking the
-  # resolver is the precise question -- "is kaizian on PATH" is not, since a
-  # machine can have the binary and still be driven by a file.
-  [[ $("$HYPRCHROMA_LIB/hyprchroma-palette" --source 2>/dev/null) == kaizian ]] || return 0
   for hook in theme-set font-set; do
     local destination="$HOME/.config/kaizian/hooks/$hook.d/hyprchroma"
     if [[ -f $destination && ! -L $destination ]] && timeout 5 cmp -s -- "$source" "$destination" 2>/dev/null; then
@@ -205,17 +199,10 @@ target_key() {
 
 case "${1:-}" in
   daemon)
-    # Kaizian is where the palette comes from, so without it there is nothing
-    # to follow. Said once, plainly, before anything is written -- rather than
-    # surfacing later as an empty color, and rather than leaving Kaizian hook
-    # directories in a home that has no Kaizian. Exit 78 is EX_CONFIG, and the
-    # unit is told not to restart on it: this will not fix itself.
-    # Asking for a color, rather than only asking whether the binary exists:
-    # present-but-unusable and present-but-no-theme-set both end in the same
-    # place, and existence alone does not tell them apart from working.
-    # A palette has to come from somewhere: a palette file, or Kaizian. The
-    # resolver decides which and says so if neither is there. Checked before
-    # anything is written, so a machine with no palette is left alone.
+    # The palette is the Kaizian theme's: with no theme set, or Kaizian unable
+    # to resolve one, there is nothing to follow. Said once, before anything
+    # is written. Exit 78 is EX_CONFIG, and the unit is told not to restart
+    # on it: this will not fix itself.
     if ! "$HYPRCHROMA_LIB/hyprchroma-palette" background >/dev/null 2>&1; then
       # || true: this pipeline is expected to fail -- it is being run for its
       # message -- and pipefail would otherwise end the script here, at status
@@ -246,23 +233,6 @@ case "${1:-}" in
   install-hooks)
     install_hooks
     exit 0
-    ;;
-  palette)
-    shift
-    case "${1:-}" in
-      --capture)
-        # Written through the state helper so it lands the same way every other
-        # file this project writes does.
-        "$HYPRCHROMA_LIB/hyprchroma-palette" --capture |
-          "$HYPRCHROMA_LIB/hyprchroma-state" write-file \
-            --path "${XDG_CONFIG_HOME:-$HOME/.config}/hyprchroma/palette.toml" --mode 644 &&
-          echo "hyprchroma: palette written to ${XDG_CONFIG_HOME:-$HOME/.config}/hyprchroma/palette.toml"
-        ;;
-      --template|--source|--source-id|--all) "$HYPRCHROMA_LIB/hyprchroma-palette" "$1" ;;
-      "") "$HYPRCHROMA_LIB/hyprchroma-palette" --all ;;
-      *) echo "hyprchroma palette: unknown option: $1" >&2; exit 2 ;;
-    esac
-    exit $?
     ;;
   stale-apps)
     # The applications still drawing the previous palette. Exposed here so a
@@ -390,7 +360,6 @@ Usage: hyprchroma [--target=gtk|dark-reader|pear|flatpak|browsers|thunderbird|ve
        hyprchroma daemon           watch for changes and keep everything in step
        hyprchroma install-hooks    place the Kaizian theme and font hooks
        hyprchroma icons (status|preview|folders [mode|next]|set reversal|yaru|adwaita|whitesur|covers on|off|apply)
-       hyprchroma palette [--all|--capture|--template|--source]
        hyprchroma stale-apps       list apps still showing the old theme, and their windows
        hyprchroma restart-stale    close and relaunch every one of them
        hyprchroma dismiss-stale    stop listing them until the next theme change
@@ -515,7 +484,7 @@ load_palette() {
     [[ -n $key ]] && PALETTE[$key]=$value
   done < <("$HYPRCHROMA_LIB/hyprchroma-palette" --for-sync 2>&1)
   [[ -n ${PALETTE[background]:-} ]] ||
-    fail "no palette available; see 'hyprchroma palette --template'"
+    fail "no palette available: Kaizian could not resolve the current theme's colors"
   # For the GTK generator, which otherwise resolves it again.
   # They validate every value as #rrggbb where they read it, as this does.
   HYPRCHROMA_PALETTE_TSV=$(for key in "${!PALETTE[@]}"; do
@@ -541,10 +510,8 @@ palette_mode() {
   [[ ${PALETTE[mode]:-dark} == light ]] && printf 'light' || printf 'dark'
 }
 
-# Kaizian is one palette source, not a requirement: the resolver decides, and
-# load_palette says so when nothing can provide one. Not checked up front any
-# more: that was a whole run of the resolver on every sync, and a revert needs
-# no palette at all.
+# The palette is not checked here: load_palette says so when there is none,
+# and a revert needs no palette at all.
 # Checked rather than assumed: jq gates every framework through target_enabled,
 # whose "|| echo true" fallback would silently report each one enabled if jq
 # were missing, and python3 writes the settings and status files. Both ship with
@@ -837,8 +804,6 @@ if [[ $set_enabled == "false" ]]; then
   exit 0
 fi
 
-# Identifies the palette for change detection: Kaizian's theme name when
-# Kaizian is the source, the file's own content when it is not.
 # Dark Reader's lookup reads the browsers' profiles and needs nothing from the
 # palette, so it runs while the palette resolves.
 exec {dark_reader_info_fd}< <("$HYPRCHROMA_LIB/hyprchroma-dark-reader" --info 2>/dev/null || printf '{}')

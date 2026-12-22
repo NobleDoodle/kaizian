@@ -4372,10 +4372,8 @@ def event_trigger(state_dir):
     Desktop is installed, and where Dark Reader is. A theme or font change runs
     a sync of its own through Kaizian's hooks; this is for everything else."""
     home = Path.home()
-    config = Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config")
     kaizian = home / ".local/state/kaizian/current"
-    files = (config / "hyprchroma/palette.toml", kaizian / "theme/colors.toml",
-             kaizian / "theme.name", state_dir / "settings.json")
+    files = (kaizian / "theme/colors.toml", kaizian / "theme.name", state_dir / "settings.json")
     dark_reader = dark_reader_module()
     return (
         tuple(file_signature(path) for path in files),
