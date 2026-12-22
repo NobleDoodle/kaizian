@@ -1173,7 +1173,7 @@ check_prerequisites() {
 
 install_windows() {
   # Set up trap to handle Ctrl+C
-  trap "echo ''; echo 'Installation cancelled by user'; exit 1" INT
+  trap "echo ''; echo 'Installation canceled by user'; exit 1" INT
 
   prepare_user_mount_sources || exit 1
   check_prerequisites
@@ -1214,17 +1214,17 @@ EOF
 
   SELECTED_RAM=$(echo $RAM_OPTIONS | tr ' ' '\n' | gum choose --selected="4G" --header="$(kaizian-i18n windowsVm.ramHeader)")
 
-  # Check if user cancelled
+  # Check if user canceled
   if [[ -z $SELECTED_RAM ]]; then
-    echo "Installation cancelled by user"
+    echo "Installation canceled by user"
     exit 1
   fi
 
   SELECTED_CORES=$(gum input --placeholder="$(kaizian-i18n windowsVm.coresPlaceholder "$TOTAL_CORES")" --value="2" --header="$(kaizian-i18n windowsVm.coresHeader)" --char-limit=2)
 
-  # Check if user cancelled (Ctrl+C in gum input returns empty string)
+  # Check if user canceled (Ctrl+C in gum input returns empty string)
   if [[ -z $SELECTED_CORES ]]; then
-    echo "Installation cancelled by user"
+    echo "Installation canceled by user"
     exit 1
   fi
 
@@ -1262,9 +1262,9 @@ EOF
 
   SELECTED_DISK=$(echo $DISK_OPTIONS | tr ' ' '\n' | gum choose --selected="$DEFAULT_DISK" --header="$(kaizian-i18n windowsVm.diskHeader)")
 
-  # Check if user cancelled
+  # Check if user canceled
   if [[ -z $SELECTED_DISK ]]; then
-    echo "Installation cancelled by user"
+    echo "Installation canceled by user"
     exit 1
   fi
 
@@ -1315,7 +1315,7 @@ EOF
   # Ask for confirmation
   echo ""
   if ! gum confirm --affirmative "$(kaizian-i18n common.yes)" --negative "$(kaizian-i18n common.no)" "$(kaizian-i18n windowsVm.proceed)"; then
-    echo "Installation cancelled by user"
+    echo "Installation canceled by user"
     exit 1
   fi
 
@@ -1372,7 +1372,7 @@ EOF
 
 remove_windows() {
   if ! gum confirm --affirmative "$(kaizian-i18n common.yes)" --negative "$(kaizian-i18n common.no)" --default=false "$(kaizian-i18n windowsVm.confirmRemove)"; then
-    echo "Removal cancelled by user"
+    echo "Removal canceled by user"
     exit 1
   fi
 

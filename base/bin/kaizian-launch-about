@@ -69,7 +69,7 @@ display_columns() {
   LC_ALL=C.UTF-8 wc -L
 }
 
-# A section heading as the config draws it: the title centred in the 52 columns
+# A section heading as the config draws it: the title centered in the 52 columns
 # between the box corners.
 about_heading() {
   local title=$1 width left right
@@ -83,7 +83,7 @@ about_heading() {
 
 # fastfetch has no translations of its own, so the About box runs from a copy of
 # Kaizian's config with its section headings and keys in the current language.
-# Rows the copy does not recognise, as after a user edit, stay as they are.
+# Rows the copy does not recognize, as after a user edit, stay as they are.
 write_about_config() {
   local headings keys language_file language="en" candidate stamp_file stamp
 
@@ -276,15 +276,15 @@ fit_window() {
 
 # One run answers both questions the sheen has to ask first. How tall the layout
 # is, because a window too small for it scrolls, which moves the logo off the rows
-# the frames address. And what colour fastfetch drew the logo in, because the
-# glint has to hand every cell back in the colour it arrived in — assume it, and
-# a logo fastfetch colours differently comes out of the first glint a new one.
+# the frames address. And what color fastfetch drew the logo in, because the
+# glint has to hand every cell back in the color it arrived in — assume it, and
+# a logo fastfetch colors differently comes out of the first glint a new one.
 measure_layout() {
   [[ -n ${LAYOUT_ROWS:-} ]] && return 0
 
   local rendered plain needle offset found row
 
-  # --pipe false because fastfetch drops its colours when it is not writing to a
+  # --pipe false because fastfetch drops its colors when it is not writing to a
   # terminal, and it is writing to this substitution. Reuse the already-captured
   # render from the current pass when available so fastfetch runs once, not twice.
   if [[ -n ${RENDERED_ABOUT:-} ]]; then
@@ -350,9 +350,9 @@ build_sheen() {
 
   custom_fastfetch_config && return 1
 
-  # fastfetch honours NO_COLOR when it writes to a terminal but not when it writes
-  # to the measurement below, so a logo drawn without colour would be measured as
-  # green and left green by the first glint. A glint is colour anyway, which is
+  # fastfetch honors NO_COLOR when it writes to a terminal but not when it writes
+  # to the measurement below, so a logo drawn without color would be measured as
+  # green and left green by the first glint. A glint is color anyway, which is
   # the thing NO_COLOR asks for none of.
   [[ -n ${NO_COLOR:-} ]] && return 1
 

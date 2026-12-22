@@ -217,7 +217,7 @@ if ((transient)); then
   hints+=(transient b true)
 fi
 
-# Stays until clicked or closed, in its urgency's colours: for news someone
+# Stays until clicked or closed, in its urgency's colors: for news someone
 # comes back for, like an agent signed in while they were in the browser.
 if ((sticky)); then
   hints+=(kaizian-sticky b true)

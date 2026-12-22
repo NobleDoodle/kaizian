@@ -5,7 +5,7 @@
 # kaizian:hidden=true
 
 # Prints the picked geometry in slurp's "X,Y WxH" format, or exits 1 when the
-# pick is cancelled. Shared by screenshot and screen recording so the picker
+# pick is canceled. Shared by screenshot and screen recording so the picker
 # UX stays identical.
 #
 #   region          freeform selection

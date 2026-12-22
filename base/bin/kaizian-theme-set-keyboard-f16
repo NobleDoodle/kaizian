@@ -7,7 +7,7 @@ FRAMEWORK16_THEME=$HOME/.local/state/kaizian/current/theme/keyboard.rgb
 
 # QMK hue and saturation on a 0-255 scale. The floating-point steps follow
 # Python's colorsys.rgb_to_hsv, which this replaces to save starting Python on
-# every theme switch, so every colour truncates to the same values it always did.
+# every theme switch, so every color truncates to the same values it always did.
 hex_to_qmk_hue_saturation() {
   awk -v r=$((16#${1:0:2})) -v g=$((16#${1:2:2})) -v b=$((16#${1:4:2})) 'BEGIN {
     r /= 255; g /= 255; b /= 255

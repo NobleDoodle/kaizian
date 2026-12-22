@@ -431,7 +431,7 @@ cmd_put() {
   ask_to_put "$id" "$placement" || return 0
 
   # An update runs migrations before it restarts the shell, so this one can
-  # predate the fallback. Ask it again without the neighbour it cannot find.
+  # predate the fallback. Ask it again without the neighbor it cannot find.
   if [[ $PUT_RESULT == "could not find target widget"* ]]; then
     PLACEMENT_BEFORE=""
     PLACEMENT_AFTER=""

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# kaizian:summary=Resolve semantic colors from an Kaizian theme colors.toml
+# kaizian:summary=Resolve semantic colors from a Kaizian theme colors.toml
 # kaizian:args=[--file <colors.toml>] (--all | --raw | <key> [fallback])
 # kaizian:hidden=true
 
