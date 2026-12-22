@@ -80,7 +80,7 @@ Item {
       if (!root.layoutKnown || root.titleBarsKnow === root.minimizeSupported) return
       var first = root.titleBarsKnow === undefined
       root.titleBarsKnow = root.minimizeSupported
-      if (!first) Quickshell.execDetached(["hyprctl", "reload"])
+      if (!first) Util.execArgv(["hyprctl", "reload"])
     }
   }
 
@@ -227,7 +227,7 @@ Item {
     for (let i = 0; i < root.toplevelSnapshots.length; i++) {
       let win = root.toplevelSnapshots[i]
       if (win.minimized && normalizeAddr(win.address).toLowerCase() === addr.toLowerCase()) {
-        Quickshell.execDetached(["env", "-u", "MALLOC_CONF", "kaizian-window", "restore", addr.toLowerCase()])
+        Util.execArgv(["kaizian-window", "restore", addr.toLowerCase()])
         return
       }
     }
@@ -248,7 +248,7 @@ Item {
       entry.execute()
       return
     }
-    Quickshell.execDetached(["env", "-u", "MALLOC_CONF", "gtk-launch", id])
+    Util.execArgv(["gtk-launch", id])
   }
 
   function activateItem(item) {
@@ -291,7 +291,7 @@ Item {
   function togglePin(item) {
     if (!item || !item.id) return
     var verb = item.pinned ? "unpin" : "pin"
-    Quickshell.execDetached(["env", "-u", "MALLOC_CONF", "kaizian-layout", verb, String(item.id)])
+    Util.execArgv(["kaizian-layout", verb, String(item.id)])
   }
 
   function isPinned(desktopId) {
@@ -307,7 +307,7 @@ Item {
   function setPinned(desktopId, pinned) {
     var id = String(desktopId || "").trim()
     if (!id) return
-    Quickshell.execDetached(["env", "-u", "MALLOC_CONF", "kaizian-layout", pinned ? "pin" : "unpin", id])
+    Util.execArgv(["kaizian-layout", pinned ? "pin" : "unpin", id])
   }
 
   function launchEntry(entry) {
@@ -330,11 +330,11 @@ Item {
     if (root.shell && typeof root.shell.toggle === "function"
         && root.shell.toggle("kaizian.menu", payload))
       return
-    Quickshell.execDetached(["sh", "-c", "kaizian-menu toggle root >/dev/null 2>&1"])
+    Util.execArgv(["kaizian-menu", "toggle", "root"])
   }
 
   function openSettings() {
-    Quickshell.execDetached(["env", "-u", "MALLOC_CONF", "kaizian-settings", "system-layout"])
+    Util.execArgv(["kaizian-settings", "system-layout"])
   }
 
   FileView {
@@ -558,12 +558,12 @@ Item {
     }
 
     function pin(id: string): string {
-      Quickshell.execDetached(["env", "-u", "MALLOC_CONF", "kaizian-layout", "pin", String(id || "")])
+      Util.execArgv(["kaizian-layout", "pin", String(id || "")])
       return "ok"
     }
 
     function unpin(id: string): string {
-      Quickshell.execDetached(["env", "-u", "MALLOC_CONF", "kaizian-layout", "unpin", String(id || "")])
+      Util.execArgv(["kaizian-layout", "unpin", String(id || "")])
       return "ok"
     }
   }
