@@ -250,6 +250,7 @@
   "setup.default.editor.plain": {"icon":"","label":"Plain","checked":"[[ \"$(kaizian-default-editor)\" == \"plain\" ]]","action":"kaizian-default-editor plain"},
   "setup.default.editor.neovim": {"icon":"","label":"Neovim","checked":"[[ \"$(kaizian-default-editor)\" == \"nvim\" ]]","action":"kaizian-default-editor nvim"},
   "setup.default.editor.vscode": {"icon":"","label":"VSCode","checked":"[[ \"$(kaizian-default-editor)\" == \"code\" ]]","action":"kaizian-default-editor code"},
+  "setup.default.editor.cursor": {"icon":"","label":"Cursor","checked":"[[ \"$(kaizian-default-editor)\" == \"cursor\" ]]","action":"kaizian-default-editor cursor"},
   "setup.default.editor.zed": {"icon":"","label":"Zed","checked":"[[ \"$(kaizian-default-editor)\" == \"zeditor\" ]]","action":"kaizian-default-editor zed"},
   "setup.default.editor.sublime": {"icon":"","label":"Sublime Text","checked":"[[ \"$(kaizian-default-editor)\" == \"subl\" ]]","action":"kaizian-default-editor sublime_text"},
   "setup.default.editor.helix": {"icon":"","label":"Helix","checked":"[[ \"$(kaizian-default-editor)\" == \"helix\" ]]","action":"kaizian-default-editor helix"},
