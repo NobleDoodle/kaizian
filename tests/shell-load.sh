@@ -3,6 +3,8 @@
 # with a scratch HOME and runtime folder, and fail on any QML error or a
 # desktop that never gets ready (the bar built, the plugins scanned).
 #   tests/shell-load.sh [--keep]     needs sway and quickshell
+#   KAIZIAN_SUMMON="kaizian.agents kaizian.clock" also opens those panels, and
+#   their QML errors count too.
 # Kaizian's commands are not on PATH, so every one the shell runs fails to
 # start, and no D-Bus is reachable: it changes nothing outside the scratch
 # folder. The polkit agent's system bus is pointed at nothing for the same
@@ -37,6 +39,11 @@ for _ in \$(seq 1 40); do
 done
 echo "\$ready" >"$scratch/ready"
 timeout 5 quickshell ipc -p "$shell_qml" call shell listPlugins >"$scratch/plugins.json" 2>/dev/null
+for id in ${KAIZIAN_SUMMON:-}; do
+  echo "summon \$id: \$(timeout 5 quickshell ipc -p "$shell_qml" call shell summon "\$id" '{}' 2>&1)" >>"$scratch/ipc.log"
+  sleep 2
+  timeout 5 quickshell ipc -p "$shell_qml" call shell hide "\$id" >/dev/null 2>&1
+done
 timeout 5 quickshell ipc -p "$shell_qml" call shell toggleBarTransparency >"$scratch/toggle" 2>/dev/null
 sleep 1
 kill \$shell; wait \$shell
