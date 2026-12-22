@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the live session's layer (5B spike), INSIDE the ISO build container (iso/build.sh,
+# Build the live session's layer, INSIDE the ISO build container (iso/build.sh,
 # LIVE_SESSION=1). The system image (rootfs.squashfs) is mounted read-only with an overlay
 # on top; iso/live/layer.sh makes the live-only changes in a chroot of that overlay, and
 # only the overlay's upper directory is packed, as live.squashfs. At boot live-boot stacks
@@ -23,6 +23,7 @@ R=$L/root
 mounts_under() { awk -v r="$L" 'index($5, r "/") == 1 { print $5 }' /proc/self/mountinfo | sort -r; }
 unmount_all() { local m; for m in $(mounts_under); do umount -l "$m" 2>/dev/null || true; done; }
 # The work folder is removed only once nothing is mounted under it (/dev and /sys are bound in).
+# shellcheck disable=SC2154  # s is set inside the trap
 trap 's=$?; unmount_all; [[ -z $(mounts_under) ]] && rm -rf "${L:?}"; ((s == 0)) || echo "live layer build FAILED (exit $s)" >&2' EXIT
 
 echo "== live layer: mounting the system image with an overlay"

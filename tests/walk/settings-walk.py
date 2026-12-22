@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""The 2G Settings walk: every control on every Settings page, driven with a real pointer
-and keyboard, INSIDE a throwaway VM's Kaizian session (never on a real desktop: it changes
-every setting it reaches, and puts each back).
+"""The Settings walk: every control on every Settings page, driven with a real pointer
+and keyboard, in a test machine's Kaizian session whose account files are backed up (it
+changes every setting it reaches, and puts each back, but a crash leaves one where it stopped).
 
-    WALK_IN_THROWAWAY_VM=1 KAIZIAN_SETTINGS_DIR=<settings copy> settings-walk.py [page...]
+    WALK_ON_BACKED_UP_DESKTOP=1 KAIZIAN_SETTINGS_DIR=<settings copy> settings-walk.py [page...]
 
 Settings must have been started with KAIZIAN_SETTINGS_TRACE=<out>/trace.log (settings-walk.sh
 does both), so every write its apply queue runs is logged. For each control:
@@ -27,11 +27,10 @@ shots/<page>.<row>.png, and summary.txt into $WALK_OUT (default ~/settings-walk)
 import json, os, shutil, subprocess, sys, time
 from pathlib import Path
 
-# Or the owner's own desktop, with ~/.config and ~/.local/state/kaizian backed up first and
-# put back after (WALK_ON_BACKED_UP_DESKTOP=1): the hands-on checks of 2B and 2G run there.
-if os.environ.get("WALK_IN_THROWAWAY_VM") != "1" and os.environ.get("WALK_ON_BACKED_UP_DESKTOP") != "1":
-    sys.exit("settings-walk: refusing to run outside a throwaway VM (set WALK_IN_THROWAWAY_VM=1 there, "
-             "or WALK_ON_BACKED_UP_DESKTOP=1 on a desktop whose account files are backed up)")
+# ~/.config and ~/.local/state/kaizian backed up first and put back after.
+if os.environ.get("WALK_ON_BACKED_UP_DESKTOP") != "1":
+    sys.exit("settings-walk: refusing to run on a desktop whose account files are not backed up "
+             "(back up ~/.config and ~/.local/state/kaizian, then set WALK_ON_BACKED_UP_DESKTOP=1)")
 for var in ("WAYLAND_DISPLAY", "HYPRLAND_INSTANCE_SIGNATURE", "KAIZIAN_SETTINGS_DIR"):
     if not os.environ.get(var):
         sys.exit(f"settings-walk: needs {var}")

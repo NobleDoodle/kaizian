@@ -2,20 +2,16 @@
 # Uses a signed archive the way a user's machine does: a clean Debian 13 container, the public
 # key, a DEB822 source and plain apt over HTTP. Also checks that apt refuses the archive when
 # an index was changed or another key is asked for.
-#   tests/archive-test.sh [apt dir]      (docker, or podman + sudo; default out/publish/apt)
+#   tests/archive-test.sh [apt dir]      (default out/publish/apt; PODMAN: debs/lib.sh)
 set -Eeuo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 if [[ ${1:-} != --inside ]]; then
     A=$(realpath "${1:-$REPO/out/publish/apt}")
     . "$REPO/debs/versions.env"
-    # The engine as debs/promote.sh picks it: CONTAINER_ENGINE, else docker for a user in the
-    # docker group, else podman through sudo.
-    engine=${CONTAINER_ENGINE:-}
-    if [[ -z $engine ]] && ((EUID != 0)) && command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
-        engine=$(command -v docker)
-    fi
-    if [[ -n $engine ]]; then run=("$engine"); else run=(sudo podman); fi
-    exec "${run[@]}" run --rm --memory=2g --memory-swap=2g --network host -v "$A":/archive:ro -v "$REPO/tests/archive-test.sh":/t.sh:ro \
+    die() { echo "archive-test: $*" >&2; exit 1; }
+    # shellcheck source=../debs/lib.sh
+    . "$REPO/debs/lib.sh"
+    exec "${podman[@]}" run --rm --memory=2g --memory-swap=2g --network host -v "$A":/archive:ro -v "$REPO/tests/archive-test.sh":/t.sh:ro \
         -v "$REPO/debs/recipes/kaizian-archive-keyring/kaizian-archive-keyring.asc":/key.asc:ro "$DEBIAN_IMAGE" bash /t.sh --inside
 fi
 export DEBIAN_FRONTEND=noninteractive
@@ -27,7 +23,7 @@ apt-get update -qq
 apt-get install -y -qq --no-install-recommends python3 gpg >/dev/null 2>&1
 key=/usr/share/keyrings/kaizian-archive-keyring.gpg
 gpg --batch --dearmor < /key.asc > $key; chmod 0644 $key
-cp -r /archive /srv/good; cp -r /archive /srv/bad
+cp -R /archive /srv/good; cp -R /archive /srv/bad
 python3 - <<'PY' &
 import http.server, os
 class H(http.server.SimpleHTTPRequestHandler):
@@ -79,7 +75,7 @@ check "indexes are fetched by hash" grep -q "by-hash/SHA256" /tmp/http.log
 if [[ -z $first ]]; then echo "FAIL every suite is empty"; exit 1; fi
 src good "$first" /usr/share/keyrings/debian-archive-keyring.gpg
 refuse "refused with another key" update
-find /srv/bad/dists/"$first" -path '*Packages*' -type l -o -path '*Packages*' -type f | xargs rm -f
+find /srv/bad/dists/"$first" -path '*Packages*' \( -type l -o -type f \) -delete
 find /srv/bad/dists/"$first" -path '*by-hash*' -type f -delete
 sed 's/^Version: /Version: 9/' "/archive/dists/$first/main/binary-amd64/Packages" > "/srv/bad/dists/$first/main/binary-amd64/Packages"
 src bad "$first" $key

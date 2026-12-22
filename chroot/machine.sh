@@ -26,7 +26,7 @@ if command -v ssh-keygen >/dev/null; then ssh-keygen -A >/dev/null; fi   # only 
 # 2. Locale, time, keyboard (console + the LUKS prompt use the same layout)
 # =====================================================================================
 log "Locale, timezone, keyboard..."
-if ! locale -a 2>/dev/null | grep -qix "${LOCALE%%.*}\.utf-\?8"; then
+if ! grep -qix "${LOCALE%%.*}\.utf-\?8" < <(locale -a 2>/dev/null); then
     sed -i "s/^# *${LOCALE//./\\.} /${LOCALE} /" /etc/locale.gen
     grep -q "^${LOCALE} " /etc/locale.gen || echo "${LOCALE} UTF-8" >> /etc/locale.gen
     locale-gen >/dev/null
@@ -144,7 +144,6 @@ EOF
 #    (installed last so the install itself doesn't fill the snapshot list)
 # =====================================================================================
 log "Registering Kaizian in the UEFI boot menu..."
-[[ -n ${TEST_HOST:-} ]] && info "test host: firmware boot menu left alone (the VM uses EFI/BOOT/BOOTX64.EFI)" ||
 efibootmgr --create --disk "$DISK" --part "$ESP_PARTNUM" --label "Kaizian" \
     --loader '\EFI\limine\BOOTX64.EFI' >/dev/null 2>&1 \
     || warn "efibootmgr failed; the firmware still finds the fallback EFI/BOOT/BOOTX64.EFI"

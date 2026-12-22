@@ -12,7 +12,6 @@ Architecture: all
 Depends: ${misc:Depends}, kaizian-archive-keyring, apt, gpg, python3, sed, gawk | mawk
 Recommends: snapper
 XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
-XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
 Description: Kaizian's system commands and package layer
  kaizian-update, kaizian-channel, kaizian-version, kaizian-last-update and
  kaizian-debug; the package layer the menu and desktop commands install through

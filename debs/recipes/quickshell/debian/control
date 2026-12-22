@@ -51,7 +51,6 @@ Provides: quickshell (= ${binary:Version})
 Conflicts: quickshell
 Replaces: quickshell
 XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
-XB-Kaizian-Build-Branch: ${kaizian:BuildBranch}
 Description: QtQuick desktop shell toolkit, newer than trixie-backports
  Quickshell builds bars, widgets, lock screens and other desktop components
  from QML. This build uses Debian 13's own Qt and replaces the quickshell

@@ -14,7 +14,7 @@ fzf_args=(
 )
 pkg_names=$(apt-cache pkgnames | sort | fzf "${fzf_args[@]}")
 if [[ -n $pkg_names ]]; then
-  source "${KAIZIAN_PATH:-/usr/share/kaizian}/lib/kaizian.sh"
+  source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
   sudo_keepalive
   echo "$pkg_names" | tr '\n' ' ' | xargs sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends
   kaizian-show-done $?

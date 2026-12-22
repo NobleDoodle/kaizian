@@ -1,21 +1,17 @@
 #!/usr/bin/env bash
-# The 2G walk, automated part: runs INSIDE a throwaway VM's Kaizian desktop session, as the
-# desktop user, never on a real desktop (it runs every safe menu action and restores the
-# account's settings between them). Started from a VM console with the session's
-# environment; see tests/walk/README.md.
+# The menu walk, automated part: runs in a test machine's Kaizian desktop session (a fresh
+# install, not a desktop someone uses), as the desktop user. It runs every safe menu action
+# and restores the account's settings between them; it skips the rows whose effects outlive
+# that restore or must not be cut off at 15 s (hardware_skip), and never touches the
+# session's stay-awake or display power. Started by tests/walk/walk.sh; see README.md there.
 #
-#   WALK_IN_THROWAWAY_VM=1 tests/walk/run.sh [conditions|actions|settings|all]
-#   WALK_ON_HARDWARE=1 tests/walk/run.sh [...]   a test laptop's fresh install (the hardware
-#       part of 2G: Wi-Fi, Bluetooth, brightness, power rows do real work there). Also skips
-#       the rows whose effects outlive the walk's restore or must not be cut off at 15 s (see
-#       hardware_skip), and never touches the session's stay-awake or display power.
+#   WALK_ON_HARDWARE=1 tests/walk/run.sh [conditions|actions|settings|all]
 #
 # Writes $WALK_OUT (default ~/walk): results.tsv (one line per check: phase, id, verdict,
-# rc, seconds, note), shots/<id>.png, logs/<id>.err, and summary.txt. With WALK_UPLOAD
-# set (http://10.0.2.2:8766/), PUTs walk-<host>-<time>.tgz there at the end.
+# rc, seconds, note), shots/<id>.png, logs/<id>.err, and summary.txt.
 set -uo pipefail
 
-[[ ${WALK_IN_THROWAWAY_VM:-} == 1 || ${WALK_ON_HARDWARE:-} == 1 ]] || { echo "walk: refusing to run outside a throwaway VM (WALK_IN_THROWAWAY_VM=1) or a test laptop (WALK_ON_HARDWARE=1)" >&2; exit 2; }
+[[ ${WALK_ON_HARDWARE:-} == 1 ]] || { echo "walk: refusing to run outside a test machine's fresh install (WALK_ON_HARDWARE=1)" >&2; exit 2; }
 [[ -n ${WAYLAND_DISPLAY:-} && -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] || { echo "walk: needs the desktop session's environment" >&2; exit 2; }
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -35,7 +31,7 @@ record() { printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$@" >> "$results"; }
 safe_name() { printf '%s' "$1" | tr -c 'A-Za-z0-9._-' '_'; }
 # Never run, as an action or a condition: anything that ends, locks or suspends the session.
 ends_session() { grep -qE 'systemctl +(suspend|hibernate|hybrid-sleep|poweroff|reboot|halt|kexec)|kaizian-system[ -](reboot|shutdown|firmware|logout|restart|lock|suspend|hibernate)|kaizian-launch-screensaver|loginctl +(terminate|kill|lock)|\b(reboot|poweroff|shutdown|halt)\b' <<< "$1"; }
-# On hardware (WALK_ON_HARDWARE=1), also not run: updates and channel switches (an apt or
+# Also not run: updates and channel switches (an apt or
 # firmware run stopped halfway at 15 s), snapshot and factory restores, system DNS (outside
 # the account, so the restore would not put it back), stay-awake, turning the built-in or
 # mirrored display off, the Wi-Fi and Bluetooth radios (the walk may be watched over Wi-Fi,
@@ -45,7 +41,7 @@ ends_session() { grep -qE 'systemctl +(suspend|hibernate|hybrid-sleep|poweroff|r
 # touchpad, touchscreen and GPU switches (their live effect outlives the restore), the Wi-Fi
 # and Bluetooth restarts, and the shell's own restart and reset. Walked by hand instead.
 hardware_skip() {
-  [[ ${WALK_ON_HARDWARE:-} == 1 ]] && grep -qE '^(update\.(kaizian|firmware|channel\..+|hardware\.(wifi|bluetooth)|process\.shell|config\.shell)|system\.(factory-restore|snapshots\.restore)|setup\.network\.dns\..+|trigger\.toggle\.(idle-lock|wifi|bluetooth)-.+|trigger\.hardware\.(laptop|mirror)-display-.+|trigger\.hardware\.(touchpad|touchscreen|hybrid-gpu)-.+|setup\.sound\.next-output|appearance\.display\.(text-size|scale)\..+)$' <<< "$1"
+  grep -qE '^(update\.(kaizian|firmware|channel\..+|hardware\.(wifi|bluetooth)|process\.shell|config\.shell)|system\.(factory-restore|snapshots\.restore)|setup\.network\.dns\..+|trigger\.toggle\.(idle-lock|wifi|bluetooth)-.+|trigger\.hardware\.(laptop|mirror)-display-.+|trigger\.hardware\.(touchpad|touchscreen|hybrid-gpu)-.+|setup\.sound\.next-output|appearance\.display\.(text-size|scale)\..+)$' <<< "$1"
 }
 # What marks a shell error rather than an honest "no": a missing command or file, bad syntax.
 broken() { grep -qE 'command not found|No such file or directory|syntax error|unbound variable|Traceback|cannot execute' "$1"; }
@@ -117,6 +113,7 @@ shown() { [[ -z $1 ]] || timeout 10 bash -c "$1" >/dev/null 2>&1 </dev/null; }
 
 walk_conditions() {
   local id cls label when action checked disabled field cond rc err hidden
+  # shellcheck disable=SC2034  # checked and disabled are read through ${!field} below
   while IFS=$'\037' read -r id cls label when action checked disabled; do
     [[ $id == id ]] && continue
     hidden=0
@@ -150,13 +147,13 @@ restore_shell_toggles() {
 }
 
 walk_actions() {
-  local id cls label when action checked disabled err before cursor rc note jerr verdict
+  local id cls label when action err before cursor rc note jerr verdict
   # A screensaver up when the walk starts stays over every window it opens, and the shots
   # show the screensaver: it is dismissed first, as a key would.
   pkill -x kaizian-screensaver 2>/dev/null || true
   note_shell_toggles
   take_snapshot
-  while IFS=$'\037' read -r id cls label when action checked disabled; do
+  while IFS=$'\037' read -r id cls label when action _ _; do
     case $cls in action|toggle|launch) ;; *) continue ;; esac
     [[ $id == apps ]] && continue                          # the dock's own app grid: launch-only
     if ends_session "$action"; then record action "$id" SKIP 0 0 "ends the session: walk by hand"; continue; fi
@@ -188,8 +185,8 @@ walk_actions() {
 }
 
 walk_settings() {
-  local id cls label when action checked disabled page err rc
-  while IFS=$'\037' read -r id cls label when action checked disabled; do
+  local id cls label when action page err rc
+  while IFS=$'\037' read -r id cls label when action _ _; do
     [[ $cls == settings-page ]] || continue
     page=${label}
     err=$out/logs/settings.$(safe_name "$page").err
@@ -213,8 +210,3 @@ esac
 
 awk -F'\t' 'NR>1 {n[$1" "$3]++} END {for (k in n) print k": "n[k]}' "$results" | sort > "$out/summary.txt"
 cat "$out/summary.txt"
-if [[ -n ${WALK_UPLOAD:-} ]]; then
-  tgz=walk-$(hostname)-$(date +%H%M%S).tgz
-  tar -czf "/tmp/$tgz" --exclude=snapshot -C "$(dirname "$out")" "$(basename "$out")" &&
-    curl -fsS --max-time 120 -T "/tmp/$tgz" "${WALK_UPLOAD%/}/$tgz" && echo "uploaded $tgz"
-fi

@@ -58,7 +58,6 @@ override_dh_builddeb:
 override_dh_gencontrol:
 	dh_gencontrol -- \
 		"-Vkaizian:GitCommit=$(KAIZIAN_GIT_COMMIT)" \
-		"-Vkaizian:BuildBranch=$(KAIZIAN_GIT_BRANCH)" \
 		"-Vkaizian:DesktopDepends=$$(cat $(KAIZIAN_HARVEST)/desktop-depends)" \
 		"-Vkaizian:StepDepends=$$(cat $(KAIZIAN_HARVEST)/step-depends)" \
 		"-Vkaizian:Wallpapers=$$(cat $(KAIZIAN_HARVEST)/wallpaper-depends)"

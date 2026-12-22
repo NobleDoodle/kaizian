@@ -90,7 +90,7 @@ def charging_full():
     return pathops.op(battery, moved, pathops.PathOp.DIFFERENCE)
 
 
-# Workspace layouts (owner, 2026-12-18): pictures of the layout rather than Material's shapes,
+# Workspace layouts: pictures of the layout rather than Material's shapes,
 # drawn in a screen-shaped box on Material's grid (grid_view's 136..824 wide), with its
 # corner radius. Font coordinates: y up, the em 0..960.
 LX0, LX1, LY0, LY1 = 136, 824, 208, 752
@@ -168,7 +168,7 @@ GLYPHS = [
     ("volume-high", 0x1001A1, lambda: mat("volume_up"), NERD, 0xF028, "volume"),
     # The lower levels keep volume_up's speaker where it is and lose its arcs: Material's own
     # volume_down and volume_mute move the speaker to the middle, and at bar size volume_down
-    # read as a big cone with a speck beside it (owner, 2026-12-18).
+    # read as a big cone with a speck beside it.
     ("volume-mid", 0x1001A9, lambda: mat_parts("volume_up", (1, 2, 3, 4)), NERD, 0xF027, "volume"),
     ("volume-low", 0x1001A2, lambda: mat_parts("volume_up", (1, 3, 4)), NERD, 0xF026, "volume"),
     ("volume-muted", 0x100141, lambda: mat("volume_off"), NERD, 0xEEE8, "volume"),
