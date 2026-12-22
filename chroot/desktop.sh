@@ -121,6 +121,8 @@ desktop_system_commands() {
     put pam-configs/kaizian-fido2       /usr/share/pam-configs/kaizian-fido2 0644
     # Ends passwordless sudo at every boot; kaizian-sudo-passwordless grants none without it.
     install -D -m 0644 "$KAIZIAN/etc/tmpfiles.d/kaizian-nopasswd-sudo.conf" /etc/tmpfiles.d/kaizian-nopasswd-sudo.conf
+    # Where the lock screen counts failed passwords (kaizian-apply-lock).
+    install -D -m 0644 "$KAIZIAN/etc/tmpfiles.d/kaizian-lock-faillock.conf" /etc/tmpfiles.d/kaizian-lock-faillock.conf
     # An older install's sudo rule for a command that is gone.
     rm -f /etc/sudoers.d/kaizian-theme-splash /usr/lib/systemd/user/kaizian-boot-notify.service
     install -d -m 0755 /var/lib/kaizian

@@ -38,6 +38,9 @@ if [ "$1" = configure ]; then
     # desktop_system_tuning: the drop-ins under /etc/systemd and the printing account.
     systemctl daemon-reload >/dev/null 2>&1 || true
     systemd-sysusers kaizian-cups-browsed.conf >/dev/null 2>&1 || true
+    # desktop_system_tuning: the lock screen's failed-password count, now rather than at the
+    # next boot (etc/tmpfiles.d/kaizian-lock-faillock.conf).
+    systemd-tmpfiles --create kaizian-lock-faillock.conf >/dev/null 2>&1 || true
 
     if [ -z "$2" ]; then
         # desktop_wire: Debian starts foot's server in every session; the desktop never uses it.
