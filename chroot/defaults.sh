@@ -402,8 +402,8 @@ JSON
     fi
     # Theme Sync is part of Kaizian and has no setup step: these seeds and the
     # globally enabled hyprchromad.service are all it needs. It starts with every
-    # active framework, Icons (Reversal) and the restart confirmation on (qtKde
-    # stays off: Kaizian themes Qt); its first sync writes everything.
+    # active framework, Icons (Reversal) and the restart confirmation on; its first
+    # sync writes everything.
     if [[ ! -f $h/.local/state/hyprchroma/settings.json ]]; then
         install -d -m 0700 "$h/.local/state/hyprchroma"
         cat > "$h/.local/state/hyprchroma/settings.json" <<'CHROMA_SETTINGS'
@@ -412,7 +412,6 @@ JSON
     "gtk": true,
     "darkReader": true,
     "pear": true,
-    "qtKde": false,
     "flatpak": true,
     "browsers": true,
     "thunderbird": true,
