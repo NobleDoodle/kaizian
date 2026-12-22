@@ -11,9 +11,11 @@ failures=0
 ok() { echo "ok    $1"; }
 fail() { echo "FAIL  $1" >&2; [[ -z ${2:-} ]] || printf '      %s\n' "$2" >&2; failures=$((failures + 1)); }
 check() { if eval "$2"; then ok "$1"; else fail "$1" "${3:-}"; fi; } # <what> <test> [detail]
-work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
-# shellcheck source=lib.sh
-. "$REPO/tests/lib.sh"; test_home "$work"
+work=$(mktemp -d -t kz-first-run.XXXXXX); trap 'rm -rf "$work"' EXIT
+# Nothing reaches this machine's home: HOME and every XDG folder are in the scratch folder.
+export HOME=$work/home XDG_CONFIG_HOME=$work/home/.config XDG_DATA_HOME=$work/home/.local/share \
+  XDG_STATE_HOME=$work/home/.local/state XDG_CACHE_HOME=$work/home/.cache XDG_RUNTIME_DIR=$work/run
+mkdir -p "$HOME" "$XDG_RUNTIME_DIR" && chmod 700 "$XDG_RUNTIME_DIR"
 
 tools=$work/tools
 mkdir -p "$tools"

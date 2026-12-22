@@ -1,11 +1,10 @@
 #!/bin/bash
 
-# kaizian:summary=Preview an Kaizian theme palette in the terminal
-# kaizian:args=[theme-name|theme-dir|colors.toml] [--no-color] [--no-osc|--osc]
-# kaizian:examples=kaizian dev theme-preview | kaizian dev theme-preview rose-pine | kaizian dev theme-preview themes/gruvbox/colors.toml --no-color --no-osc
+# Previews a Kaizian theme palette in the terminal (run from a checkout).
 
 set -o pipefail
 
+KAIZIAN_PATH=${KAIZIAN_PATH:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../base" && pwd)}
 CURRENT_THEME_PATH="$HOME/.local/state/kaizian/current/theme"
 USER_THEMES_PATH="$HOME/.config/kaizian/themes"
 KAIZIAN_THEMES_PATH="$KAIZIAN_PATH/themes"
@@ -17,7 +16,7 @@ declare -A COLORS
 
 usage() {
   cat <<'USAGE'
-Usage: kaizian-dev-theme-preview [theme-name|theme-dir|colors.toml] [--no-color] [--no-osc]
+Usage: tools/dev-theme-preview [theme-name|theme-dir|colors.toml] [--no-color] [--no-osc]
 
 Preview a theme palette in the terminal. Without an argument, previews the
 current theme from ~/.local/state/kaizian/current/theme/colors.toml.

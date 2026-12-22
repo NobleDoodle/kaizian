@@ -8,7 +8,7 @@ options=("MySQL" "PostgreSQL" "Redis" "MongoDB" "MariaDB" "MSSQL")
 if (( $# == 0 )); then
   choices=$(printf "%s\n" "${options[@]}" | gum choose --header "$(kaizian-i18n docker.selectDatabase)") || exit 130
 else
-  choices="$@"
+  choices="$*"
 fi
 
 if [[ -n $choices ]]; then

@@ -1,8 +1,4 @@
 #!/usr/bin/python3
-# kaizian:summary=Add branded glyphs to the Kaizian icon font
-# kaizian:subcommand=list [--font PATH] — Show the marks the font carries
-# kaizian:subcommand=add <name> <svg-file-or-url> [--codepoint U+E9xx] [--font PATH] — Append a mark from a monochrome SVG
-# kaizian:examples=kaizian dev font list | kaizian dev font add ollama https://simpleicons.org/icons/ollama.svg
 """Append monochrome SVG marks to default/fonts/kaizian/kaizian.ttf.
 
 The font is a private-use icon font: the menu renders a mark by setting
@@ -586,9 +582,7 @@ def svg_contours(svg, location):
 
 
 def default_font():
-    root = os.environ.get('KAIZIAN_PATH')
-    if not root:
-        sys.exit('KAIZIAN_PATH is not set')
+    root = os.environ.get('KAIZIAN_PATH') or os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', 'base')
     return os.path.join(root, 'default/fonts/kaizian/kaizian.ttf')
 
 
@@ -616,7 +610,7 @@ def main():
     common.add_argument('--font', help='font to edit '
                         '(default: $KAIZIAN_PATH/default/fonts/kaizian/kaizian.ttf)')
 
-    p = argparse.ArgumentParser(prog='kaizian dev font', parents=[common],
+    p = argparse.ArgumentParser(prog='tools/dev-font', parents=[common],
                                 description=__doc__.split('\n')[0])
     sub = p.add_subparsers(dest='command')
     sub.add_parser('list', parents=[common], help='show the marks the font carries')

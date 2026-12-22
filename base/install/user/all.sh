@@ -4,7 +4,6 @@ run_logged "$KAIZIAN_INSTALL/user/xcompose.sh"
 run_logged "$KAIZIAN_INSTALL/user/language.sh"
 run_logged "$KAIZIAN_INSTALL/user/region.sh"
 run_logged "$KAIZIAN_INSTALL/user/input-method.sh"
-run_logged "$KAIZIAN_INSTALL/user/mise-work.sh"
 
 run_logged "$KAIZIAN_INSTALL/user/hardware/asus/fix-audio-mixer.sh"
 run_logged "$KAIZIAN_INSTALL/user/hardware/asus/fix-mic.sh"

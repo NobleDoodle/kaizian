@@ -1,8 +1,7 @@
 #!/bin/bash
 
-# kaizian:summary=Repack the bundled browser extensions as signed CRX files for Google Chrome
-# kaizian:hidden=true
-
+# Repacks the bundled browser extensions as signed CRX files for Google Chrome (run from a checkout).
+#
 # Google Chrome ignores --load-extension, so it gets the bundled extensions as
 # signed CRX files that policy installs from default/chromium/crx/updates.xml.
 # Run this after changing an extension, with its manifest version bumped:
@@ -16,6 +15,7 @@
 
 set -euo pipefail
 
+KAIZIAN_PATH=${KAIZIAN_PATH:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../base" && pwd)}
 extensions_dir="$KAIZIAN_PATH/default/chromium/extensions"
 crx_dir="$KAIZIAN_PATH/default/chromium/crx"
 export OP_ACCOUNT=${OP_ACCOUNT:-kaizian.1password.com}
@@ -62,7 +62,7 @@ for source in "$extensions_dir"/*/; do
   fi
 
   # The icons are symlinks into the repository; a CRX carries the files.
-  cp -rL "$source" "$stage"
+  cp -RL "$source" "$stage"
   jq 'del(.key)' "$source/manifest.json" >"$stage/manifest.json"
   version=$(jq -r .version "$stage/manifest.json")
 

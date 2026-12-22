@@ -1,19 +1,17 @@
 #!/bin/bash
 
-# kaizian:summary=Measure Kaizian CLI response times
-# kaizian:args=[--repeat=<count>]
-# kaizian:examples=kaizian dev benchmark cli | kaizian dev benchmark cli --repeat=10
+# Measures the Kaizian CLI's response times (run from a checkout).
 
 set -euo pipefail
 
-KAIZIAN_BIN_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+KAIZIAN_BIN_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../base/bin" && pwd)
 CLI="$KAIZIAN_BIN_DIR/kaizian"
 REPEAT=5
 
 show_help() {
   cat <<'EOF'
 Usage:
-  kaizian dev benchmark cli [--repeat=<count>]
+  tools/dev-benchmark-cli [--repeat=<count>]
 
 Measure response times for common Kaizian CLI surfaces.
 

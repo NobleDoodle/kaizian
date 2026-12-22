@@ -151,6 +151,12 @@ efibootmgr --create --disk "$DISK" --part "$ESP_PARTNUM" --label "Kaizian" \
 log "Drawing the boot artwork for this display..."
 /usr/sbin/kaizian-art-sync || warn "could not draw the boot artwork; the image's 1920x1080 set stays"
 
+# Fixes that look at this machine's hardware and do nothing elsewhere. The GPU limit is a boot
+# parameter, so it comes before the Limine menu; bluetoothd reads its setting at the first boot.
+log "Applying this machine's hardware fixes..."
+kaizian-apply-gpu-memory || warn "could not raise the integrated GPU's memory limit"
+kaizian-apply-bluetooth-privacy --no-restart || warn "could not turn on Bluetooth device privacy"
+
 log "Building the initramfs and the Limine menu..."
 update-initramfs -c -k all
 look_check_initramfs
