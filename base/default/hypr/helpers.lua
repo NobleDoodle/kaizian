@@ -93,7 +93,7 @@ local function shell_shortcut_registered(name)
 end
 
 -- Reach the shell through its global shortcut when it registers one, so the
--- keypress spawns nothing. Anything else runs the command as before.
+-- keypress spawns nothing. Anything else runs the command.
 local function shell_dispatcher(kind, target, command)
   local name = kind .. "." .. target
   if shell_shortcut_registered(name) then
@@ -243,8 +243,9 @@ function o.launch_webapp_sole(name, url)
   return "kaizian-launch-or-focus-webapp " .. shell_quote(name) .. " " .. shell_quote(url)
 end
 
+-- The command is shell code (a binding's `launch`), so bash runs it, under uwsm-app.
 function o.launch_sole(match, command)
-  return "kaizian-launch-or-focus " .. shell_quote(match) .. " " .. shell_quote(o.launch(command))
+  return "kaizian-launch-or-focus " .. shell_quote(match) .. " -- uwsm-app -- bash -c " .. shell_quote(command)
 end
 
 function o.bind_toggle(keys, description, toggle, options)

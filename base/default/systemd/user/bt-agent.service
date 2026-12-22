@@ -19,8 +19,8 @@ ExecCondition=/usr/bin/systemctl is-active --quiet bluetooth.service
 ExecStart=/usr/bin/bt-agent -c NoInputNoOutput
 Restart=on-failure
 RestartSec=2
-# bt-agent sat on SIGTERM for 35 s at a logout (laptop journal, 2026-12-17), and the user
-# manager, and with it the next login, waited for it: it has nothing to save.
+# bt-agent sat on SIGTERM for 35 s at a logout, and the user manager, and with it the next
+# login, waited for it: it has nothing to save.
 TimeoutStopSec=2s
 
 [Install]

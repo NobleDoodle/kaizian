@@ -30,7 +30,7 @@ read_int() {
 }
 
 read_uptime_us() {
-  local line first
+  local first
   { read -r first _ <"$uptime_path"; } 2>/dev/null || return 1
   awk -v t="$first" 'BEGIN { if (t + 0 <= 0) exit 1; printf "%.0f\n", t * 1000000 }'
 }
@@ -164,7 +164,7 @@ if [[ $action == "post" ]]; then
 
   [[ -n $pre_uptime_us && -n $pre_now_uwh && -n $pre_full_uwh ]] || exit 0
   energy=$(read_battery_energy) || exit 0
-  IFS=$'\t' read -r post_now_uwh post_full_uwh <<<"$energy"
+  IFS=$'\t' read -r post_now_uwh _ <<<"$energy"
   post_uptime_us=$(read_uptime_us) || exit 0
   post_ac=$(read_ac_online)
   post_lpi_us=$(read_lpi_us)
