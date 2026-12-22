@@ -81,7 +81,7 @@ Item {
       clip: true
       Image {
         anchors.fill: parent
-        visible: cell.inView && source != "" && !(cell.liveShown && cell.designUp)
+        visible: cell.inView && String(source).length > 0 && !(cell.liveShown && cell.designUp)
         source: cell.cachedThumb
         cache: false
         smooth: true

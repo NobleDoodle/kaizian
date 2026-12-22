@@ -488,7 +488,7 @@ BorderSurface {
           Image {
             anchors.fill: parent
             anchors.margins: 1
-            visible: source != "" && !(row.liveShown && row.designUp)
+            visible: String(source).length > 0 && !(row.liveShown && row.designUp)
             source: row.cachedThumb
             cache: false
             smooth: true

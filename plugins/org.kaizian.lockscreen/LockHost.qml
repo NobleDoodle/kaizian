@@ -94,7 +94,7 @@ Item {
   readonly property bool isUserDesign: design && design.path ? true : false
   readonly property string userLocalPath: isUserDesign ? decodeURIComponent(String(design.path).replace(/^file:\/\//, "")) : ""
   property Item userItem: null
-  readonly property Item item: userItem !== null ? userItem : loader.item
+  readonly property Item item: userItem !== null ? userItem : loader.item as Item
   readonly property bool ready: item !== null
   property string loadError: ""
   // A broken design must never leave a locked screen without a password

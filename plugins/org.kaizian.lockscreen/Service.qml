@@ -1640,7 +1640,7 @@ Item {
   // the native properties after release rather than retaining a stale binding.
   property int lockStateRevision: 0
   readonly property bool locked: {
-    root.lockStateRevision
+    void root.lockStateRevision // re-evaluated when it moves
     return lockRequested || sessionLock.locked || sessionLock.secure
   }
 
@@ -1729,7 +1729,7 @@ Item {
   readonly property string lockClaimPath: (Quickshell.env("XDG_RUNTIME_DIR") || (Quickshell.env("HOME") + "/.cache")) + "/kaizian-lockscreen.lock-held"
   readonly property string instanceToken: String(Date.now()) + "-" + String(Math.floor(Math.random() * 1e9))
   readonly property bool holdsLock: {
-    root.lockStateRevision
+    void root.lockStateRevision // re-evaluated when it moves
     return sessionLock.locked || sessionLock.secure
   }
 
