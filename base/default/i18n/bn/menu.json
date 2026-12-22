@@ -54,14 +54,25 @@
   "system.reboot": {
     "label": "রিবুট"
   },
+  "system.firmware": {
+    "label": "BIOS-এ রিবুট",
+    "description": "UEFI ফার্মওয়্যার সেটআপে রিস্টার্ট করুন"
+  },
   "system.shutdown": {
     "label": "শাটডাউন"
+  },
+  "system.snapshots": {
+    "label": "স্ন্যাপশট"
+  },
+  "system.snapshots.restore": {
+    "label": "এই স্ন্যাপশট পুনরুদ্ধার করুন"
   },
   "learn.keybindings": {
     "label": "কিবাইন্ডিং"
   },
   "learn.kaizian": {
-    "label": "Kaizian"
+    "label": "Kaizian",
+    "description": "কিবাইন্ডিং, ডিফল্ট এবং প্রতিটি সেটিং কোথায় আছে"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -78,6 +89,10 @@
   "appearance.font": {
     "label": "ফন্ট"
   },
+  "appearance.icons": {
+    "label": "আইকন",
+    "title": "আইকন থিম"
+  },
   "appearance.top-bar": {
     "label": "মেনু বার"
   },
@@ -93,8 +108,26 @@
   "appearance.top-bar.background": {
     "label": "বারের পটভূমি"
   },
+  "appearance.top-bar.background.transparent": {
+    "label": "স্বচ্ছ",
+    "description": "কোনো পটভূমি নেই: ওয়ালপেপার দেখা যায়"
+  },
+  "appearance.top-bar.background.gradient": {
+    "label": "গ্র্যাডিয়েন্ট",
+    "description": "পটভূমি উপর থেকে নিচে ফিকে হয়ে যায়"
+  },
+  "appearance.top-bar.background.solid": {
+    "label": "নিরেট",
+    "description": "একটি রঙ, কোনো ফিকে ভাব নেই"
+  },
   "appearance.top-bar.indicators": {
     "label": "বারের সূচক"
+  },
+  "appearance.top-bar.indicators.battery-percentage-on": {
+    "label": "ব্যাটারি % দেখান"
+  },
+  "appearance.top-bar.indicators.battery-percentage-off": {
+    "label": "ব্যাটারি % লুকান"
   },
   "appearance.top-bar.indicators.clock": {
     "label": "ঘড়ি"
@@ -150,6 +183,15 @@
   "appearance.top-bar.position.right": {
     "label": "ডান বার"
   },
+  "appearance.windows": {
+    "label": "উইন্ডো"
+  },
+  "appearance.windows.gaps-on": {
+    "label": "উইন্ডো ফাঁক চালু"
+  },
+  "appearance.windows.gaps-off": {
+    "label": "উইন্ডো ফাঁক বন্ধ"
+  },
   "appearance.windows.corners": {
     "label": "উইন্ডোর কোণ"
   },
@@ -162,6 +204,12 @@
   "appearance.windows.corners.rounded": {
     "label": "গোলাকার কোণ"
   },
+  "appearance.windows.one-window-ratio-on": {
+    "label": "1-উইন্ডো অনুপাত চালু"
+  },
+  "appearance.windows.one-window-ratio-off": {
+    "label": "1-উইন্ডো অনুপাত বন্ধ"
+  },
   "appearance.workspace-layout": {
     "label": "ওয়ার্কস্পেস লেআউট",
     "title": "ডিফল্ট ওয়ার্কস্পেস লেআউট"
@@ -169,14 +217,56 @@
   "appearance.workspace-layout.dwindle": {
     "label": "টাইলিং"
   },
-  "appearance.workspace-layout.scrolling": {
-    "label": "স্ক্রলিং"
-  },
   "appearance.workspace-layout.floating": {
     "label": "ভাসমান"
   },
+  "appearance.workspace-layout.scrolling": {
+    "label": "স্ক্রলিং"
+  },
+  "appearance.animations-on": {
+    "label": "অ্যানিমেশন চালু"
+  },
+  "appearance.animations-off": {
+    "label": "অ্যানিমেশন বন্ধ"
+  },
+  "appearance.blur-on": {
+    "label": "ব্লার চালু"
+  },
+  "appearance.blur-off": {
+    "label": "ব্লার বন্ধ"
+  },
   "trigger.toggle": {
     "label": "টগল"
+  },
+  "trigger.toggle.idle-lock-on": {
+    "label": "জেগে থাকুন"
+  },
+  "trigger.toggle.idle-lock-off": {
+    "label": "ঘুমাতে দিন"
+  },
+  "trigger.toggle.notifications-on": {
+    "label": "বিজ্ঞপ্তি চালু"
+  },
+  "trigger.toggle.notifications-off": {
+    "label": "বিজ্ঞপ্তি নীরব করুন"
+  },
+  "trigger.toggle.nightlight-on": {
+    "label": "নাইটলাইট চালু"
+  },
+  "trigger.toggle.nightlight-off": {
+    "label": "নাইটলাইট বন্ধ"
+  },
+  "trigger.toggle.screensaver-on": {
+    "label": "স্ক্রিনসেভার চালু"
+  },
+  "trigger.toggle.screensaver-off": {
+    "label": "স্ক্রিনসেভার বন্ধ"
+  },
+  "trigger.toggle.crash-capture-on": {
+    "label": "ক্র্যাশ ক্যাপচার চালু"
+  },
+  "trigger.toggle.crash-capture-off": {
+    "label": "ক্র্যাশ ক্যাপচার বন্ধ"
   },
   "trigger.emoji": {
     "label": "ইমোজি"
@@ -232,6 +322,32 @@
   "trigger.tests": {
     "label": "গতি পরীক্ষা"
   },
+  "trigger.hardware.laptop-display-on": {
+    "label": "ল্যাপটপ ডিসপ্লে চালু"
+  },
+  "trigger.hardware.laptop-display-off": {
+    "label": "ল্যাপটপ ডিসপ্লে বন্ধ"
+  },
+  "trigger.hardware.mirror-display-on": {
+    "label": "মিরর ডিসপ্লে চালু"
+  },
+  "trigger.hardware.mirror-display-off": {
+    "label": "মিরর ডিসপ্লে বন্ধ"
+  },
+  "trigger.hardware.hybrid-gpu-on": {
+    "label": "dGPU-তে স্যুইচ",
+    "description": "হাইব্রিড ডেডিকেটেড GPU সক্রিয় করুন"
+  },
+  "trigger.hardware.hybrid-gpu-off": {
+    "label": "iGPU-তে স্যুইচ",
+    "description": "শুধুমাত্র ইন্টিগ্রেটেড GPU ব্যবহার করুন"
+  },
+  "trigger.hardware.touchpad-on": {
+    "label": "টাচপ্যাড চালু করুন"
+  },
+  "trigger.hardware.touchpad-off": {
+    "label": "টাচপ্যাড বন্ধ করুন"
+  },
   "trigger.hardware.touchpad-haptics": {
     "label": "টাচপ্যাড হ্যাপটিক্স"
   },
@@ -243,6 +359,12 @@
   },
   "trigger.hardware.touchpad-haptics.high": {
     "label": "বেশি"
+  },
+  "trigger.hardware.touchscreen-on": {
+    "label": "টাচস্ক্রিন চালু করুন"
+  },
+  "trigger.hardware.touchscreen-off": {
+    "label": "টাচস্ক্রিন বন্ধ করুন"
   },
   "trigger.reminder.set": {
     "label": "একটি সেট করুন"
@@ -271,14 +393,43 @@
   "trigger.tests.disk-speedtest": {
     "label": "ডিস্ক গতি পরীক্ষা"
   },
+  "setup.keyboard": {
+    "label": "কীবোর্ড"
+  },
+  "setup.keyboard.keybindings": {
+    "label": "কীবাইন্ডিং"
+  },
+  "setup.keyboard.inputs": {
+    "label": "কীবোর্ড ইনপুট"
+  },
+  "setup.keyboard.input-methods": {
+    "label": "ইনপুট পদ্ধতি"
+  },
   "setup.input": {
     "label": "ইনপুট"
+  },
+  "setup.region": {
+    "label": "অঞ্চল"
   },
   "setup.region.language": {
     "label": "ভাষা"
   },
+  "setup.region.formats": {
+    "label": "বিন্যাস",
+    "description": "তারিখ, সময়, সংখ্যা ও একক কীভাবে লেখা হয়"
+  },
   "setup.region.timezone": {
     "label": "সময় অঞ্চল"
+  },
+  "setup.region.edition": {
+    "label": "সংস্করণ",
+    "description": "চীন বা বৈশ্বিক অ্যাপ, হটকি ও মিরর"
+  },
+  "setup.region.edition.global": {
+    "label": "বৈশ্বিক"
+  },
+  "setup.region.edition.cn": {
+    "label": "চীন"
   },
   "setup.network": {
     "label": "নেটওয়ার্ক"
@@ -295,8 +446,14 @@
   "setup.network.dns.google": {
     "label": "Google"
   },
+  "setup.network.dns.alidns": {
+    "label": "AliDNS"
+  },
   "setup.network.dns.custom": {
     "label": "কাস্টম"
+  },
+  "setup.network.hostname": {
+    "label": "হোস্টনেম"
   },
   "setup.network.qr": {
     "label": "QR কোড"
@@ -329,9 +486,15 @@
   "setup.default.browser.zen": {
     "label": "Zen"
   },
+  "setup.default.browser.ladybird": {
+    "label": "Ladybird"
+  },
   "setup.default.dictation": {
     "label": "ডিকটেশন",
     "title": "ডিফল্ট ডিকটেশন"
+  },
+  "setup.default.dictation.hex": {
+    "label": "Hex"
   },
   "setup.default.dictation.voxtype": {
     "label": "Voxtype"
@@ -356,11 +519,17 @@
     "label": "এডিটর",
     "title": "ডিফল্ট এডিটর"
   },
+  "setup.default.editor.plain": {
+    "label": "সাধারণ"
+  },
   "setup.default.editor.neovim": {
     "label": "Neovim"
   },
   "setup.default.editor.vscode": {
     "label": "VSCode"
+  },
+  "setup.default.editor.cursor": {
+    "label": "Cursor"
   },
   "setup.default.editor.zed": {
     "label": "Zed"
@@ -419,6 +588,12 @@
   "setup.security.passwordless-sudo": {
     "label": "পাসওয়ার্ড ছাড়া sudo"
   },
+  "setup.security.passwordless-login": {
+    "label": "পাসওয়ার্ডবিহীন লগইন"
+  },
+  "setup.git": {
+    "label": "Git"
+  },
   "setup.config.hyprland": {
     "label": "Hyprland"
   },
@@ -427,6 +602,15 @@
   },
   "install.ai": {
     "label": "AI"
+  },
+  "install.cli": {
+    "label": "CLI"
+  },
+  "install.ai.desktop": {
+    "label": "ডেস্কটপ"
+  },
+  "install.ai.cli": {
+    "label": "CLI"
   },
   "install.service": {
     "label": "সার্ভিস"
@@ -446,11 +630,18 @@
   "install.style.background": {
     "label": "পটভূমি"
   },
+  "install.style.icons": {
+    "label": "আইকন"
+  },
   "install.style.font": {
     "label": "ফন্ট"
   },
-  "install.style.font.cascadia": {},
-  "install.style.font.fira": {},
+  "install.style.font.cascadia": {
+    "label": "Cascadia Mono"
+  },
+  "install.style.font.fira": {
+    "label": "Fira Code"
+  },
   "install.gaming": {
     "label": "গেমিং"
   },
@@ -469,6 +660,9 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.browser.chromium": {
+    "label": "Chromium"
+  },
   "install.browser.chrome": {
     "label": "Chrome"
   },
@@ -486,6 +680,9 @@
   },
   "install.browser.zen": {
     "label": "Zen"
+  },
+  "install.browser.ladybird": {
+    "label": "Ladybird"
   },
   "install.service.microsoft": {
     "label": "Microsoft"
@@ -523,11 +720,83 @@
   "install.terminal.kitty": {
     "label": "Kitty"
   },
+  "install.ai.desktop.herdr": {
+    "label": "Herdr Desktop"
+  },
+  "install.cli.github": {
+    "label": "GitHub"
+  },
+  "install.ai.cli.claude": {
+    "label": "Claude Code"
+  },
+  "install.ai.cli.codex": {
+    "label": "Codex"
+  },
+  "install.ai.cli.opencode": {
+    "label": "OpenCode"
+  },
+  "install.ai.cli.amp": {
+    "label": "Amp"
+  },
+  "install.ai.cli.antigravity": {
+    "label": "Antigravity"
+  },
+  "install.ai.cli.copilot": {
+    "label": "GitHub Copilot"
+  },
+  "install.ai.cli.crush": {
+    "label": "Crush"
+  },
+  "install.ai.cli.cursor": {
+    "label": "Cursor CLI"
+  },
+  "install.ai.cli.deepseek": {
+    "label": "DeepSeek Harness"
+  },
+  "install.ai.cli.devin": {
+    "label": "Devin"
+  },
+  "install.ai.cli.freebuff": {
+    "label": "Freebuff"
+  },
+  "install.ai.cli.grok": {
+    "label": "Grok CLI"
+  },
+  "install.ai.cli.kilo": {
+    "label": "Kilo"
+  },
+  "install.ai.cli.kimi": {
+    "label": "Kimi Code"
+  },
+  "install.ai.cli.minimax": {
+    "label": "MiniMax Code"
+  },
+  "install.ai.cli.muse": {
+    "label": "Muse Code"
+  },
+  "install.ai.cli.oh-my-pi": {
+    "label": "Oh My Pi"
+  },
+  "install.ai.cli.ori": {
+    "label": "Ori"
+  },
+  "install.ai.cli.qwen": {
+    "label": "Qwen Code"
+  },
+  "install.ai.desktop.openclaw": {
+    "label": "OpenClaw"
+  },
+  "install.ai.desktop.t3-code": {
+    "label": "T3 Code"
+  },
   "install.gaming.steam": {
     "label": "Steam"
   },
   "install.gaming.retroarch": {
     "label": "RetroArch"
+  },
+  "install.gaming.vibes": {
+    "label": "গেমের আমেজ"
   },
   "install.gaming.geforce-now": {
     "label": "NVIDIA GeForce NOW"
@@ -540,6 +809,10 @@
   },
   "install.gaming.retro-launcher": {
     "label": "RetroArch গেম লঞ্চার"
+  },
+  "install.gaming.tools": {
+    "label": "গেমিং টুলস",
+    "description": "MangoHud, Gamescope, GameMode"
   },
   "install.development.rails": {
     "label": "Ruby on Rails"
@@ -611,6 +884,18 @@
     "label": "AI",
     "title": "সরান"
   },
+  "remove.cli": {
+    "label": "CLI",
+    "title": "সরান"
+  },
+  "remove.ai.desktop": {
+    "label": "ডেস্কটপ",
+    "title": "সরান"
+  },
+  "remove.ai.cli": {
+    "label": "CLI",
+    "title": "সরান"
+  },
   "remove.dictation": {
     "label": "ডিকটেশন"
   },
@@ -624,6 +909,9 @@
   },
   "remove.theme": {
     "label": "থিম"
+  },
+  "remove.icons": {
+    "label": "আইকন"
   },
   "remove.gaming": {
     "label": "গেমিং",
@@ -658,6 +946,9 @@
   "remove.security.sudoless-docker": {
     "label": "sudo ছাড়া Docker"
   },
+  "remove.browser.chromium": {
+    "label": "Chromium"
+  },
   "remove.browser.chrome": {
     "label": "Chrome"
   },
@@ -676,6 +967,9 @@
   "remove.browser.zen": {
     "label": "Zen"
   },
+  "remove.browser.ladybird": {
+    "label": "Ladybird"
+  },
   "remove.service.microsoft": {
     "label": "Microsoft"
   },
@@ -685,8 +979,77 @@
   "remove.service.tailscale": {
     "label": "Tailscale"
   },
+  "remove.dictation.hex": {
+    "label": "Hex"
+  },
   "remove.dictation.voxtype": {
     "label": "Voxtype"
+  },
+  "remove.cli.github": {
+    "label": "GitHub"
+  },
+  "remove.ai.cli.claude": {
+    "label": "Claude Code"
+  },
+  "remove.ai.cli.codex": {
+    "label": "Codex"
+  },
+  "remove.ai.cli.opencode": {
+    "label": "OpenCode"
+  },
+  "remove.ai.cli.amp": {
+    "label": "Amp"
+  },
+  "remove.ai.cli.antigravity": {
+    "label": "Antigravity"
+  },
+  "remove.ai.cli.copilot": {
+    "label": "GitHub Copilot"
+  },
+  "remove.ai.cli.crush": {
+    "label": "Crush"
+  },
+  "remove.ai.cli.cursor": {
+    "label": "Cursor CLI"
+  },
+  "remove.ai.cli.deepseek": {
+    "label": "DeepSeek Harness"
+  },
+  "remove.ai.cli.devin": {
+    "label": "Devin"
+  },
+  "remove.ai.cli.freebuff": {
+    "label": "Freebuff"
+  },
+  "remove.ai.cli.grok": {
+    "label": "Grok CLI"
+  },
+  "remove.ai.cli.kilo": {
+    "label": "Kilo"
+  },
+  "remove.ai.cli.kimi": {
+    "label": "Kimi Code"
+  },
+  "remove.ai.cli.minimax": {
+    "label": "MiniMax Code"
+  },
+  "remove.ai.cli.muse": {
+    "label": "Muse Code"
+  },
+  "remove.ai.cli.oh-my-pi": {
+    "label": "Oh My Pi"
+  },
+  "remove.ai.cli.ori": {
+    "label": "Ori"
+  },
+  "remove.ai.cli.qwen": {
+    "label": "Qwen Code"
+  },
+  "remove.ai.desktop.openclaw": {
+    "label": "OpenClaw"
+  },
+  "remove.ai.desktop.t3-code": {
+    "label": "T3 Code"
   },
   "remove.gaming.steam": {
     "label": "Steam"
@@ -702,6 +1065,13 @@
   },
   "remove.gaming.lutris": {
     "label": "Lutris"
+  },
+  "remove.gaming.vibes": {
+    "label": "গেমের আমেজ গেম"
+  },
+  "remove.gaming.tools": {
+    "label": "গেমিং টুলস",
+    "description": "MangoHud, Gamescope, GameMode"
   },
   "remove.development.rails": {
     "label": "Ruby on Rails"
@@ -776,12 +1146,21 @@
   "update.channel": {
     "label": "চ্যানেল"
   },
+  "update.kernel": {
+    "label": "কার্নেল"
+  },
   "update.config": {
     "label": "কনফিগ",
     "title": "ডিফল্টে রিসেট"
   },
   "update.themes": {
     "label": "অতিরিক্ত থিম"
+  },
+  "update.icons": {
+    "label": "অতিরিক্ত আইকন"
+  },
+  "update.games": {
+    "label": "গেমের আমেজ গেমগুলো"
   },
   "update.process": {
     "label": "প্রসেস",
@@ -805,6 +1184,9 @@
   },
   "update.channel.dev": {
     "label": "Dev"
+  },
+  "update.process.browser": {
+    "label": "ব্রাউজার"
   },
   "update.process.shell": {
     "label": "Shell"
@@ -830,423 +1212,21 @@
   "update.hardware.trackpad": {
     "label": "ট্র্যাকপ্যাড"
   },
-  "appearance.windows.gaps-on": {
-    "label": "উইন্ডো ফাঁক চালু"
-  },
-  "appearance.windows.gaps-off": {
-    "label": "উইন্ডো ফাঁক বন্ধ"
-  },
-  "appearance.windows.one-window-ratio-on": {
-    "label": "1-উইন্ডো অনুপাত চালু"
-  },
-  "appearance.windows.one-window-ratio-off": {
-    "label": "1-উইন্ডো অনুপাত বন্ধ"
-  },
-  "appearance.animations-on": {
-    "label": "অ্যানিমেশন চালু"
-  },
-  "appearance.animations-off": {
-    "label": "অ্যানিমেশন বন্ধ"
-  },
-  "appearance.blur-on": {
-    "label": "ব্লার চালু"
-  },
-  "appearance.blur-off": {
-    "label": "ব্লার বন্ধ"
-  },
-  "trigger.toggle.idle-lock-on": {
-    "label": "জেগে থাকুন"
-  },
-  "trigger.toggle.idle-lock-off": {
-    "label": "ঘুমাতে দিন"
-  },
-  "trigger.toggle.notifications-on": {
-    "label": "বিজ্ঞপ্তি চালু"
-  },
-  "trigger.toggle.notifications-off": {
-    "label": "বিজ্ঞপ্তি নীরব করুন"
-  },
-  "trigger.toggle.nightlight-on": {
-    "label": "নাইটলাইট চালু"
-  },
-  "trigger.toggle.nightlight-off": {
-    "label": "নাইটলাইট বন্ধ"
-  },
-  "trigger.toggle.screensaver-on": {
-    "label": "স্ক্রিনসেভার চালু"
-  },
-  "trigger.toggle.screensaver-off": {
-    "label": "স্ক্রিনসেভার বন্ধ"
-  },
-  "trigger.toggle.crash-capture-on": {
-    "label": "ক্র্যাশ ক্যাপচার চালু"
-  },
-  "trigger.toggle.crash-capture-off": {
-    "label": "ক্র্যাশ ক্যাপচার বন্ধ"
-  },
-  "trigger.hardware.laptop-display-on": {
-    "label": "ল্যাপটপ ডিসপ্লে চালু"
-  },
-  "trigger.hardware.laptop-display-off": {
-    "label": "ল্যাপটপ ডিসপ্লে বন্ধ"
-  },
-  "trigger.hardware.mirror-display-on": {
-    "label": "মিরর ডিসপ্লে চালু"
-  },
-  "appearance.top-bar.indicators.battery-percentage-on": {
-    "label": "ব্যাটারি % দেখান"
-  },
-  "appearance.top-bar.indicators.battery-percentage-off": {
-    "label": "ব্যাটারি % লুকান"
-  },
-  "appearance.windows": {
-    "label": "উইন্ডো"
-  },
-  "trigger.hardware.mirror-display-off": {
-    "label": "মিরর ডিসপ্লে বন্ধ"
-  },
-  "trigger.hardware.hybrid-gpu-on": {
-    "label": "dGPU-তে স্যুইচ",
-    "description": "হাইব্রিড ডেডিকেটেড GPU সক্রিয় করুন"
-  },
-  "trigger.hardware.hybrid-gpu-off": {
-    "label": "iGPU-তে স্যুইচ",
-    "description": "শুধুমাত্র ইন্টিগ্রেটেড GPU ব্যবহার করুন"
-  },
-  "trigger.hardware.touchpad-on": {
-    "label": "টাচপ্যাড চালু করুন"
-  },
-  "trigger.hardware.touchpad-off": {
-    "label": "টাচপ্যাড বন্ধ করুন"
-  },
-  "trigger.hardware.touchscreen-on": {
-    "label": "টাচস্ক্রিন চালু করুন"
-  },
-  "trigger.hardware.touchscreen-off": {
-    "label": "টাচস্ক্রিন বন্ধ করুন"
-  },
-  "setup.git": {
-    "label": "Git"
-  },
-  "update.kernel": {
-    "label": "কার্নেল"
-  },
-  "setup.default.dictation.hex": {
-    "label": "Hex"
-  },
-  "remove.dictation.hex": {
-    "label": "Hex"
-  },
-  "setup.keyboard": {
-    "label": "কীবোর্ড"
-  },
-  "setup.keyboard.keybindings": {
-    "label": "কীবাইন্ডিং"
-  },
-  "setup.keyboard.inputs": {
-    "label": "কীবোর্ড ইনপুট"
-  },
-  "setup.keyboard.input-methods": {
-    "label": "ইনপুট পদ্ধতি"
-  },
-  "setup.default.editor.plain": {
-    "label": "সাধারণ"
-  },
-  "install.browser.chromium": {
-    "label": "Chromium"
-  },
-  "remove.browser.chromium": {
-    "label": "Chromium"
-  },
-  "appearance.icons": {
-    "label": "আইকন",
-    "title": "আইকন থিম"
-  },
-  "install.style.icons": {
-    "label": "আইকন"
-  },
-  "remove.icons": {
-    "label": "আইকন"
-  },
-  "update.icons": {
-    "label": "অতিরিক্ত আইকন"
-  },
-  "system.firmware": {
-    "label": "BIOS-এ রিবুট",
-    "description": "UEFI ফার্মওয়্যার সেটআপে রিস্টার্ট করুন"
-  },
-  "setup.region": {
-    "label": "অঞ্চল"
-  },
-  "setup.region.formats": {
-    "label": "বিন্যাস",
-    "description": "তারিখ, সময়, সংখ্যা ও একক কীভাবে লেখা হয়"
-  },
-  "install.gaming.vibes": {
-    "label": "গেমের আমেজ"
-  },
-  "remove.gaming.vibes": {
-    "label": "গেমের আমেজ গেম"
-  },
-  "update.games": {
-    "label": "গেমের আমেজ গেমগুলো"
-  },
-  "setup.network.hostname": {
-    "label": "হোস্টনেম"
-  },
-  "setup.network.dns.alidns": {
-    "label": "AliDNS"
-  },
-  "install.ai.cli.amp": {
-    "label": "Amp"
-  },
-  "install.ai.cli.antigravity": {
-    "label": "Antigravity"
-  },
-  "install.ai.cli.copilot": {
-    "label": "GitHub Copilot"
-  },
-  "install.ai.cli.crush": {
-    "label": "Crush"
-  },
-  "install.ai.cli.cursor": {
-    "label": "Cursor CLI"
-  },
-  "install.ai.cli.deepseek": {
-    "label": "DeepSeek Harness"
-  },
-  "install.ai.cli.devin": {
-    "label": "Devin"
-  },
-  "install.ai.cli.freebuff": {
-    "label": "Freebuff"
-  },
-  "install.ai.cli.grok": {},
-  "install.ai.cli.kilo": {
-    "label": "Kilo"
-  },
-  "install.ai.cli.kimi": {
-    "label": "Kimi Code"
-  },
-  "install.ai.cli.minimax": {
-    "label": "MiniMax Code"
-  },
-  "install.ai.cli.muse": {
-    "label": "Muse Code"
-  },
-  "install.ai.cli.oh-my-pi": {
-    "label": "Oh My Pi"
-  },
-  "install.ai.cli.ori": {
-    "label": "Ori"
-  },
-  "install.ai.cli.qwen": {
-    "label": "Qwen Code"
-  },
-  "install.ai.desktop.openclaw": {
-    "label": "OpenClaw"
-  },
-  "install.ai.desktop.t3-code": {
-    "label": "T3 Code"
-  },
-  "remove.ai.cli.codex": {
-    "label": "Codex"
-  },
-  "remove.ai.cli.opencode": {
-    "label": "OpenCode"
-  },
-  "remove.ai.cli.amp": {
-    "label": "Amp"
-  },
-  "remove.ai.cli.antigravity": {
-    "label": "Antigravity"
-  },
-  "remove.ai.cli.copilot": {
-    "label": "GitHub Copilot"
-  },
-  "remove.ai.cli.crush": {
-    "label": "Crush"
-  },
-  "remove.ai.cli.cursor": {
-    "label": "Cursor CLI"
-  },
-  "remove.ai.cli.deepseek": {
-    "label": "DeepSeek Harness"
-  },
-  "remove.ai.cli.devin": {
-    "label": "Devin"
-  },
-  "remove.ai.cli.freebuff": {
-    "label": "Freebuff"
-  },
-  "remove.ai.cli.grok": {},
-  "remove.ai.cli.kilo": {
-    "label": "Kilo"
-  },
-  "remove.ai.cli.kimi": {
-    "label": "Kimi Code"
-  },
-  "remove.ai.cli.minimax": {
-    "label": "MiniMax Code"
-  },
-  "remove.ai.cli.muse": {
-    "label": "Muse Code"
-  },
-  "remove.ai.cli.oh-my-pi": {
-    "label": "Oh My Pi"
-  },
-  "remove.ai.cli.ori": {
-    "label": "Ori"
-  },
-  "remove.ai.cli.qwen": {
-    "label": "Qwen Code"
-  },
-  "remove.ai.desktop.openclaw": {
-    "label": "OpenClaw"
-  },
-  "remove.cli": {
-    "label": "CLI",
-    "title": "সরান"
-  },
-  "remove.ai.desktop": {
-    "label": "ডেস্কটপ",
-    "title": "সরান"
-  },
-  "remove.ai.cli": {
-    "label": "CLI",
-    "title": "সরান"
-  },
-  "remove.cli.github": {
-    "label": "GitHub"
-  },
-  "remove.ai.cli.claude": {
-    "label": "Claude Code"
-  },
-  "remove.ai.desktop.t3-code": {
-    "label": "T3 Code"
-  },
-  "install.ai.cli.opencode": {
-    "label": "OpenCode"
-  },
-  "install.cli": {
-    "label": "CLI"
-  },
-  "install.ai.desktop": {
-    "label": "ডেস্কটপ"
-  },
-  "install.ai.cli": {
-    "label": "CLI"
-  },
-  "install.ai.desktop.herdr": {
-    "label": "Herdr Desktop"
-  },
-  "install.cli.github": {
-    "label": "GitHub"
-  },
-  "install.ai.cli.claude": {
-    "label": "Claude Code"
-  },
-  "install.ai.cli.codex": {
-    "label": "Codex"
-  },
-  "system.snapshots": {
-    "label": "স্ন্যাপশট"
-  },
-  "system.snapshots.restore": {
-    "label": "এই স্ন্যাপশট পুনরুদ্ধার করুন"
-  },
-  "setup.security.passwordless-login": {
-    "label": "পাসওয়ার্ডবিহীন লগইন"
-  },
-  "setup.default.browser.ladybird": {
-    "label": "Ladybird"
-  },
-  "install.browser.ladybird": {
-    "label": "Ladybird"
-  },
-  "remove.browser.ladybird": {
-    "label": "Ladybird"
-  },
-  "install.gaming.tools": {
-    "label": "গেমিং টুলস",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
-  "remove.gaming.tools": {
-    "label": "গেমিং টুলস",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
-  "update.process.browser": {
-    "label": "ব্রাউজার"
-  },
-  "setup.region.edition": {
-    "label": "সংস্করণ",
-    "description": "চীন বা বৈশ্বিক অ্যাপ, হটকি ও মিরর"
-  },
-  "setup.region.edition.global": {
-    "label": "বৈশ্বিক"
-  },
-  "setup.region.edition.cn": {
-    "label": "চীন"
+  "system.factory-restore": {
+    "label": "ফ্যাক্টরি রিস্টোর",
+    "description": "নতুন ইনস্টলের অবস্থায় ফিরে যান: তখন থেকে সবকিছু মুছে যায়"
   },
   "appearance.lockscreen": {
-    "label": "লক স্ক্রিন"
+    "label": "লক স্ক্রিন",
+    "description": "লক স্ক্রিনের ডিজাইন, ঘড়ি, ব্লার ও নিরাপত্তা"
+  },
+  "appearance.top-bar.pocket": {
+    "label": "Pocket",
+    "description": "কোন উইজেট Pocket-এর চিহ্নের পেছনে থাকবে, সেটিংসে"
   },
   "appearance.top-bar.more": {
-    "label": "আরও…"
-  },
-  "appearance.dock.more": {
-    "label": "আরও…"
-  },
-  "appearance.windows.more": {
-    "label": "আরও…"
-  },
-  "appearance.workspace-layout.more": {
-    "label": "আরও…"
-  },
-  "appearance.system-layout.more": {
-    "label": "আরও…"
-  },
-  "appearance.display.more": {
-    "label": "আরও…"
-  },
-  "appearance.more": {
-    "label": "আরও…"
-  },
-  "trigger.toggle.more": {
-    "label": "আরও…"
-  },
-  "trigger.hardware.more": {
-    "label": "আরও…"
-  },
-  "setup.default.more": {
-    "label": "আরও…"
-  },
-  "setup.plugin.more": {
-    "label": "আরও…"
-  },
-  "setup.security.more": {
-    "label": "আরও…"
-  },
-  "setup.keyboard.more": {
-    "label": "আরও…"
-  },
-  "setup.region.more": {
-    "label": "আরও…"
-  },
-  "setup.network.more": {
-    "label": "আরও…"
-  },
-  "setup.bluetooth.more": {
-    "label": "আরও…"
-  },
-  "setup.sound.more": {
-    "label": "আরও…"
-  },
-  "setup.idle.more": {
-    "label": "আরও…"
-  },
-  "update.more": {
-    "label": "আরও…"
+    "label": "আরও…",
+    "description": "বারের প্রতিটি সেটিং, সেটিংসে"
   },
   "appearance.dock": {
     "label": "ডক"
@@ -1284,12 +1264,61 @@
   "appearance.dock.visibility.autohide": {
     "label": "হোভার না করা পর্যন্ত লুকানো"
   },
+  "appearance.dock.more": {
+    "label": "আরও…",
+    "description": "ডকের আইকন, আকার ও পিন করা অ্যাপ, সেটিংসে"
+  },
+  "appearance.windows.more": {
+    "label": "আরও…",
+    "description": "বর্ডার, ফাঁক, অস্বচ্ছতা ও টাইটেল বার, সেটিংসে"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "আরও…",
+    "description": "প্রতিটি ওয়ার্কস্পেসের লেআউট ও তাদের কী, সেটিংসে"
+  },
   "appearance.system-layout": {
     "label": "সিস্টেম লেআউট",
     "title": "সিস্টেম লেআউট প্রিসেট"
   },
+  "appearance.system-layout.saved": {
+    "label": "সংরক্ষিত লেআউট",
+    "description": "আপনার নিজের, সেটিংস থেকে"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian",
+    "description": "ভাসমান উপরের বার, ডক নেই"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS",
+    "description": "উপরে বার, নিচে ভাসমান ডক"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11",
+    "description": "নিচে বার, মাঝখানে অ্যাপ"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu",
+    "description": "উপরে বার, বামে উল্লম্ব ডক"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary",
+    "description": "ন্যূনতম উপরের বার, মাঝখানে ডক"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS",
+    "description": "নিচে শেলফ, মাঝখানে অ্যাপ"
+  },
   "appearance.system-layout.compact": {
-    "label": "কমপ্যাক্ট আইল্যান্ড"
+    "label": "কমপ্যাক্ট আইল্যান্ড",
+    "description": "মাঝখানে ভাসমান নিচের দ্বীপ"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon",
+    "description": "নিচে প্যানেল, উইন্ডোর লেবেলসহ"
+  },
+  "appearance.system-layout.more": {
+    "label": "আরও…",
+    "description": "প্রিসেট, ডক ও টাস্কবার, সেটিংসে"
   },
   "appearance.display": {
     "label": "ডিসপ্লে"
@@ -1298,20 +1327,44 @@
     "label": "স্কেল",
     "title": "ডিসপ্লে স্কেল"
   },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
+  },
   "appearance.display.text-size": {
     "label": "টেক্সটের আকার"
   },
   "appearance.display.text-size.small": {
-    "label": "ছোট টেক্সট"
+    "label": "ছোট টেক্সট",
+    "description": "10 px"
   },
   "appearance.display.text-size.default": {
-    "label": "ডিফল্ট টেক্সট"
+    "label": "ডিফল্ট টেক্সট",
+    "description": "12 px"
   },
   "appearance.display.text-size.large": {
-    "label": "বড় টেক্সট"
+    "label": "বড় টেক্সট",
+    "description": "14 px"
   },
   "appearance.display.text-size.larger": {
-    "label": "আরও বড় টেক্সট"
+    "label": "আরও বড় টেক্সট",
+    "description": "16 px"
+  },
+  "appearance.display.more": {
+    "label": "আরও…",
+    "description": "রেজোলিউশন, বিন্যাস, ঘোরানো ও উজ্জ্বলতা, সেটিংসে"
+  },
+  "appearance.more": {
+    "label": "আরও…",
+    "description": "থিম, আইকন, ফন্ট ও ওয়ালপেপার, সেটিংসে"
   },
   "trigger.toggle.wifi-on": {
     "label": "Wi-Fi চালু"
@@ -1325,20 +1378,107 @@
   "trigger.toggle.bluetooth-off": {
     "label": "Bluetooth বন্ধ"
   },
+  "trigger.toggle.more": {
+    "label": "আরও…",
+    "description": "প্রতিদিনের সুইচ, সেটিংসের ওভারভিউতে"
+  },
   "trigger.hardware.power-profile": {
     "label": "পাওয়ার প্রোফাইল"
   },
+  "trigger.hardware.more": {
+    "label": "আরও…",
+    "description": "ব্যাটারি, পাওয়ার প্রোফাইল ও স্বাস্থ্য, সেটিংসে"
+  },
   "setup.settings": {
-    "label": "সেটিংস"
+    "label": "সেটিংস",
+    "description": "প্রতিটি সেটিং, একটি উইন্ডোতে"
+  },
+  "setup.default.browser.vivaldi": {
+    "label": "Vivaldi"
+  },
+  "setup.default.dictation.off": {
+    "label": "বন্ধ"
+  },
+  "setup.default.files": {
+    "label": "ফাইল ম্যানেজার",
+    "title": "ডিফল্ট ফাইল ম্যানেজার"
+  },
+  "setup.default.more": {
+    "label": "আরও…",
+    "description": "ডিফল্ট অ্যাপ ও কোন ফাইল কীসে খুলবে, সেটিংসে"
+  },
+  "setup.default.files.nautilus": {
+    "label": "Nautilus"
+  },
+  "setup.default.files.flea": {
+    "label": "Flea"
+  },
+  "setup.default.files.dolphin": {
+    "label": "Dolphin"
+  },
+  "setup.default.files.strata": {
+    "label": "Strata"
+  },
+  "setup.default.files.yazi": {
+    "label": "Yazi"
+  },
+  "setup.default.media": {
+    "label": "মিডিয়া প্লেয়ার",
+    "title": "ডিফল্ট মিডিয়া প্লেয়ার"
+  },
+  "setup.default.media.mpv": {
+    "label": "mpv"
+  },
+  "setup.default.media.ferricone": {
+    "label": "Ferricone"
+  },
+  "setup.default.media.vlc": {
+    "label": "VLC"
+  },
+  "setup.default.image": {
+    "label": "ছবি দেখার অ্যাপ",
+    "title": "ডিফল্ট ছবি দেখার অ্যাপ"
+  },
+  "setup.default.image.imv": {
+    "label": "imv"
+  },
+  "setup.default.image.gimp": {
+    "label": "GIMP"
+  },
+  "setup.plugin.more": {
+    "label": "আরও…",
+    "description": "ইনস্টল করা প্লাগইন ও তাদের আপডেট, সেটিংসে"
+  },
+  "setup.security.more": {
+    "label": "আরও…",
+    "description": "সাইন-ইন, ফায়ারওয়াল ও খোলা পোর্ট, সেটিংসে"
+  },
+  "setup.keyboard.more": {
+    "label": "আরও…",
+    "description": "লেআউট, পুনরাবৃত্তির হার ও কিবাইন্ডিং, সেটিংসে"
+  },
+  "setup.region.more": {
+    "label": "আরও…",
+    "description": "তারিখ, সময় ও টাইম জোন, সেটিংসে"
   },
   "setup.network.wifi": {
-    "label": "Wi-Fi নেটওয়ার্ক"
+    "label": "Wi-Fi নেটওয়ার্ক",
+    "description": "নেটওয়ার্কে যুক্ত হন, সংযোগ দেখুন"
+  },
+  "setup.network.more": {
+    "label": "আরও…",
+    "description": "সংযোগ, সিগন্যাল, ব্যান্ড, DNS ও হোস্ট, সেটিংসে"
   },
   "setup.bluetooth": {
     "label": "Bluetooth"
   },
   "setup.bluetooth.devices": {
-    "label": "ডিভাইস"
+    "label": "ডিভাইস",
+    "description": "সংযুক্ত করুন, পেয়ার করুন ও ভুলে যান"
+  },
+  "setup.bluetooth.more": {
+    "label": "আরও…",
+    "description": "পেয়ার করা ও কাছের ডিভাইস, সেটিংসে"
   },
   "setup.sound": {
     "label": "শব্দ"
@@ -1348,6 +1488,10 @@
   },
   "setup.sound.next-output": {
     "label": "পরবর্তী আউটপুট"
+  },
+  "setup.sound.more": {
+    "label": "আরও…",
+    "description": "আউটপুট, ইনপুট, ভলিউম ও মিউট, সেটিংসে"
   },
   "setup.idle": {
     "label": "নিষ্ক্রিয়তা",
@@ -1377,38 +1521,37 @@
   "setup.idle.screensaver.2": {
     "label": "২ মিনিট"
   },
-  "appearance.system-layout.kaizian": {
-    "label": "Kaizian"
+  "setup.idle.screensaver.5": {
+    "label": "৫ মিনিট"
   },
-  "appearance.system-layout.macos": {
-    "label": "macOS"
+  "setup.idle.screensaver.10": {
+    "label": "১০ মিনিট"
   },
-  "appearance.system-layout.win11": {
-    "label": "Windows 11"
+  "setup.idle.screensaver.30": {
+    "label": "৩০ মিনিট"
   },
-  "appearance.system-layout.ubuntu": {
-    "label": "Ubuntu"
+  "setup.idle.more": {
+    "label": "আরও…",
+    "description": "মিনিট পর্যন্ত সময়, সেটিংসে"
   },
-  "appearance.system-layout.elementary": {
-    "label": "elementary"
+  "install.style.font.hack": {
+    "label": "Hack"
   },
-  "appearance.system-layout.chromeos": {
-    "label": "ChromeOS"
+  "install.style.font.plex": {
+    "label": "IBM Plex Mono"
   },
-  "appearance.system-layout.cinnamon": {
-    "label": "Cinnamon"
+  "install.browser.vivaldi": {
+    "label": "Vivaldi"
   },
-  "appearance.display.scale.100": {
-    "label": "100%"
+  "remove.browser.vivaldi": {
+    "label": "Vivaldi"
   },
-  "appearance.display.scale.125": {
-    "label": "125%"
+  "update.more": {
+    "label": "আরও…",
+    "description": "কী ইনস্টল আছে আর কী অপেক্ষায়, সেটিংসে"
   },
-  "appearance.display.scale.160": {
-    "label": "160%"
-  },
-  "appearance.display.scale.200": {
-    "label": "200%"
+  "update.channel.test": {
+    "label": "টেস্ট"
   },
   "appearance.icons.reversal": {
     "label": "Reversal"
@@ -1423,9 +1566,11 @@
     "label": "WhiteSur"
   },
   "appearance.icons.app-set": {
-    "label": "অ্যাপ আইকন সেট"
+    "label": "অ্যাপ আইকন সেট",
+    "description": "Papercraft, Arcade বা প্রতিটি অ্যাপের নিজস্ব আইকন, থিমের রঙে আঁকা"
   },
   "appearance.icons.more": {
-    "label": "আরও…"
+    "label": "আরও…",
+    "description": "আইকন থিম, ফোল্ডারের রঙ ও কভার, সেটিংসে"
   }
 }

@@ -54,14 +54,25 @@
   "system.reboot": {
     "label": "重新開機"
   },
+  "system.firmware": {
+    "label": "重新啟動至 BIOS",
+    "description": "重新啟動並進入 UEFI 韌體設定"
+  },
   "system.shutdown": {
     "label": "關機"
+  },
+  "system.snapshots": {
+    "label": "快照"
+  },
+  "system.snapshots.restore": {
+    "label": "還原此快照"
   },
   "learn.keybindings": {
     "label": "快捷鍵"
   },
   "learn.kaizian": {
-    "label": "Kaizian"
+    "label": "Kaizian",
+    "description": "快捷鍵、預設值，以及各項設定的位置"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -78,6 +89,10 @@
   "appearance.font": {
     "label": "字型"
   },
+  "appearance.icons": {
+    "label": "圖示",
+    "title": "圖示主題"
+  },
   "appearance.top-bar": {
     "label": "選單列"
   },
@@ -93,8 +108,26 @@
   "appearance.top-bar.background": {
     "label": "列背景"
   },
+  "appearance.top-bar.background.transparent": {
+    "label": "透明",
+    "description": "無背景：透出桌布"
+  },
+  "appearance.top-bar.background.gradient": {
+    "label": "漸層",
+    "description": "背景由上到下漸隱"
+  },
+  "appearance.top-bar.background.solid": {
+    "label": "純色",
+    "description": "單一顏色，無漸隱"
+  },
   "appearance.top-bar.indicators": {
     "label": "列指示"
+  },
+  "appearance.top-bar.indicators.battery-percentage-on": {
+    "label": "顯示電池 %"
+  },
+  "appearance.top-bar.indicators.battery-percentage-off": {
+    "label": "隱藏電池 %"
   },
   "appearance.top-bar.indicators.clock": {
     "label": "時鐘"
@@ -150,6 +183,15 @@
   "appearance.top-bar.position.right": {
     "label": "右側列"
   },
+  "appearance.windows": {
+    "label": "視窗"
+  },
+  "appearance.windows.gaps-on": {
+    "label": "開啟視窗間距"
+  },
+  "appearance.windows.gaps-off": {
+    "label": "關閉視窗間距"
+  },
   "appearance.windows.corners": {
     "label": "視窗圓角"
   },
@@ -162,6 +204,12 @@
   "appearance.windows.corners.rounded": {
     "label": "圓角"
   },
+  "appearance.windows.one-window-ratio-on": {
+    "label": "開啟單窗比例"
+  },
+  "appearance.windows.one-window-ratio-off": {
+    "label": "關閉單窗比例"
+  },
   "appearance.workspace-layout": {
     "label": "工作區配置",
     "title": "預設工作區配置"
@@ -169,14 +217,56 @@
   "appearance.workspace-layout.dwindle": {
     "label": "平鋪"
   },
-  "appearance.workspace-layout.scrolling": {
-    "label": "捲動"
-  },
   "appearance.workspace-layout.floating": {
     "label": "浮動"
   },
+  "appearance.workspace-layout.scrolling": {
+    "label": "捲動"
+  },
+  "appearance.animations-on": {
+    "label": "開啟動畫"
+  },
+  "appearance.animations-off": {
+    "label": "關閉動畫"
+  },
+  "appearance.blur-on": {
+    "label": "開啟模糊"
+  },
+  "appearance.blur-off": {
+    "label": "關閉模糊"
+  },
   "trigger.toggle": {
     "label": "切換"
+  },
+  "trigger.toggle.idle-lock-on": {
+    "label": "保持喚醒"
+  },
+  "trigger.toggle.idle-lock-off": {
+    "label": "允許睡眠"
+  },
+  "trigger.toggle.notifications-on": {
+    "label": "開啟通知"
+  },
+  "trigger.toggle.notifications-off": {
+    "label": "通知靜音"
+  },
+  "trigger.toggle.nightlight-on": {
+    "label": "開啟夜燈"
+  },
+  "trigger.toggle.nightlight-off": {
+    "label": "關閉夜燈"
+  },
+  "trigger.toggle.screensaver-on": {
+    "label": "開啟螢幕保護"
+  },
+  "trigger.toggle.screensaver-off": {
+    "label": "關閉螢幕保護"
+  },
+  "trigger.toggle.crash-capture-on": {
+    "label": "開啟當機擷取"
+  },
+  "trigger.toggle.crash-capture-off": {
+    "label": "關閉當機擷取"
   },
   "trigger.emoji": {
     "label": "表情符號"
@@ -232,6 +322,32 @@
   "trigger.tests": {
     "label": "測速"
   },
+  "trigger.hardware.laptop-display-on": {
+    "label": "開啟筆電螢幕"
+  },
+  "trigger.hardware.laptop-display-off": {
+    "label": "關閉筆電螢幕"
+  },
+  "trigger.hardware.mirror-display-on": {
+    "label": "開啟鏡像顯示"
+  },
+  "trigger.hardware.mirror-display-off": {
+    "label": "關閉鏡像顯示"
+  },
+  "trigger.hardware.hybrid-gpu-on": {
+    "label": "切換至 dGPU",
+    "description": "啟用混合專用 GPU"
+  },
+  "trigger.hardware.hybrid-gpu-off": {
+    "label": "切換至 iGPU",
+    "description": "僅使用整合 GPU"
+  },
+  "trigger.hardware.touchpad-on": {
+    "label": "啟用觸控板"
+  },
+  "trigger.hardware.touchpad-off": {
+    "label": "停用觸控板"
+  },
   "trigger.hardware.touchpad-haptics": {
     "label": "觸控板觸覺"
   },
@@ -243,6 +359,12 @@
   },
   "trigger.hardware.touchpad-haptics.high": {
     "label": "高"
+  },
+  "trigger.hardware.touchscreen-on": {
+    "label": "啟用觸控螢幕"
+  },
+  "trigger.hardware.touchscreen-off": {
+    "label": "停用觸控螢幕"
   },
   "trigger.reminder.set": {
     "label": "設定一則"
@@ -271,14 +393,43 @@
   "trigger.tests.disk-speedtest": {
     "label": "磁碟測速"
   },
+  "setup.keyboard": {
+    "label": "鍵盤"
+  },
+  "setup.keyboard.keybindings": {
+    "label": "按鍵綁定"
+  },
+  "setup.keyboard.inputs": {
+    "label": "鍵盤輸入"
+  },
+  "setup.keyboard.input-methods": {
+    "label": "輸入法"
+  },
   "setup.input": {
     "label": "輸入"
+  },
+  "setup.region": {
+    "label": "地區"
   },
   "setup.region.language": {
     "label": "語言"
   },
+  "setup.region.formats": {
+    "label": "格式",
+    "description": "日期、時間、數字與單位的寫法"
+  },
   "setup.region.timezone": {
     "label": "時區"
+  },
+  "setup.region.edition": {
+    "label": "版本",
+    "description": "中國或全球應用程式、快捷鍵與鏡像站"
+  },
+  "setup.region.edition.global": {
+    "label": "全球"
+  },
+  "setup.region.edition.cn": {
+    "label": "中國"
   },
   "setup.network": {
     "label": "網路"
@@ -295,8 +446,14 @@
   "setup.network.dns.google": {
     "label": "Google"
   },
+  "setup.network.dns.alidns": {
+    "label": "AliDNS"
+  },
   "setup.network.dns.custom": {
     "label": "自訂"
+  },
+  "setup.network.hostname": {
+    "label": "主機名稱"
   },
   "setup.network.qr": {
     "label": "QR 碼"
@@ -329,9 +486,15 @@
   "setup.default.browser.zen": {
     "label": "Zen"
   },
+  "setup.default.browser.ladybird": {
+    "label": "Ladybird"
+  },
   "setup.default.dictation": {
     "label": "聽寫",
     "title": "預設聽寫"
+  },
+  "setup.default.dictation.hex": {
+    "label": "Hex"
   },
   "setup.default.dictation.voxtype": {
     "label": "Voxtype"
@@ -356,11 +519,17 @@
     "label": "編輯器",
     "title": "預設編輯器"
   },
+  "setup.default.editor.plain": {
+    "label": "純文字"
+  },
   "setup.default.editor.neovim": {
     "label": "Neovim"
   },
   "setup.default.editor.vscode": {
     "label": "VSCode"
+  },
+  "setup.default.editor.cursor": {
+    "label": "Cursor"
   },
   "setup.default.editor.zed": {
     "label": "Zed"
@@ -419,6 +588,12 @@
   "setup.security.passwordless-sudo": {
     "label": "免密碼 sudo"
   },
+  "setup.security.passwordless-login": {
+    "label": "免密碼登入"
+  },
+  "setup.git": {
+    "label": "Git"
+  },
   "setup.config.hyprland": {
     "label": "Hyprland"
   },
@@ -427,6 +602,15 @@
   },
   "install.ai": {
     "label": "AI"
+  },
+  "install.cli": {
+    "label": "CLI"
+  },
+  "install.ai.desktop": {
+    "label": "桌面版"
+  },
+  "install.ai.cli": {
+    "label": "CLI"
   },
   "install.service": {
     "label": "服務"
@@ -446,11 +630,18 @@
   "install.style.background": {
     "label": "背景"
   },
+  "install.style.icons": {
+    "label": "圖示"
+  },
   "install.style.font": {
     "label": "字型"
   },
-  "install.style.font.cascadia": {},
-  "install.style.font.fira": {},
+  "install.style.font.cascadia": {
+    "label": "Cascadia Mono"
+  },
+  "install.style.font.fira": {
+    "label": "Fira Code"
+  },
   "install.gaming": {
     "label": "遊戲"
   },
@@ -469,6 +660,9 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.browser.chromium": {
+    "label": "Chromium"
+  },
   "install.browser.chrome": {
     "label": "Chrome"
   },
@@ -486,6 +680,9 @@
   },
   "install.browser.zen": {
     "label": "Zen"
+  },
+  "install.browser.ladybird": {
+    "label": "Ladybird"
   },
   "install.service.microsoft": {
     "label": "Microsoft"
@@ -523,11 +720,83 @@
   "install.terminal.kitty": {
     "label": "Kitty"
   },
+  "install.ai.desktop.herdr": {
+    "label": "Herdr Desktop"
+  },
+  "install.cli.github": {
+    "label": "GitHub"
+  },
+  "install.ai.cli.claude": {
+    "label": "Claude Code"
+  },
+  "install.ai.cli.codex": {
+    "label": "Codex"
+  },
+  "install.ai.cli.opencode": {
+    "label": "OpenCode"
+  },
+  "install.ai.cli.amp": {
+    "label": "Amp"
+  },
+  "install.ai.cli.antigravity": {
+    "label": "Antigravity"
+  },
+  "install.ai.cli.copilot": {
+    "label": "GitHub Copilot"
+  },
+  "install.ai.cli.crush": {
+    "label": "Crush"
+  },
+  "install.ai.cli.cursor": {
+    "label": "Cursor CLI"
+  },
+  "install.ai.cli.deepseek": {
+    "label": "DeepSeek Harness"
+  },
+  "install.ai.cli.devin": {
+    "label": "Devin"
+  },
+  "install.ai.cli.freebuff": {
+    "label": "Freebuff"
+  },
+  "install.ai.cli.grok": {
+    "label": "Grok CLI"
+  },
+  "install.ai.cli.kilo": {
+    "label": "Kilo"
+  },
+  "install.ai.cli.kimi": {
+    "label": "Kimi Code"
+  },
+  "install.ai.cli.minimax": {
+    "label": "MiniMax Code"
+  },
+  "install.ai.cli.muse": {
+    "label": "Muse Code"
+  },
+  "install.ai.cli.oh-my-pi": {
+    "label": "Oh My Pi"
+  },
+  "install.ai.cli.ori": {
+    "label": "Ori"
+  },
+  "install.ai.cli.qwen": {
+    "label": "Qwen Code"
+  },
+  "install.ai.desktop.openclaw": {
+    "label": "OpenClaw"
+  },
+  "install.ai.desktop.t3-code": {
+    "label": "T3 Code"
+  },
   "install.gaming.steam": {
     "label": "Steam"
   },
   "install.gaming.retroarch": {
     "label": "RetroArch"
+  },
+  "install.gaming.vibes": {
+    "label": "Game Vibes"
   },
   "install.gaming.geforce-now": {
     "label": "NVIDIA GeForce NOW"
@@ -540,6 +809,10 @@
   },
   "install.gaming.retro-launcher": {
     "label": "RetroArch 遊戲啟動器"
+  },
+  "install.gaming.tools": {
+    "label": "遊戲工具",
+    "description": "MangoHud, Gamescope, GameMode"
   },
   "install.development.rails": {
     "label": "Ruby on Rails"
@@ -611,6 +884,18 @@
     "label": "AI",
     "title": "移除"
   },
+  "remove.cli": {
+    "label": "CLI",
+    "title": "移除"
+  },
+  "remove.ai.desktop": {
+    "label": "桌面版",
+    "title": "移除"
+  },
+  "remove.ai.cli": {
+    "label": "CLI",
+    "title": "移除"
+  },
   "remove.dictation": {
     "label": "聽寫"
   },
@@ -624,6 +909,9 @@
   },
   "remove.theme": {
     "label": "主題"
+  },
+  "remove.icons": {
+    "label": "圖示"
   },
   "remove.gaming": {
     "label": "遊戲",
@@ -658,6 +946,9 @@
   "remove.security.sudoless-docker": {
     "label": "免 sudo Docker"
   },
+  "remove.browser.chromium": {
+    "label": "Chromium"
+  },
   "remove.browser.chrome": {
     "label": "Chrome"
   },
@@ -676,6 +967,9 @@
   "remove.browser.zen": {
     "label": "Zen"
   },
+  "remove.browser.ladybird": {
+    "label": "Ladybird"
+  },
   "remove.service.microsoft": {
     "label": "Microsoft"
   },
@@ -685,8 +979,77 @@
   "remove.service.tailscale": {
     "label": "Tailscale"
   },
+  "remove.dictation.hex": {
+    "label": "Hex"
+  },
   "remove.dictation.voxtype": {
     "label": "Voxtype"
+  },
+  "remove.cli.github": {
+    "label": "GitHub"
+  },
+  "remove.ai.cli.claude": {
+    "label": "Claude Code"
+  },
+  "remove.ai.cli.codex": {
+    "label": "Codex"
+  },
+  "remove.ai.cli.opencode": {
+    "label": "OpenCode"
+  },
+  "remove.ai.cli.amp": {
+    "label": "Amp"
+  },
+  "remove.ai.cli.antigravity": {
+    "label": "Antigravity"
+  },
+  "remove.ai.cli.copilot": {
+    "label": "GitHub Copilot"
+  },
+  "remove.ai.cli.crush": {
+    "label": "Crush"
+  },
+  "remove.ai.cli.cursor": {
+    "label": "Cursor CLI"
+  },
+  "remove.ai.cli.deepseek": {
+    "label": "DeepSeek Harness"
+  },
+  "remove.ai.cli.devin": {
+    "label": "Devin"
+  },
+  "remove.ai.cli.freebuff": {
+    "label": "Freebuff"
+  },
+  "remove.ai.cli.grok": {
+    "label": "Grok CLI"
+  },
+  "remove.ai.cli.kilo": {
+    "label": "Kilo"
+  },
+  "remove.ai.cli.kimi": {
+    "label": "Kimi Code"
+  },
+  "remove.ai.cli.minimax": {
+    "label": "MiniMax Code"
+  },
+  "remove.ai.cli.muse": {
+    "label": "Muse Code"
+  },
+  "remove.ai.cli.oh-my-pi": {
+    "label": "Oh My Pi"
+  },
+  "remove.ai.cli.ori": {
+    "label": "Ori"
+  },
+  "remove.ai.cli.qwen": {
+    "label": "Qwen Code"
+  },
+  "remove.ai.desktop.openclaw": {
+    "label": "OpenClaw"
+  },
+  "remove.ai.desktop.t3-code": {
+    "label": "T3 Code"
   },
   "remove.gaming.steam": {
     "label": "Steam"
@@ -702,6 +1065,13 @@
   },
   "remove.gaming.lutris": {
     "label": "Lutris"
+  },
+  "remove.gaming.vibes": {
+    "label": "Game Vibes 遊戲"
+  },
+  "remove.gaming.tools": {
+    "label": "遊戲工具",
+    "description": "MangoHud, Gamescope, GameMode"
   },
   "remove.development.rails": {
     "label": "Ruby on Rails"
@@ -776,12 +1146,21 @@
   "update.channel": {
     "label": "頻道"
   },
+  "update.kernel": {
+    "label": "核心"
+  },
   "update.config": {
     "label": "設定",
     "title": "重設為預設"
   },
   "update.themes": {
     "label": "額外主題"
+  },
+  "update.icons": {
+    "label": "額外圖示"
+  },
+  "update.games": {
+    "label": "Game Vibes 遊戲"
   },
   "update.process": {
     "label": "處理程序",
@@ -805,6 +1184,9 @@
   },
   "update.channel.dev": {
     "label": "開發版"
+  },
+  "update.process.browser": {
+    "label": "瀏覽器"
   },
   "update.process.shell": {
     "label": "Shell"
@@ -830,423 +1212,21 @@
   "update.hardware.trackpad": {
     "label": "觸控板"
   },
-  "appearance.top-bar.indicators.battery-percentage-on": {
-    "label": "顯示電池 %"
-  },
-  "appearance.top-bar.indicators.battery-percentage-off": {
-    "label": "隱藏電池 %"
-  },
-  "appearance.windows": {
-    "label": "視窗"
-  },
-  "appearance.windows.gaps-on": {
-    "label": "開啟視窗間距"
-  },
-  "appearance.windows.gaps-off": {
-    "label": "關閉視窗間距"
-  },
-  "appearance.windows.one-window-ratio-on": {
-    "label": "開啟單窗比例"
-  },
-  "appearance.windows.one-window-ratio-off": {
-    "label": "關閉單窗比例"
-  },
-  "appearance.animations-on": {
-    "label": "開啟動畫"
-  },
-  "appearance.animations-off": {
-    "label": "關閉動畫"
-  },
-  "appearance.blur-on": {
-    "label": "開啟模糊"
-  },
-  "appearance.blur-off": {
-    "label": "關閉模糊"
-  },
-  "trigger.toggle.idle-lock-on": {
-    "label": "保持喚醒"
-  },
-  "trigger.toggle.idle-lock-off": {
-    "label": "允許睡眠"
-  },
-  "trigger.toggle.notifications-on": {
-    "label": "開啟通知"
-  },
-  "trigger.toggle.notifications-off": {
-    "label": "通知靜音"
-  },
-  "trigger.toggle.nightlight-on": {
-    "label": "開啟夜燈"
-  },
-  "trigger.toggle.nightlight-off": {
-    "label": "關閉夜燈"
-  },
-  "trigger.toggle.screensaver-on": {
-    "label": "開啟螢幕保護"
-  },
-  "trigger.toggle.screensaver-off": {
-    "label": "關閉螢幕保護"
-  },
-  "trigger.toggle.crash-capture-on": {
-    "label": "開啟當機擷取"
-  },
-  "trigger.toggle.crash-capture-off": {
-    "label": "關閉當機擷取"
-  },
-  "trigger.hardware.laptop-display-on": {
-    "label": "開啟筆電螢幕"
-  },
-  "trigger.hardware.laptop-display-off": {
-    "label": "關閉筆電螢幕"
-  },
-  "trigger.hardware.mirror-display-on": {
-    "label": "開啟鏡像顯示"
-  },
-  "trigger.hardware.mirror-display-off": {
-    "label": "關閉鏡像顯示"
-  },
-  "trigger.hardware.hybrid-gpu-on": {
-    "label": "切換至 dGPU",
-    "description": "啟用混合專用 GPU"
-  },
-  "trigger.hardware.hybrid-gpu-off": {
-    "label": "切換至 iGPU",
-    "description": "僅使用整合 GPU"
-  },
-  "trigger.hardware.touchpad-on": {
-    "label": "啟用觸控板"
-  },
-  "trigger.hardware.touchpad-off": {
-    "label": "停用觸控板"
-  },
-  "trigger.hardware.touchscreen-on": {
-    "label": "啟用觸控螢幕"
-  },
-  "trigger.hardware.touchscreen-off": {
-    "label": "停用觸控螢幕"
-  },
-  "setup.git": {
-    "label": "Git"
-  },
-  "update.kernel": {
-    "label": "核心"
-  },
-  "setup.default.dictation.hex": {
-    "label": "Hex"
-  },
-  "remove.dictation.hex": {
-    "label": "Hex"
-  },
-  "setup.keyboard": {
-    "label": "鍵盤"
-  },
-  "setup.keyboard.keybindings": {
-    "label": "按鍵綁定"
-  },
-  "setup.keyboard.inputs": {
-    "label": "鍵盤輸入"
-  },
-  "setup.keyboard.input-methods": {
-    "label": "輸入法"
-  },
-  "setup.default.editor.plain": {
-    "label": "純文字"
-  },
-  "install.browser.chromium": {
-    "label": "Chromium"
-  },
-  "remove.browser.chromium": {
-    "label": "Chromium"
-  },
-  "appearance.icons": {
-    "label": "圖示",
-    "title": "圖示主題"
-  },
-  "install.style.icons": {
-    "label": "圖示"
-  },
-  "remove.icons": {
-    "label": "圖示"
-  },
-  "update.icons": {
-    "label": "額外圖示"
-  },
-  "system.firmware": {
-    "label": "重新啟動至 BIOS",
-    "description": "重新啟動並進入 UEFI 韌體設定"
-  },
-  "setup.region": {
-    "label": "地區"
-  },
-  "setup.region.formats": {
-    "label": "格式",
-    "description": "日期、時間、數字與單位的寫法"
-  },
-  "install.gaming.vibes": {
-    "label": "Game Vibes"
-  },
-  "remove.gaming.vibes": {
-    "label": "Game Vibes 遊戲"
-  },
-  "update.games": {
-    "label": "Game Vibes 遊戲"
-  },
-  "setup.network.hostname": {
-    "label": "主機名稱"
-  },
-  "setup.network.dns.alidns": {
-    "label": "AliDNS"
-  },
-  "install.ai.cli.amp": {
-    "label": "Amp"
-  },
-  "install.ai.cli.antigravity": {
-    "label": "Antigravity"
-  },
-  "install.ai.cli.copilot": {
-    "label": "GitHub Copilot"
-  },
-  "install.ai.cli.crush": {
-    "label": "Crush"
-  },
-  "install.ai.cli.cursor": {
-    "label": "Cursor CLI"
-  },
-  "install.ai.cli.deepseek": {
-    "label": "DeepSeek Harness"
-  },
-  "install.ai.cli.devin": {
-    "label": "Devin"
-  },
-  "install.ai.cli.freebuff": {
-    "label": "Freebuff"
-  },
-  "install.ai.cli.grok": {},
-  "install.ai.cli.kilo": {
-    "label": "Kilo"
-  },
-  "install.ai.cli.kimi": {
-    "label": "Kimi Code"
-  },
-  "install.ai.cli.minimax": {
-    "label": "MiniMax Code"
-  },
-  "install.ai.cli.muse": {
-    "label": "Muse Code"
-  },
-  "install.ai.cli.oh-my-pi": {
-    "label": "Oh My Pi"
-  },
-  "install.ai.cli.ori": {
-    "label": "Ori"
-  },
-  "install.ai.cli.qwen": {
-    "label": "Qwen Code"
-  },
-  "install.ai.desktop.openclaw": {
-    "label": "OpenClaw"
-  },
-  "install.ai.desktop.t3-code": {
-    "label": "T3 Code"
-  },
-  "install.cli": {
-    "label": "CLI"
-  },
-  "install.ai.desktop": {
-    "label": "桌面版"
-  },
-  "install.ai.cli": {
-    "label": "CLI"
-  },
-  "install.ai.desktop.herdr": {
-    "label": "Herdr Desktop"
-  },
-  "install.cli.github": {
-    "label": "GitHub"
-  },
-  "install.ai.cli.claude": {
-    "label": "Claude Code"
-  },
-  "install.ai.cli.codex": {
-    "label": "Codex"
-  },
-  "install.ai.cli.opencode": {
-    "label": "OpenCode"
-  },
-  "remove.cli": {
-    "label": "CLI",
-    "title": "移除"
-  },
-  "remove.ai.desktop": {
-    "label": "桌面版",
-    "title": "移除"
-  },
-  "remove.ai.cli": {
-    "label": "CLI",
-    "title": "移除"
-  },
-  "remove.cli.github": {
-    "label": "GitHub"
-  },
-  "remove.ai.cli.claude": {
-    "label": "Claude Code"
-  },
-  "remove.ai.cli.codex": {
-    "label": "Codex"
-  },
-  "remove.ai.cli.opencode": {
-    "label": "OpenCode"
-  },
-  "remove.ai.cli.amp": {
-    "label": "Amp"
-  },
-  "remove.ai.cli.antigravity": {
-    "label": "Antigravity"
-  },
-  "remove.ai.cli.copilot": {
-    "label": "GitHub Copilot"
-  },
-  "remove.ai.cli.crush": {
-    "label": "Crush"
-  },
-  "remove.ai.cli.cursor": {
-    "label": "Cursor CLI"
-  },
-  "remove.ai.cli.deepseek": {
-    "label": "DeepSeek Harness"
-  },
-  "remove.ai.cli.devin": {
-    "label": "Devin"
-  },
-  "remove.ai.cli.freebuff": {
-    "label": "Freebuff"
-  },
-  "remove.ai.cli.grok": {},
-  "remove.ai.cli.kilo": {
-    "label": "Kilo"
-  },
-  "remove.ai.cli.kimi": {
-    "label": "Kimi Code"
-  },
-  "remove.ai.cli.minimax": {
-    "label": "MiniMax Code"
-  },
-  "remove.ai.cli.muse": {
-    "label": "Muse Code"
-  },
-  "remove.ai.cli.oh-my-pi": {
-    "label": "Oh My Pi"
-  },
-  "remove.ai.cli.ori": {
-    "label": "Ori"
-  },
-  "remove.ai.cli.qwen": {
-    "label": "Qwen Code"
-  },
-  "remove.ai.desktop.openclaw": {
-    "label": "OpenClaw"
-  },
-  "remove.ai.desktop.t3-code": {
-    "label": "T3 Code"
-  },
-  "system.snapshots": {
-    "label": "快照"
-  },
-  "system.snapshots.restore": {
-    "label": "還原此快照"
-  },
-  "setup.security.passwordless-login": {
-    "label": "免密碼登入"
-  },
-  "setup.default.browser.ladybird": {
-    "label": "Ladybird"
-  },
-  "install.browser.ladybird": {
-    "label": "Ladybird"
-  },
-  "remove.browser.ladybird": {
-    "label": "Ladybird"
-  },
-  "install.gaming.tools": {
-    "label": "遊戲工具",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
-  "remove.gaming.tools": {
-    "label": "遊戲工具",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
-  "update.process.browser": {
-    "label": "瀏覽器"
-  },
-  "setup.region.edition": {
-    "label": "版本",
-    "description": "中國或全球應用程式、快捷鍵與鏡像站"
-  },
-  "setup.region.edition.global": {
-    "label": "全球"
-  },
-  "setup.region.edition.cn": {
-    "label": "中國"
+  "system.factory-restore": {
+    "label": "還原原廠設定",
+    "description": "回到剛安裝完的狀態：刪除此後的一切"
   },
   "appearance.lockscreen": {
-    "label": "鎖定畫面"
+    "label": "鎖定畫面",
+    "description": "鎖定畫面的設計、時鐘、模糊與安全性"
+  },
+  "appearance.top-bar.pocket": {
+    "label": "Pocket",
+    "description": "哪些小工具放在 Pocket 標記後面（在「設定」中）"
   },
   "appearance.top-bar.more": {
-    "label": "更多…"
-  },
-  "appearance.dock.more": {
-    "label": "更多…"
-  },
-  "appearance.windows.more": {
-    "label": "更多…"
-  },
-  "appearance.workspace-layout.more": {
-    "label": "更多…"
-  },
-  "appearance.system-layout.more": {
-    "label": "更多…"
-  },
-  "appearance.display.more": {
-    "label": "更多…"
-  },
-  "appearance.more": {
-    "label": "更多…"
-  },
-  "trigger.toggle.more": {
-    "label": "更多…"
-  },
-  "trigger.hardware.more": {
-    "label": "更多…"
-  },
-  "setup.default.more": {
-    "label": "更多…"
-  },
-  "setup.plugin.more": {
-    "label": "更多…"
-  },
-  "setup.security.more": {
-    "label": "更多…"
-  },
-  "setup.keyboard.more": {
-    "label": "更多…"
-  },
-  "setup.region.more": {
-    "label": "更多…"
-  },
-  "setup.network.more": {
-    "label": "更多…"
-  },
-  "setup.bluetooth.more": {
-    "label": "更多…"
-  },
-  "setup.sound.more": {
-    "label": "更多…"
-  },
-  "setup.idle.more": {
-    "label": "更多…"
-  },
-  "update.more": {
-    "label": "更多…"
+    "label": "更多…",
+    "description": "列的所有設定（在「設定」中）"
   },
   "appearance.dock": {
     "label": "Dock"
@@ -1284,12 +1264,61 @@
   "appearance.dock.visibility.autohide": {
     "label": "游標移入前隱藏"
   },
+  "appearance.dock.more": {
+    "label": "更多…",
+    "description": "Dock 圖示、大小與固定的應用程式（在「設定」中）"
+  },
+  "appearance.windows.more": {
+    "label": "更多…",
+    "description": "邊框、間距、不透明度與標題列（在「設定」中）"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "更多…",
+    "description": "各工作區的配置及其按鍵（在「設定」中）"
+  },
   "appearance.system-layout": {
     "label": "系統配置",
     "title": "系統配置預設"
   },
+  "appearance.system-layout.saved": {
+    "label": "已儲存的配置",
+    "description": "你在「設定」中建立的配置"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian",
+    "description": "浮動頂部列，無 Dock"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS",
+    "description": "頂部列，底部浮動 Dock"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11",
+    "description": "底部列，應用程式置中"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu",
+    "description": "頂部列，左側垂直 Dock"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary",
+    "description": "極簡頂部列，置中 Dock"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS",
+    "description": "底部工具架，應用程式置中"
+  },
   "appearance.system-layout.compact": {
-    "label": "精簡島"
+    "label": "精簡島",
+    "description": "置中的底部浮動島"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon",
+    "description": "附視窗標籤的底部面板"
+  },
+  "appearance.system-layout.more": {
+    "label": "更多…",
+    "description": "預設組合、Dock 與工作列（在「設定」中）"
   },
   "appearance.display": {
     "label": "顯示器"
@@ -1298,20 +1327,44 @@
     "label": "縮放",
     "title": "顯示器縮放"
   },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
+  },
   "appearance.display.text-size": {
     "label": "文字大小"
   },
   "appearance.display.text-size.small": {
-    "label": "小字"
+    "label": "小字",
+    "description": "10 px"
   },
   "appearance.display.text-size.default": {
-    "label": "預設文字"
+    "label": "預設文字",
+    "description": "12 px"
   },
   "appearance.display.text-size.large": {
-    "label": "大字"
+    "label": "大字",
+    "description": "14 px"
   },
   "appearance.display.text-size.larger": {
-    "label": "更大的字"
+    "label": "更大的字",
+    "description": "16 px"
+  },
+  "appearance.display.more": {
+    "label": "更多…",
+    "description": "解析度、排列、旋轉與亮度（在「設定」中）"
+  },
+  "appearance.more": {
+    "label": "更多…",
+    "description": "主題、圖示、字型與桌布（在「設定」中）"
   },
   "trigger.toggle.wifi-on": {
     "label": "開啟 Wi-Fi"
@@ -1325,20 +1378,107 @@
   "trigger.toggle.bluetooth-off": {
     "label": "關閉藍牙"
   },
+  "trigger.toggle.more": {
+    "label": "更多…",
+    "description": "「設定」總覽頁中的日常開關"
+  },
   "trigger.hardware.power-profile": {
     "label": "電源模式"
   },
+  "trigger.hardware.more": {
+    "label": "更多…",
+    "description": "電池、電源模式與健康狀態（在「設定」中）"
+  },
   "setup.settings": {
-    "label": "設定"
+    "label": "設定",
+    "description": "所有設定，集中在一個視窗"
+  },
+  "setup.default.browser.vivaldi": {
+    "label": "Vivaldi"
+  },
+  "setup.default.dictation.off": {
+    "label": "關閉"
+  },
+  "setup.default.files": {
+    "label": "檔案管理員",
+    "title": "預設檔案管理員"
+  },
+  "setup.default.more": {
+    "label": "更多…",
+    "description": "預設應用程式，以及各類檔案用什麼開啟（在「設定」中）"
+  },
+  "setup.default.files.nautilus": {
+    "label": "Nautilus"
+  },
+  "setup.default.files.flea": {
+    "label": "Flea"
+  },
+  "setup.default.files.dolphin": {
+    "label": "Dolphin"
+  },
+  "setup.default.files.strata": {
+    "label": "Strata"
+  },
+  "setup.default.files.yazi": {
+    "label": "Yazi"
+  },
+  "setup.default.media": {
+    "label": "媒體播放器",
+    "title": "預設媒體播放器"
+  },
+  "setup.default.media.mpv": {
+    "label": "mpv"
+  },
+  "setup.default.media.ferricone": {
+    "label": "Ferricone"
+  },
+  "setup.default.media.vlc": {
+    "label": "VLC"
+  },
+  "setup.default.image": {
+    "label": "圖片檢視器",
+    "title": "預設圖片檢視器"
+  },
+  "setup.default.image.imv": {
+    "label": "imv"
+  },
+  "setup.default.image.gimp": {
+    "label": "GIMP"
+  },
+  "setup.plugin.more": {
+    "label": "更多…",
+    "description": "已安裝的外掛及其更新（在「設定」中）"
+  },
+  "setup.security.more": {
+    "label": "更多…",
+    "description": "登入、防火牆與開放的連接埠（在「設定」中）"
+  },
+  "setup.keyboard.more": {
+    "label": "更多…",
+    "description": "配置、重複速率與快捷鍵（在「設定」中）"
+  },
+  "setup.region.more": {
+    "label": "更多…",
+    "description": "日期、時間與時區（在「設定」中）"
   },
   "setup.network.wifi": {
-    "label": "Wi-Fi 網路"
+    "label": "Wi-Fi 網路",
+    "description": "加入網路，查看連線"
+  },
+  "setup.network.more": {
+    "label": "更多…",
+    "description": "連線、訊號、頻段、DNS 與 hosts（在「設定」中）"
   },
   "setup.bluetooth": {
     "label": "藍牙"
   },
   "setup.bluetooth.devices": {
-    "label": "裝置"
+    "label": "裝置",
+    "description": "連線、配對與移除裝置"
+  },
+  "setup.bluetooth.more": {
+    "label": "更多…",
+    "description": "已配對與附近的裝置（在「設定」中）"
   },
   "setup.sound": {
     "label": "音效"
@@ -1348,6 +1488,10 @@
   },
   "setup.sound.next-output": {
     "label": "下一個輸出"
+  },
+  "setup.sound.more": {
+    "label": "更多…",
+    "description": "輸出、輸入、音量與靜音（在「設定」中）"
   },
   "setup.idle": {
     "label": "閒置",
@@ -1377,38 +1521,37 @@
   "setup.idle.screensaver.2": {
     "label": "2 分鐘"
   },
-  "appearance.system-layout.kaizian": {
-    "label": "Kaizian"
+  "setup.idle.screensaver.5": {
+    "label": "5 分鐘"
   },
-  "appearance.system-layout.macos": {
-    "label": "macOS"
+  "setup.idle.screensaver.10": {
+    "label": "10 分鐘"
   },
-  "appearance.system-layout.win11": {
-    "label": "Windows 11"
+  "setup.idle.screensaver.30": {
+    "label": "30 分鐘"
   },
-  "appearance.system-layout.ubuntu": {
-    "label": "Ubuntu"
+  "setup.idle.more": {
+    "label": "更多…",
+    "description": "精確到分鐘的時間設定（在「設定」中）"
   },
-  "appearance.system-layout.elementary": {
-    "label": "elementary"
+  "install.style.font.hack": {
+    "label": "Hack"
   },
-  "appearance.system-layout.chromeos": {
-    "label": "ChromeOS"
+  "install.style.font.plex": {
+    "label": "IBM Plex Mono"
   },
-  "appearance.system-layout.cinnamon": {
-    "label": "Cinnamon"
+  "install.browser.vivaldi": {
+    "label": "Vivaldi"
   },
-  "appearance.display.scale.100": {
-    "label": "100%"
+  "remove.browser.vivaldi": {
+    "label": "Vivaldi"
   },
-  "appearance.display.scale.125": {
-    "label": "125%"
+  "update.more": {
+    "label": "更多…",
+    "description": "已安裝的內容與等待更新的內容（在「設定」中）"
   },
-  "appearance.display.scale.160": {
-    "label": "160%"
-  },
-  "appearance.display.scale.200": {
-    "label": "200%"
+  "update.channel.test": {
+    "label": "測試版"
   },
   "appearance.icons.reversal": {
     "label": "Reversal"
@@ -1423,9 +1566,11 @@
     "label": "WhiteSur"
   },
   "appearance.icons.app-set": {
-    "label": "應用程式圖示集"
+    "label": "應用程式圖示集",
+    "description": "Papercraft、Arcade，或各應用程式自己的圖示，以主題色彩繪製"
   },
   "appearance.icons.more": {
-    "label": "更多…"
+    "label": "更多…",
+    "description": "圖示主題、資料夾顏色與封面（在「設定」中）"
   }
 }

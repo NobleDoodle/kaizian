@@ -54,14 +54,25 @@
   "system.reboot": {
     "label": "راه‌اندازی مجدد"
   },
+  "system.firmware": {
+    "label": "راه‌اندازی مجدد به BIOS",
+    "description": "راه‌اندازی مجدد به تنظیمات میان‌افزار UEFI"
+  },
   "system.shutdown": {
     "label": "خاموش"
+  },
+  "system.snapshots": {
+    "label": "اسنپ‌شات‌ها"
+  },
+  "system.snapshots.restore": {
+    "label": "بازیابی این اسنپ‌شات"
   },
   "learn.keybindings": {
     "label": "میانبرها"
   },
   "learn.kaizian": {
-    "label": "Kaizian"
+    "label": "Kaizian",
+    "description": "میان‌برها، پیش‌فرض‌ها و جای هر تنظیم"
   },
   "learn.hyprland": {
     "label": "Hyprland"
@@ -78,6 +89,10 @@
   "appearance.font": {
     "label": "قلم"
   },
+  "appearance.icons": {
+    "label": "آیکون‌ها",
+    "title": "پوسته نمادها"
+  },
   "appearance.top-bar": {
     "label": "نوار منو"
   },
@@ -93,8 +108,26 @@
   "appearance.top-bar.background": {
     "label": "پس‌زمینه نوار"
   },
+  "appearance.top-bar.background.transparent": {
+    "label": "شفاف",
+    "description": "بدون پس‌زمینه: تصویر زمینه از پشت دیده می‌شود"
+  },
+  "appearance.top-bar.background.gradient": {
+    "label": "گرادیان",
+    "description": "پس‌زمینه از بالا به پایین محو می‌شود"
+  },
+  "appearance.top-bar.background.solid": {
+    "label": "یکدست",
+    "description": "یک رنگ، بدون محو شدن"
+  },
   "appearance.top-bar.indicators": {
     "label": "نشانگرهای نوار"
+  },
+  "appearance.top-bar.indicators.battery-percentage-on": {
+    "label": "نمایش درصد باتری"
+  },
+  "appearance.top-bar.indicators.battery-percentage-off": {
+    "label": "پنهان‌کردن درصد باتری"
   },
   "appearance.top-bar.indicators.clock": {
     "label": "ساعت"
@@ -150,6 +183,15 @@
   "appearance.top-bar.position.right": {
     "label": "نوار راست"
   },
+  "appearance.windows": {
+    "label": "پنجره‌ها"
+  },
+  "appearance.windows.gaps-on": {
+    "label": "فاصله پنجره‌ها روشن"
+  },
+  "appearance.windows.gaps-off": {
+    "label": "فاصله پنجره‌ها خاموش"
+  },
   "appearance.windows.corners": {
     "label": "گوشه‌های پنجره"
   },
@@ -162,6 +204,12 @@
   "appearance.windows.corners.rounded": {
     "label": "گوشه‌های گرد"
   },
+  "appearance.windows.one-window-ratio-on": {
+    "label": "نسبت تک‌پنجره روشن"
+  },
+  "appearance.windows.one-window-ratio-off": {
+    "label": "نسبت تک‌پنجره خاموش"
+  },
   "appearance.workspace-layout": {
     "label": "چیدمان فضای کاری",
     "title": "چیدمان پیش‌فرض فضای کاری"
@@ -169,14 +217,56 @@
   "appearance.workspace-layout.dwindle": {
     "label": "کاشی‌کاری"
   },
-  "appearance.workspace-layout.scrolling": {
-    "label": "پیمایش"
-  },
   "appearance.workspace-layout.floating": {
     "label": "شناور"
   },
+  "appearance.workspace-layout.scrolling": {
+    "label": "پیمایش"
+  },
+  "appearance.animations-on": {
+    "label": "انیمیشن روشن"
+  },
+  "appearance.animations-off": {
+    "label": "انیمیشن خاموش"
+  },
+  "appearance.blur-on": {
+    "label": "محوسازی روشن"
+  },
+  "appearance.blur-off": {
+    "label": "محوسازی خاموش"
+  },
   "trigger.toggle": {
     "label": "روشن/خاموش"
+  },
+  "trigger.toggle.idle-lock-on": {
+    "label": "بیدار بمان"
+  },
+  "trigger.toggle.idle-lock-off": {
+    "label": "اجازه خواب"
+  },
+  "trigger.toggle.notifications-on": {
+    "label": "اعلان‌ها روشن"
+  },
+  "trigger.toggle.notifications-off": {
+    "label": "سکوت اعلان‌ها"
+  },
+  "trigger.toggle.nightlight-on": {
+    "label": "نور شب روشن"
+  },
+  "trigger.toggle.nightlight-off": {
+    "label": "نور شب خاموش"
+  },
+  "trigger.toggle.screensaver-on": {
+    "label": "محافظ صفحه روشن"
+  },
+  "trigger.toggle.screensaver-off": {
+    "label": "محافظ صفحه خاموش"
+  },
+  "trigger.toggle.crash-capture-on": {
+    "label": "ثبت خرابی روشن"
+  },
+  "trigger.toggle.crash-capture-off": {
+    "label": "ثبت خرابی خاموش"
   },
   "trigger.emoji": {
     "label": "ایموجی"
@@ -232,6 +322,32 @@
   "trigger.tests": {
     "label": "تست سرعت"
   },
+  "trigger.hardware.laptop-display-on": {
+    "label": "نمایشگر لپ‌تاپ روشن"
+  },
+  "trigger.hardware.laptop-display-off": {
+    "label": "نمایشگر لپ‌تاپ خاموش"
+  },
+  "trigger.hardware.mirror-display-on": {
+    "label": "نمایش آینه‌ای روشن"
+  },
+  "trigger.hardware.mirror-display-off": {
+    "label": "نمایش آینه‌ای خاموش"
+  },
+  "trigger.hardware.hybrid-gpu-on": {
+    "label": "تغییر به dGPU",
+    "description": "فعال‌کردن GPU اختصاصی هیبریدی"
+  },
+  "trigger.hardware.hybrid-gpu-off": {
+    "label": "تغییر به iGPU",
+    "description": "استفاده فقط از GPU مجتمع"
+  },
+  "trigger.hardware.touchpad-on": {
+    "label": "فعال‌سازی تاچ‌پد"
+  },
+  "trigger.hardware.touchpad-off": {
+    "label": "غیرفعال‌سازی تاچ‌پد"
+  },
   "trigger.hardware.touchpad-haptics": {
     "label": "لرزش تاچ‌پد"
   },
@@ -243,6 +359,12 @@
   },
   "trigger.hardware.touchpad-haptics.high": {
     "label": "زیاد"
+  },
+  "trigger.hardware.touchscreen-on": {
+    "label": "فعال‌سازی صفحه لمسی"
+  },
+  "trigger.hardware.touchscreen-off": {
+    "label": "غیرفعال‌سازی صفحه لمسی"
   },
   "trigger.reminder.set": {
     "label": "تنظیم کن"
@@ -271,14 +393,43 @@
   "trigger.tests.disk-speedtest": {
     "label": "تست سرعت دیسک"
   },
+  "setup.keyboard": {
+    "label": "صفحه‌کلید"
+  },
+  "setup.keyboard.keybindings": {
+    "label": "میانبرها"
+  },
+  "setup.keyboard.inputs": {
+    "label": "ورودی‌های صفحه‌کلید"
+  },
+  "setup.keyboard.input-methods": {
+    "label": "روش‌های ورودی"
+  },
   "setup.input": {
     "label": "ورودی"
+  },
+  "setup.region": {
+    "label": "منطقه"
   },
   "setup.region.language": {
     "label": "زبان"
   },
+  "setup.region.formats": {
+    "label": "قالب‌ها",
+    "description": "نحوهٔ نوشتن تاریخ‌ها، ساعت‌ها، اعداد و واحدها"
+  },
   "setup.region.timezone": {
     "label": "منطقه زمانی"
+  },
+  "setup.region.edition": {
+    "label": "نسخه",
+    "description": "برنامه‌ها، میانبرها و آینه‌های چین یا جهانی"
+  },
+  "setup.region.edition.global": {
+    "label": "جهانی"
+  },
+  "setup.region.edition.cn": {
+    "label": "چین"
   },
   "setup.network": {
     "label": "شبکه"
@@ -295,8 +446,14 @@
   "setup.network.dns.google": {
     "label": "Google"
   },
+  "setup.network.dns.alidns": {
+    "label": "AliDNS"
+  },
   "setup.network.dns.custom": {
     "label": "سفارشی"
+  },
+  "setup.network.hostname": {
+    "label": "نام میزبان"
   },
   "setup.network.qr": {
     "label": "کد QR"
@@ -329,9 +486,15 @@
   "setup.default.browser.zen": {
     "label": "Zen"
   },
+  "setup.default.browser.ladybird": {
+    "label": "Ladybird"
+  },
   "setup.default.dictation": {
     "label": "دیکته",
     "title": "دیکته پیش‌فرض"
+  },
+  "setup.default.dictation.hex": {
+    "label": "Hex"
   },
   "setup.default.dictation.voxtype": {
     "label": "Voxtype"
@@ -356,11 +519,17 @@
     "label": "ویرایشگر",
     "title": "ویرایشگر پیش‌فرض"
   },
+  "setup.default.editor.plain": {
+    "label": "ساده"
+  },
   "setup.default.editor.neovim": {
     "label": "Neovim"
   },
   "setup.default.editor.vscode": {
     "label": "VSCode"
+  },
+  "setup.default.editor.cursor": {
+    "label": "Cursor"
   },
   "setup.default.editor.zed": {
     "label": "Zed"
@@ -419,6 +588,12 @@
   "setup.security.passwordless-sudo": {
     "label": "sudo بدون گذرواژه"
   },
+  "setup.security.passwordless-login": {
+    "label": "ورود بدون رمز"
+  },
+  "setup.git": {
+    "label": "Git"
+  },
   "setup.config.hyprland": {
     "label": "Hyprland"
   },
@@ -427,6 +602,15 @@
   },
   "install.ai": {
     "label": "AI"
+  },
+  "install.cli": {
+    "label": "CLI"
+  },
+  "install.ai.desktop": {
+    "label": "دسکتاپ"
+  },
+  "install.ai.cli": {
+    "label": "CLI"
   },
   "install.service": {
     "label": "سرویس"
@@ -446,11 +630,18 @@
   "install.style.background": {
     "label": "پس‌زمینه"
   },
+  "install.style.icons": {
+    "label": "آیکون‌ها"
+  },
   "install.style.font": {
     "label": "قلم"
   },
-  "install.style.font.cascadia": {},
-  "install.style.font.fira": {},
+  "install.style.font.cascadia": {
+    "label": "Cascadia Mono"
+  },
+  "install.style.font.fira": {
+    "label": "Fira Code"
+  },
   "install.gaming": {
     "label": "بازی"
   },
@@ -469,6 +660,9 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.browser.chromium": {
+    "label": "Chromium"
+  },
   "install.browser.chrome": {
     "label": "Chrome"
   },
@@ -486,6 +680,9 @@
   },
   "install.browser.zen": {
     "label": "Zen"
+  },
+  "install.browser.ladybird": {
+    "label": "Ladybird"
   },
   "install.service.microsoft": {
     "label": "Microsoft"
@@ -523,11 +720,83 @@
   "install.terminal.kitty": {
     "label": "Kitty"
   },
+  "install.ai.desktop.herdr": {
+    "label": "Herdr دسکتاپ"
+  },
+  "install.cli.github": {
+    "label": "GitHub"
+  },
+  "install.ai.cli.claude": {
+    "label": "Claude Code"
+  },
+  "install.ai.cli.codex": {
+    "label": "Codex"
+  },
+  "install.ai.cli.opencode": {
+    "label": "OpenCode"
+  },
+  "install.ai.cli.amp": {
+    "label": "Amp"
+  },
+  "install.ai.cli.antigravity": {
+    "label": "Antigravity"
+  },
+  "install.ai.cli.copilot": {
+    "label": "GitHub Copilot"
+  },
+  "install.ai.cli.crush": {
+    "label": "Crush"
+  },
+  "install.ai.cli.cursor": {
+    "label": "Cursor CLI"
+  },
+  "install.ai.cli.deepseek": {
+    "label": "DeepSeek Harness"
+  },
+  "install.ai.cli.devin": {
+    "label": "Devin"
+  },
+  "install.ai.cli.freebuff": {
+    "label": "Freebuff"
+  },
+  "install.ai.cli.grok": {
+    "label": "Grok CLI"
+  },
+  "install.ai.cli.kilo": {
+    "label": "Kilo"
+  },
+  "install.ai.cli.kimi": {
+    "label": "Kimi Code"
+  },
+  "install.ai.cli.minimax": {
+    "label": "MiniMax Code"
+  },
+  "install.ai.cli.muse": {
+    "label": "Muse Code"
+  },
+  "install.ai.cli.oh-my-pi": {
+    "label": "Oh My Pi"
+  },
+  "install.ai.cli.ori": {
+    "label": "Ori"
+  },
+  "install.ai.cli.qwen": {
+    "label": "Qwen Code"
+  },
+  "install.ai.desktop.openclaw": {
+    "label": "OpenClaw"
+  },
+  "install.ai.desktop.t3-code": {
+    "label": "T3 Code"
+  },
   "install.gaming.steam": {
     "label": "Steam"
   },
   "install.gaming.retroarch": {
     "label": "RetroArch"
+  },
+  "install.gaming.vibes": {
+    "label": "Game Vibes"
   },
   "install.gaming.geforce-now": {
     "label": "NVIDIA GeForce NOW"
@@ -540,6 +809,10 @@
   },
   "install.gaming.retro-launcher": {
     "label": "لانچر بازی RetroArch"
+  },
+  "install.gaming.tools": {
+    "label": "ابزارهای بازی",
+    "description": "MangoHud, Gamescope, GameMode"
   },
   "install.development.rails": {
     "label": "Ruby on Rails"
@@ -611,6 +884,18 @@
     "label": "AI",
     "title": "حذف"
   },
+  "remove.cli": {
+    "label": "CLI",
+    "title": "حذف"
+  },
+  "remove.ai.desktop": {
+    "label": "دسکتاپ",
+    "title": "حذف"
+  },
+  "remove.ai.cli": {
+    "label": "CLI",
+    "title": "حذف"
+  },
   "remove.dictation": {
     "label": "دیکته"
   },
@@ -624,6 +909,9 @@
   },
   "remove.theme": {
     "label": "تم"
+  },
+  "remove.icons": {
+    "label": "آیکون‌ها"
   },
   "remove.gaming": {
     "label": "بازی",
@@ -658,6 +946,9 @@
   "remove.security.sudoless-docker": {
     "label": "Docker بدون sudo"
   },
+  "remove.browser.chromium": {
+    "label": "Chromium"
+  },
   "remove.browser.chrome": {
     "label": "Chrome"
   },
@@ -676,6 +967,9 @@
   "remove.browser.zen": {
     "label": "Zen"
   },
+  "remove.browser.ladybird": {
+    "label": "Ladybird"
+  },
   "remove.service.microsoft": {
     "label": "Microsoft"
   },
@@ -685,8 +979,77 @@
   "remove.service.tailscale": {
     "label": "Tailscale"
   },
+  "remove.dictation.hex": {
+    "label": "Hex"
+  },
   "remove.dictation.voxtype": {
     "label": "Voxtype"
+  },
+  "remove.cli.github": {
+    "label": "GitHub"
+  },
+  "remove.ai.cli.claude": {
+    "label": "Claude Code"
+  },
+  "remove.ai.cli.codex": {
+    "label": "Codex"
+  },
+  "remove.ai.cli.opencode": {
+    "label": "OpenCode"
+  },
+  "remove.ai.cli.amp": {
+    "label": "Amp"
+  },
+  "remove.ai.cli.antigravity": {
+    "label": "Antigravity"
+  },
+  "remove.ai.cli.copilot": {
+    "label": "GitHub Copilot"
+  },
+  "remove.ai.cli.crush": {
+    "label": "Crush"
+  },
+  "remove.ai.cli.cursor": {
+    "label": "Cursor CLI"
+  },
+  "remove.ai.cli.deepseek": {
+    "label": "DeepSeek Harness"
+  },
+  "remove.ai.cli.devin": {
+    "label": "Devin"
+  },
+  "remove.ai.cli.freebuff": {
+    "label": "Freebuff"
+  },
+  "remove.ai.cli.grok": {
+    "label": "Grok CLI"
+  },
+  "remove.ai.cli.kilo": {
+    "label": "Kilo"
+  },
+  "remove.ai.cli.kimi": {
+    "label": "Kimi Code"
+  },
+  "remove.ai.cli.minimax": {
+    "label": "MiniMax Code"
+  },
+  "remove.ai.cli.muse": {
+    "label": "Muse Code"
+  },
+  "remove.ai.cli.oh-my-pi": {
+    "label": "Oh My Pi"
+  },
+  "remove.ai.cli.ori": {
+    "label": "Ori"
+  },
+  "remove.ai.cli.qwen": {
+    "label": "Qwen Code"
+  },
+  "remove.ai.desktop.openclaw": {
+    "label": "OpenClaw"
+  },
+  "remove.ai.desktop.t3-code": {
+    "label": "T3 Code"
   },
   "remove.gaming.steam": {
     "label": "Steam"
@@ -702,6 +1065,13 @@
   },
   "remove.gaming.lutris": {
     "label": "Lutris"
+  },
+  "remove.gaming.vibes": {
+    "label": "بازی Game Vibes"
+  },
+  "remove.gaming.tools": {
+    "label": "ابزارهای بازی",
+    "description": "MangoHud, Gamescope, GameMode"
   },
   "remove.development.rails": {
     "label": "Ruby on Rails"
@@ -776,12 +1146,21 @@
   "update.channel": {
     "label": "کانال"
   },
+  "update.kernel": {
+    "label": "کرنل"
+  },
   "update.config": {
     "label": "پیکربندی",
     "title": "بازنشانی به پیش‌فرض"
   },
   "update.themes": {
     "label": "تم‌های اضافی"
+  },
+  "update.icons": {
+    "label": "آیکون‌های اضافی"
+  },
+  "update.games": {
+    "label": "بازی‌های Game Vibes"
   },
   "update.process": {
     "label": "فرایند",
@@ -805,6 +1184,9 @@
   },
   "update.channel.dev": {
     "label": "Dev"
+  },
+  "update.process.browser": {
+    "label": "مرورگر"
   },
   "update.process.shell": {
     "label": "Shell"
@@ -830,423 +1212,21 @@
   "update.hardware.trackpad": {
     "label": "ترک‌پد"
   },
-  "appearance.windows.gaps-on": {
-    "label": "فاصله پنجره‌ها روشن"
-  },
-  "appearance.windows.gaps-off": {
-    "label": "فاصله پنجره‌ها خاموش"
-  },
-  "appearance.windows.one-window-ratio-on": {
-    "label": "نسبت تک‌پنجره روشن"
-  },
-  "appearance.windows.one-window-ratio-off": {
-    "label": "نسبت تک‌پنجره خاموش"
-  },
-  "appearance.animations-on": {
-    "label": "انیمیشن روشن"
-  },
-  "appearance.animations-off": {
-    "label": "انیمیشن خاموش"
-  },
-  "appearance.blur-on": {
-    "label": "محوسازی روشن"
-  },
-  "appearance.blur-off": {
-    "label": "محوسازی خاموش"
-  },
-  "trigger.toggle.idle-lock-on": {
-    "label": "بیدار بمان"
-  },
-  "trigger.toggle.idle-lock-off": {
-    "label": "اجازه خواب"
-  },
-  "trigger.toggle.notifications-on": {
-    "label": "اعلان‌ها روشن"
-  },
-  "trigger.toggle.notifications-off": {
-    "label": "سکوت اعلان‌ها"
-  },
-  "trigger.toggle.nightlight-on": {
-    "label": "نور شب روشن"
-  },
-  "trigger.toggle.nightlight-off": {
-    "label": "نور شب خاموش"
-  },
-  "trigger.toggle.screensaver-on": {
-    "label": "محافظ صفحه روشن"
-  },
-  "trigger.toggle.screensaver-off": {
-    "label": "محافظ صفحه خاموش"
-  },
-  "trigger.toggle.crash-capture-on": {
-    "label": "ثبت خرابی روشن"
-  },
-  "trigger.toggle.crash-capture-off": {
-    "label": "ثبت خرابی خاموش"
-  },
-  "trigger.hardware.laptop-display-on": {
-    "label": "نمایشگر لپ‌تاپ روشن"
-  },
-  "trigger.hardware.laptop-display-off": {
-    "label": "نمایشگر لپ‌تاپ خاموش"
-  },
-  "trigger.hardware.mirror-display-on": {
-    "label": "نمایش آینه‌ای روشن"
-  },
-  "appearance.top-bar.indicators.battery-percentage-on": {
-    "label": "نمایش درصد باتری"
-  },
-  "appearance.top-bar.indicators.battery-percentage-off": {
-    "label": "پنهان‌کردن درصد باتری"
-  },
-  "appearance.windows": {
-    "label": "پنجره‌ها"
-  },
-  "trigger.hardware.mirror-display-off": {
-    "label": "نمایش آینه‌ای خاموش"
-  },
-  "trigger.hardware.hybrid-gpu-on": {
-    "label": "تغییر به dGPU",
-    "description": "فعال‌کردن GPU اختصاصی هیبریدی"
-  },
-  "trigger.hardware.hybrid-gpu-off": {
-    "label": "تغییر به iGPU",
-    "description": "استفاده فقط از GPU مجتمع"
-  },
-  "trigger.hardware.touchpad-on": {
-    "label": "فعال‌سازی تاچ‌پد"
-  },
-  "trigger.hardware.touchpad-off": {
-    "label": "غیرفعال‌سازی تاچ‌پد"
-  },
-  "trigger.hardware.touchscreen-on": {
-    "label": "فعال‌سازی صفحه لمسی"
-  },
-  "trigger.hardware.touchscreen-off": {
-    "label": "غیرفعال‌سازی صفحه لمسی"
-  },
-  "setup.git": {
-    "label": "Git"
-  },
-  "update.kernel": {
-    "label": "کرنل"
-  },
-  "setup.default.dictation.hex": {
-    "label": "Hex"
-  },
-  "remove.dictation.hex": {
-    "label": "Hex"
-  },
-  "setup.keyboard": {
-    "label": "صفحه‌کلید"
-  },
-  "setup.keyboard.keybindings": {
-    "label": "میانبرها"
-  },
-  "setup.keyboard.inputs": {
-    "label": "ورودی‌های صفحه‌کلید"
-  },
-  "setup.keyboard.input-methods": {
-    "label": "روش‌های ورودی"
-  },
-  "setup.default.editor.plain": {
-    "label": "ساده"
-  },
-  "install.browser.chromium": {
-    "label": "Chromium"
-  },
-  "remove.browser.chromium": {
-    "label": "Chromium"
-  },
-  "appearance.icons": {
-    "label": "آیکون‌ها",
-    "title": "پوسته نمادها"
-  },
-  "install.style.icons": {
-    "label": "آیکون‌ها"
-  },
-  "remove.icons": {
-    "label": "آیکون‌ها"
-  },
-  "update.icons": {
-    "label": "آیکون‌های اضافی"
-  },
-  "system.firmware": {
-    "label": "راه‌اندازی مجدد به BIOS",
-    "description": "راه‌اندازی مجدد به تنظیمات میان‌افزار UEFI"
-  },
-  "setup.region": {
-    "label": "منطقه"
-  },
-  "setup.region.formats": {
-    "label": "قالب‌ها",
-    "description": "نحوهٔ نوشتن تاریخ‌ها، ساعت‌ها، اعداد و واحدها"
-  },
-  "install.gaming.vibes": {
-    "label": "Game Vibes"
-  },
-  "remove.gaming.vibes": {
-    "label": "بازی Game Vibes"
-  },
-  "update.games": {
-    "label": "بازی‌های Game Vibes"
-  },
-  "setup.network.hostname": {
-    "label": "نام میزبان"
-  },
-  "setup.network.dns.alidns": {
-    "label": "AliDNS"
-  },
-  "install.ai.cli.amp": {
-    "label": "Amp"
-  },
-  "install.ai.cli.antigravity": {
-    "label": "Antigravity"
-  },
-  "install.ai.cli.copilot": {
-    "label": "GitHub Copilot"
-  },
-  "install.ai.cli.crush": {
-    "label": "Crush"
-  },
-  "install.ai.cli.cursor": {
-    "label": "Cursor CLI"
-  },
-  "install.ai.cli.deepseek": {
-    "label": "DeepSeek Harness"
-  },
-  "install.ai.cli.devin": {
-    "label": "Devin"
-  },
-  "install.ai.cli.freebuff": {
-    "label": "Freebuff"
-  },
-  "install.ai.cli.grok": {},
-  "install.ai.cli.kilo": {
-    "label": "Kilo"
-  },
-  "install.ai.cli.kimi": {
-    "label": "Kimi Code"
-  },
-  "install.ai.cli.minimax": {
-    "label": "MiniMax Code"
-  },
-  "install.ai.cli.muse": {
-    "label": "Muse Code"
-  },
-  "install.ai.cli.oh-my-pi": {
-    "label": "Oh My Pi"
-  },
-  "install.ai.cli.ori": {
-    "label": "Ori"
-  },
-  "install.ai.cli.qwen": {
-    "label": "Qwen Code"
-  },
-  "install.ai.desktop.openclaw": {
-    "label": "OpenClaw"
-  },
-  "install.ai.desktop.t3-code": {
-    "label": "T3 Code"
-  },
-  "remove.cli": {
-    "label": "CLI",
-    "title": "حذف"
-  },
-  "remove.ai.desktop": {
-    "label": "دسکتاپ",
-    "title": "حذف"
-  },
-  "remove.ai.cli": {
-    "label": "CLI",
-    "title": "حذف"
-  },
-  "remove.cli.github": {
-    "label": "GitHub"
-  },
-  "remove.ai.cli.claude": {
-    "label": "Claude Code"
-  },
-  "install.cli": {
-    "label": "CLI"
-  },
-  "install.ai.desktop": {
-    "label": "دسکتاپ"
-  },
-  "install.ai.cli": {
-    "label": "CLI"
-  },
-  "install.ai.desktop.herdr": {
-    "label": "Herdr دسکتاپ"
-  },
-  "install.cli.github": {
-    "label": "GitHub"
-  },
-  "install.ai.cli.claude": {
-    "label": "Claude Code"
-  },
-  "install.ai.cli.codex": {
-    "label": "Codex"
-  },
-  "install.ai.cli.opencode": {
-    "label": "OpenCode"
-  },
-  "remove.ai.cli.codex": {
-    "label": "Codex"
-  },
-  "remove.ai.cli.opencode": {
-    "label": "OpenCode"
-  },
-  "remove.ai.cli.amp": {
-    "label": "Amp"
-  },
-  "remove.ai.cli.antigravity": {
-    "label": "Antigravity"
-  },
-  "remove.ai.cli.copilot": {
-    "label": "GitHub Copilot"
-  },
-  "remove.ai.cli.crush": {
-    "label": "Crush"
-  },
-  "remove.ai.cli.cursor": {
-    "label": "Cursor CLI"
-  },
-  "remove.ai.cli.deepseek": {
-    "label": "DeepSeek Harness"
-  },
-  "remove.ai.cli.devin": {
-    "label": "Devin"
-  },
-  "remove.ai.cli.freebuff": {
-    "label": "Freebuff"
-  },
-  "remove.ai.cli.grok": {},
-  "remove.ai.cli.kilo": {
-    "label": "Kilo"
-  },
-  "remove.ai.cli.kimi": {
-    "label": "Kimi Code"
-  },
-  "remove.ai.cli.minimax": {
-    "label": "MiniMax Code"
-  },
-  "remove.ai.cli.muse": {
-    "label": "Muse Code"
-  },
-  "remove.ai.cli.oh-my-pi": {
-    "label": "Oh My Pi"
-  },
-  "remove.ai.cli.ori": {
-    "label": "Ori"
-  },
-  "remove.ai.cli.qwen": {
-    "label": "Qwen Code"
-  },
-  "remove.ai.desktop.openclaw": {
-    "label": "OpenClaw"
-  },
-  "remove.ai.desktop.t3-code": {
-    "label": "T3 Code"
-  },
-  "system.snapshots": {
-    "label": "اسنپ‌شات‌ها"
-  },
-  "system.snapshots.restore": {
-    "label": "بازیابی این اسنپ‌شات"
-  },
-  "setup.security.passwordless-login": {
-    "label": "ورود بدون رمز"
-  },
-  "setup.default.browser.ladybird": {
-    "label": "Ladybird"
-  },
-  "install.browser.ladybird": {
-    "label": "Ladybird"
-  },
-  "remove.browser.ladybird": {
-    "label": "Ladybird"
-  },
-  "install.gaming.tools": {
-    "label": "ابزارهای بازی",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
-  "remove.gaming.tools": {
-    "label": "ابزارهای بازی",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
-  "update.process.browser": {
-    "label": "مرورگر"
-  },
-  "setup.region.edition": {
-    "label": "نسخه",
-    "description": "برنامه‌ها، میانبرها و آینه‌های چین یا جهانی"
-  },
-  "setup.region.edition.global": {
-    "label": "جهانی"
-  },
-  "setup.region.edition.cn": {
-    "label": "چین"
+  "system.factory-restore": {
+    "label": "بازگردانی به تنظیمات کارخانه",
+    "description": "بازگشت به نصب تازه: هر چه از آن زمان بوده حذف می‌شود"
   },
   "appearance.lockscreen": {
-    "label": "صفحه قفل"
+    "label": "صفحه قفل",
+    "description": "طرح، ساعت، محو شدگی و امنیت صفحه قفل"
+  },
+  "appearance.top-bar.pocket": {
+    "label": "Pocket",
+    "description": "کدام ابزارک‌ها پشت نشان Pocket قرار دارند، در تنظیمات"
   },
   "appearance.top-bar.more": {
-    "label": "بیشتر…"
-  },
-  "appearance.dock.more": {
-    "label": "بیشتر…"
-  },
-  "appearance.windows.more": {
-    "label": "بیشتر…"
-  },
-  "appearance.workspace-layout.more": {
-    "label": "بیشتر…"
-  },
-  "appearance.system-layout.more": {
-    "label": "بیشتر…"
-  },
-  "appearance.display.more": {
-    "label": "بیشتر…"
-  },
-  "appearance.more": {
-    "label": "بیشتر…"
-  },
-  "trigger.toggle.more": {
-    "label": "بیشتر…"
-  },
-  "trigger.hardware.more": {
-    "label": "بیشتر…"
-  },
-  "setup.default.more": {
-    "label": "بیشتر…"
-  },
-  "setup.plugin.more": {
-    "label": "بیشتر…"
-  },
-  "setup.security.more": {
-    "label": "بیشتر…"
-  },
-  "setup.keyboard.more": {
-    "label": "بیشتر…"
-  },
-  "setup.region.more": {
-    "label": "بیشتر…"
-  },
-  "setup.network.more": {
-    "label": "بیشتر…"
-  },
-  "setup.bluetooth.more": {
-    "label": "بیشتر…"
-  },
-  "setup.sound.more": {
-    "label": "بیشتر…"
-  },
-  "setup.idle.more": {
-    "label": "بیشتر…"
-  },
-  "update.more": {
-    "label": "بیشتر…"
+    "label": "بیشتر…",
+    "description": "همهٔ تنظیمات نوار، در تنظیمات"
   },
   "appearance.dock": {
     "label": "داک"
@@ -1284,12 +1264,61 @@
   "appearance.dock.visibility.autohide": {
     "label": "پنهان تا اشاره"
   },
+  "appearance.dock.more": {
+    "label": "بیشتر…",
+    "description": "آیکون‌ها، اندازه و برنامه‌های پین‌شدهٔ داک، در تنظیمات"
+  },
+  "appearance.windows.more": {
+    "label": "بیشتر…",
+    "description": "حاشیه‌ها، فاصله‌ها، شفافیت و نوار عنوان، در تنظیمات"
+  },
+  "appearance.workspace-layout.more": {
+    "label": "بیشتر…",
+    "description": "چیدمان هر فضای کاری و کلیدهای آن، در تنظیمات"
+  },
   "appearance.system-layout": {
     "label": "چیدمان سیستم",
     "title": "پیش‌تنظیم چیدمان سیستم"
   },
+  "appearance.system-layout.saved": {
+    "label": "چیدمان‌های ذخیره‌شده",
+    "description": "چیدمان‌های خودتان، از تنظیمات"
+  },
+  "appearance.system-layout.kaizian": {
+    "label": "Kaizian",
+    "description": "نوار بالایی شناور، بدون داک"
+  },
+  "appearance.system-layout.macos": {
+    "label": "macOS",
+    "description": "نوار بالا، داک شناور پایین"
+  },
+  "appearance.system-layout.win11": {
+    "label": "Windows 11",
+    "description": "نوار پایین، برنامه‌ها در وسط"
+  },
+  "appearance.system-layout.ubuntu": {
+    "label": "Ubuntu",
+    "description": "نوار بالا، داک عمودی سمت چپ"
+  },
+  "appearance.system-layout.elementary": {
+    "label": "elementary",
+    "description": "نوار بالای مینیمال، داک در وسط"
+  },
+  "appearance.system-layout.chromeos": {
+    "label": "ChromeOS",
+    "description": "قفسهٔ پایین، برنامه‌ها در وسط"
+  },
   "appearance.system-layout.compact": {
-    "label": "جزیره فشرده"
+    "label": "جزیره فشرده",
+    "description": "جزیرهٔ شناور پایین در وسط"
+  },
+  "appearance.system-layout.cinnamon": {
+    "label": "Cinnamon",
+    "description": "پنل پایین با برچسب پنجره‌ها"
+  },
+  "appearance.system-layout.more": {
+    "label": "بیشتر…",
+    "description": "پیش‌تنظیم‌ها، داک و نوار وظیفه، در تنظیمات"
   },
   "appearance.display": {
     "label": "نمایشگر"
@@ -1298,20 +1327,44 @@
     "label": "مقیاس",
     "title": "مقیاس نمایشگر"
   },
+  "appearance.display.scale.100": {
+    "label": "100%"
+  },
+  "appearance.display.scale.125": {
+    "label": "125%"
+  },
+  "appearance.display.scale.160": {
+    "label": "160%"
+  },
+  "appearance.display.scale.200": {
+    "label": "200%"
+  },
   "appearance.display.text-size": {
     "label": "اندازه متن"
   },
   "appearance.display.text-size.small": {
-    "label": "متن کوچک"
+    "label": "متن کوچک",
+    "description": "10 px"
   },
   "appearance.display.text-size.default": {
-    "label": "متن پیش‌فرض"
+    "label": "متن پیش‌فرض",
+    "description": "12 px"
   },
   "appearance.display.text-size.large": {
-    "label": "متن بزرگ"
+    "label": "متن بزرگ",
+    "description": "14 px"
   },
   "appearance.display.text-size.larger": {
-    "label": "متن بزرگ‌تر"
+    "label": "متن بزرگ‌تر",
+    "description": "16 px"
+  },
+  "appearance.display.more": {
+    "label": "بیشتر…",
+    "description": "وضوح، چیدمان، چرخش و روشنایی، در تنظیمات"
+  },
+  "appearance.more": {
+    "label": "بیشتر…",
+    "description": "تم، آیکون‌ها، قلم و تصویر زمینه، در تنظیمات"
   },
   "trigger.toggle.wifi-on": {
     "label": "Wi-Fi روشن"
@@ -1325,20 +1378,107 @@
   "trigger.toggle.bluetooth-off": {
     "label": "Bluetooth خاموش"
   },
+  "trigger.toggle.more": {
+    "label": "بیشتر…",
+    "description": "کلیدهای روزانه، در نمای کلی تنظیمات"
+  },
   "trigger.hardware.power-profile": {
     "label": "نمایه توان"
   },
+  "trigger.hardware.more": {
+    "label": "بیشتر…",
+    "description": "باتری، حالت‌های توان و سلامت، در تنظیمات"
+  },
   "setup.settings": {
-    "label": "تنظیمات"
+    "label": "تنظیمات",
+    "description": "همهٔ تنظیمات، در یک پنجره"
+  },
+  "setup.default.browser.vivaldi": {
+    "label": "Vivaldi"
+  },
+  "setup.default.dictation.off": {
+    "label": "خاموش"
+  },
+  "setup.default.files": {
+    "label": "مدیر فایل",
+    "title": "مدیر فایل پیش‌فرض"
+  },
+  "setup.default.more": {
+    "label": "بیشتر…",
+    "description": "برنامه‌های پیش‌فرض و آنچه هر فایل را باز می‌کند، در تنظیمات"
+  },
+  "setup.default.files.nautilus": {
+    "label": "Nautilus"
+  },
+  "setup.default.files.flea": {
+    "label": "Flea"
+  },
+  "setup.default.files.dolphin": {
+    "label": "Dolphin"
+  },
+  "setup.default.files.strata": {
+    "label": "Strata"
+  },
+  "setup.default.files.yazi": {
+    "label": "Yazi"
+  },
+  "setup.default.media": {
+    "label": "پخش‌کنندهٔ رسانه",
+    "title": "پخش‌کنندهٔ رسانهٔ پیش‌فرض"
+  },
+  "setup.default.media.mpv": {
+    "label": "mpv"
+  },
+  "setup.default.media.ferricone": {
+    "label": "Ferricone"
+  },
+  "setup.default.media.vlc": {
+    "label": "VLC"
+  },
+  "setup.default.image": {
+    "label": "نمایشگر تصویر",
+    "title": "نمایشگر تصویر پیش‌فرض"
+  },
+  "setup.default.image.imv": {
+    "label": "imv"
+  },
+  "setup.default.image.gimp": {
+    "label": "GIMP"
+  },
+  "setup.plugin.more": {
+    "label": "بیشتر…",
+    "description": "افزونه‌های نصب‌شده و به‌روزرسانی‌هایشان، در تنظیمات"
+  },
+  "setup.security.more": {
+    "label": "بیشتر…",
+    "description": "ورود، فایروال و پورت‌های باز، در تنظیمات"
+  },
+  "setup.keyboard.more": {
+    "label": "بیشتر…",
+    "description": "چیدمان‌ها، نرخ تکرار و میان‌برها، در تنظیمات"
+  },
+  "setup.region.more": {
+    "label": "بیشتر…",
+    "description": "تاریخ، ساعت و منطقهٔ زمانی، در تنظیمات"
   },
   "setup.network.wifi": {
-    "label": "شبکه‌های Wi-Fi"
+    "label": "شبکه‌های Wi-Fi",
+    "description": "به شبکه‌ای وصل شوید، اتصال را ببینید"
+  },
+  "setup.network.more": {
+    "label": "بیشتر…",
+    "description": "اتصال، سیگنال، باند، DNS و hosts، در تنظیمات"
   },
   "setup.bluetooth": {
     "label": "Bluetooth"
   },
   "setup.bluetooth.devices": {
-    "label": "دستگاه‌ها"
+    "label": "دستگاه‌ها",
+    "description": "اتصال، جفت‌سازی و فراموش کردن"
+  },
+  "setup.bluetooth.more": {
+    "label": "بیشتر…",
+    "description": "دستگاه‌های جفت‌شده و نزدیک، در تنظیمات"
   },
   "setup.sound": {
     "label": "صدا"
@@ -1348,6 +1488,10 @@
   },
   "setup.sound.next-output": {
     "label": "خروجی بعدی"
+  },
+  "setup.sound.more": {
+    "label": "بیشتر…",
+    "description": "خروجی‌ها، ورودی‌ها، صدا و بی‌صدا، در تنظیمات"
   },
   "setup.idle": {
     "label": "بیکاری",
@@ -1377,38 +1521,37 @@
   "setup.idle.screensaver.2": {
     "label": "۲ دقیقه"
   },
-  "appearance.system-layout.kaizian": {
-    "label": "Kaizian"
+  "setup.idle.screensaver.5": {
+    "label": "۵ دقیقه"
   },
-  "appearance.system-layout.macos": {
-    "label": "macOS"
+  "setup.idle.screensaver.10": {
+    "label": "۱۰ دقیقه"
   },
-  "appearance.system-layout.win11": {
-    "label": "Windows 11"
+  "setup.idle.screensaver.30": {
+    "label": "۳۰ دقیقه"
   },
-  "appearance.system-layout.ubuntu": {
-    "label": "Ubuntu"
+  "setup.idle.more": {
+    "label": "بیشتر…",
+    "description": "زمان‌بندی دقیقه‌ای، در تنظیمات"
   },
-  "appearance.system-layout.elementary": {
-    "label": "elementary"
+  "install.style.font.hack": {
+    "label": "Hack"
   },
-  "appearance.system-layout.chromeos": {
-    "label": "ChromeOS"
+  "install.style.font.plex": {
+    "label": "IBM Plex Mono"
   },
-  "appearance.system-layout.cinnamon": {
-    "label": "Cinnamon"
+  "install.browser.vivaldi": {
+    "label": "Vivaldi"
   },
-  "appearance.display.scale.100": {
-    "label": "100%"
+  "remove.browser.vivaldi": {
+    "label": "Vivaldi"
   },
-  "appearance.display.scale.125": {
-    "label": "125%"
+  "update.more": {
+    "label": "بیشتر…",
+    "description": "آنچه نصب شده و آنچه در انتظار است، در تنظیمات"
   },
-  "appearance.display.scale.160": {
-    "label": "160%"
-  },
-  "appearance.display.scale.200": {
-    "label": "200%"
+  "update.channel.test": {
+    "label": "آزمایشی"
   },
   "appearance.icons.reversal": {
     "label": "Reversal"
@@ -1423,9 +1566,11 @@
     "label": "WhiteSur"
   },
   "appearance.icons.app-set": {
-    "label": "مجموعه نماد برنامه‌ها"
+    "label": "مجموعه نماد برنامه‌ها",
+    "description": "Papercraft، Arcade یا آیکون خود هر برنامه، با رنگ‌های تم"
   },
   "appearance.icons.more": {
-    "label": "بیشتر…"
+    "label": "بیشتر…",
+    "description": "تم آیکون، رنگ پوشه و جلدها، در تنظیمات"
   }
 }
