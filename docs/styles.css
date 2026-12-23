@@ -672,17 +672,30 @@ h1 {
   line-height: 1.35;
 }
 
-/* System Layouts: pictures of each layout in the previewed theme */
-.layout-shot {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
+/* System Layouts: each card draws where the layout puts the bar, the dock and the apps. */
+.layout-wire {
+  height: 44px;
   border-radius: 7px;
   border: 1px solid var(--border);
   background: var(--bg-code);
+  position: relative;
   margin-bottom: 0.35rem;
+  overflow: hidden;
 }
+
+.layout-wire span { position: absolute; border-radius: 3px; }
+.wire-bar { background: var(--accent); opacity: 0.85; left: 6px; right: 6px; height: 6px; }
+.wire-bar.top { top: 4px; }
+.wire-bar.bottom { bottom: 4px; }
+.wire-dock { background: var(--accent-2); opacity: 0.85; border-radius: 4px; }
+.wire-dock.bottom { bottom: 5px; left: 30%; right: 30%; height: 7px; }
+.wire-dock.left { left: 5px; top: 14px; bottom: 8px; width: 7px; }
+.wire-island.bottom { bottom: 5px; left: 24%; right: 24%; height: 7px; border-radius: 999px; background: var(--accent); opacity: 0.85; }
+/* The apps on a bottom bar: a row of dots, centered or after the start. */
+.wire-apps { bottom: 5px; height: 4px; width: 26%; background: radial-gradient(circle, var(--bg-code) 1.3px, transparent 1.6px) 0 50% / 6px 4px repeat-x; }
+.wire-apps.center { left: 37%; }
+.wire-apps.left { left: 9%; }
+.wire-launcher.left { bottom: 5px; left: 8px; width: 4px; height: 4px; border-radius: 50%; background: var(--bg-code); }
 
 /* The selected layout, across the whole width above the cards and the inspector. */
 .choice-shot {
