@@ -11,7 +11,9 @@
 #   3. installs kaizian-facetimehd-dkms: DKMS builds facetimehd for that kernel;
 #   4. purges both: no module, no source, nothing of theirs left;
 #   5. builds an initramfs with the keyboard fix's hook (MODULES=most): the guard and its rule are
-#      in it beside the keyboard's modules, and the guard works in busybox's and klibc's shells.
+#      in it beside the keyboard's modules, and the guard works in busybox's and klibc's shells;
+#   6. with trixie-backports' newer kernel headers installed too, installs both packages again:
+#      apt succeeds and DKMS builds nothing for the newer kernel (it skips it).
 #
 #   debs/check-macbook8-1.sh [deb folder]     (default out/debs; PODMAN: debs/lib.sh)
 #
@@ -99,6 +101,22 @@ inside() {
         KAIZIAN_DMI_PRODUCT_NAME=/tmp/mb81 KAIZIAN_KMSG=/tmp/kmsg $sh /tmp/guard x=1
         check "guard ($sh): a MacBook8,1 does not" test ! -e /tmp/modprobe.call
     done
+    # A newer kernel's headers, as the archive's install test has them (trixie-backports): both
+    # packages must still install, DKMS skipping the kernels they are not built for (once
+    # facetimehd failed apt there: "Bad return status for module build").
+    echo "deb http://deb.debian.org/debian trixie-backports main" >/etc/apt/sources.list.d/backports.list
+    apt-get -o Acquire::Retries=3 update -qq
+    apt-get install -y -qq --no-install-recommends -t trixie-backports linux-headers-amd64 >/dev/null 2>&1 ||
+        die "trixie-backports' kernel headers did not install"
+    local newer
+    newer=$(find /lib/modules -mindepth 1 -maxdepth 1 ! -name '6.*' -printf '%f\n' | sort -V | tail -n1)
+    if [[ -n $newer ]]; then
+        check "with $newer's headers too, both packages install" \
+            apt-get install -y -qq --no-install-recommends /debs/kaizian-macbook8-1-speakers-dkms_*.deb /debs/kaizian-facetimehd-dkms_*.deb
+        check "DKMS leaves $newer alone" bash -c '! compgen -G "/lib/modules/$1/updates/dkms/*"' _ "$newer"
+    else
+        echo "note  trixie-backports has no kernel newer than 6.x today: step skipped"
+    fi
     echo "check-macbook8-1: $ok passed, $fail failed"
     ((fail == 0))
 }
