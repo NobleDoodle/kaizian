@@ -685,11 +685,11 @@ def walk(pages):
             record(page, "", "", "", "-", "SKIP", note=BY_HAND[page]); continue
         s = show(page)
         if not s:
-            # A page for an app that is not installed (Neovim, tmux, Herdr) is turned to the
-            # Overview by Settings itself: not a page to walk here.
+            # A page for an app that is not installed (Neovim, tmux, Herdr) is refused by
+            # Settings itself, which stays on the page it shows: not a page to walk here.
             now = state()
-            if now and now.get("page") == "overview" and page != "overview" and window():
-                record(page, "", "", "", "open", "SKIP", note="not available on this machine (Settings showed the Overview instead)"); continue
+            if now and now.get("page") != page and window():
+                record(page, "", "", "", "open", "SKIP", note="not available on this machine (Settings stayed on %s)" % now.get("page")); continue
             record(page, "", "", "", "open", "FAIL", note="the page did not open"); continue
         i = 0
         while True:

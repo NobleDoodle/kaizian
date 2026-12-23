@@ -57,6 +57,10 @@ done
 [[ -n $disp ]] || { echo "sway-walk: sway did not start"; tail "$out/sway.log"; exit 1; }
 sock=$(ls -t "$XDG_RUNTIME_DIR"/sway-ipc.*.sock | head -1)
 echo "sway on $disp ($sock)"
+# The account's settings as they are now, put back when the walk ends (settings-batches.sh).
+# shellcheck source=account.sh
+source "$here/account.sh"
+account_snapshot "$out/snapshot"
 # A seat with no devices sends a window no keys: a virtual keyboard held open for the whole
 # walk (wtype's sleep) gives sway's seat one before Settings opens. The walk is driven by
 # keys (settings-walk.py's KEYS); nothing holds a virtual pointer, so there is no pointer.
@@ -67,6 +71,6 @@ env -i "${vars[@]}" WAYLAND_DISPLAY="$disp" SWAYSOCK="$sock" PATH="$out/shim:${s
     WALK_COMPOSITOR=sway WALK_ON_BACKED_UP_DESKTOP=1 \
     WALK_LEAVE_ALONE="${WALK_LEAVE_ALONE:-}" KAIZIAN_SETTINGS_DIR="$tree/apps/settings" \
     KAIZIAN_SETTINGS_TRACE="$out/trace.log" WALK_OUT="$out" \
-    setsid nohup systemd-run --user --scope --quiet bash -c 'python3 "$0" "$@"; r=$?; qs -p "$KAIZIAN_SETTINGS_DIR" ipc call settings close >/dev/null 2>&1; pkill -f "wtype -s 36000000"; echo "WALK-DONE $r"' "$here/settings-walk.py" "$@" \
+    setsid nohup systemd-run --user --scope --quiet bash -c 'bash "$0" "$@"; r=$?; pkill -f "wtype -s 36000000"; echo "WALK-DONE $r"' "$here/settings-batches.sh" "$@" \
     >"$out/walk.log" 2>&1 </dev/null &
 sleep 2; echo "walk started: $* (log $out/walk.log)"

@@ -51,9 +51,10 @@ broken() { grep -qE 'command not found|No such file or directory|syntax error|un
 # files that changed, each with an atomic rename, and removes only the files an action added
 # (the first VM run deleted and recopied whole folders, and Hyprland, reloading in between,
 # found no hyprland.lua and stopped answering).
-snapshot_dirs=(.config/kaizian .config/hypr .config/gtk-3.0 .config/gtk-4.0 .config/fontconfig .local/state/kaizian)
-take_snapshot() { local d; for d in "${snapshot_dirs[@]}"; do [[ -d $HOME/$d ]] && rm -rf "$out/snapshot/$d" && mkdir -p "$out/snapshot/$d" && cp -a "$HOME/$d/." "$out/snapshot/$d/"; done; }
-restore_snapshot() { timeout 60 python3 -I "$here/restore.py" "$out/snapshot" "$HOME" "${snapshot_dirs[@]}" >> "$out/restore.log" 2>&1; }
+# shellcheck source=account.sh
+source "$here/account.sh"
+take_snapshot() { account_snapshot "$out/snapshot"; }
+restore_snapshot() { account_restore "$out/snapshot" "$out/restore.log"; }
 
 # Hyprland and the shell are asked with a timeout: a compositor that stops answering ends the
 # walk with what it has, instead of waiting forever.
