@@ -66,15 +66,18 @@
         "Pair any preset with Tiling or Floating defaults and Compact, Medium, or Large bar icons"
       ],
       note: "Available in Welcome, Settings > System Layout, and `kaizian-layout`.",
+      // Pictures of each layout on a real Kaizian desktop, in every theme the preview offers:
+      // assets/layouts/<theme>/<layout>.webp, and -small.webp for the cards.
+      shots: true,
       options: [
-        { id: "kaizian", name: "Kaizian", badge: "Default", wire: ["bar:top"], note: "Floating top bar, no dock.", cmd: "kaizian-layout apply kaizian" },
-        { id: "macos", name: "macOS", badge: "Preset", wire: ["bar:top", "dock:bottom"], note: "Top bar + bottom floating dock.", cmd: "kaizian-layout apply macos" },
-        { id: "win11", name: "Windows 11", badge: "Preset", wire: ["bar:bottom"], note: "Centered bottom taskbar.", cmd: "kaizian-layout apply win11" },
-        { id: "ubuntu", name: "Ubuntu", badge: "Preset", wire: ["bar:top", "dock:left"], note: "Top bar + left edge dock.", cmd: "kaizian-layout apply ubuntu" },
-        { id: "elementary", name: "elementary", badge: "Preset", wire: ["bar:top", "dock:bottom"], note: "Minimal top bar + dock.", cmd: "kaizian-layout apply elementary" },
-        { id: "chromeos", name: "ChromeOS", badge: "Preset", wire: ["bar:bottom"], note: "Bottom shelf bar.", cmd: "kaizian-layout apply chromeos" },
-        { id: "compact", name: "Compact Island", badge: "Preset", wire: ["bar:island"], note: "Centered floating island.", cmd: "kaizian-layout apply compact" },
-        { id: "cinnamon", name: "Cinnamon", badge: "Preset", wire: ["bar:bottom"], note: "Classic full bottom bar.", cmd: "kaizian-layout apply cinnamon" }
+        { id: "kaizian", name: "Kaizian", badge: "Default", note: "Floating top bar, no dock.", cmd: "kaizian-layout apply kaizian" },
+        { id: "macos", name: "macOS", badge: "Preset", note: "Top bar + bottom floating dock.", cmd: "kaizian-layout apply macos" },
+        { id: "win11", name: "Windows 11", badge: "Preset", note: "Centered bottom taskbar.", cmd: "kaizian-layout apply win11" },
+        { id: "ubuntu", name: "Ubuntu", badge: "Preset", note: "Top bar + left edge dock.", cmd: "kaizian-layout apply ubuntu" },
+        { id: "elementary", name: "elementary", badge: "Preset", note: "Minimal top bar + dock.", cmd: "kaizian-layout apply elementary" },
+        { id: "chromeos", name: "ChromeOS", badge: "Preset", note: "Bottom shelf bar.", cmd: "kaizian-layout apply chromeos" },
+        { id: "compact", name: "Compact Island", badge: "Preset", note: "Centered floating island.", cmd: "kaizian-layout apply compact" },
+        { id: "cinnamon", name: "Cinnamon", badge: "Preset", note: "Classic full bottom bar.", cmd: "kaizian-layout apply cinnamon" }
       ]
     },
     shell: {
@@ -260,6 +263,8 @@
     document.querySelectorAll("[data-theme-pick]").forEach((el) => {
       el.classList.toggle("is-active", el.dataset.themePick === slug);
     });
+    // The layout pictures are of the theme being previewed.
+    if (CHOICES[currentTab] && CHOICES[currentTab].shots) renderChoiceTab(currentTab);
   }
 
   let currentTab = "files";
@@ -271,6 +276,15 @@
     editor: "plain",
     ai: "none"
   };
+
+  function themeName() {
+    return (THEMES[document.documentElement.dataset.theme] || THEMES.kaizian).name;
+  }
+
+  function layoutShot(layout, size) {
+    const theme = THEMES[document.documentElement.dataset.theme] ? document.documentElement.dataset.theme : "kaizian";
+    return `assets/layouts/${theme}/${layout}${size}.webp`;
+  }
 
   function renderChoiceTab(tabKey) {
     currentTab = tabKey;
@@ -290,16 +304,13 @@
       btn.type = "button";
       btn.className = "option-card" + (opt.id === selectedId ? " is-selected" : "");
 
-      if (opt.wire) {
-        const wire = document.createElement("div");
-        wire.className = "layout-wire";
-        opt.wire.forEach((part) => {
-          const [kind, pos] = part.split(":");
-          const el = document.createElement("span");
-          el.className = `wire-${kind} ${pos}`;
-          wire.appendChild(el);
-        });
-        btn.appendChild(wire);
+      if (spec.shots) {
+        const shot = document.createElement("img");
+        shot.className = "layout-shot";
+        shot.src = layoutShot(opt.id, "-small");
+        shot.alt = "";
+        shot.loading = "lazy";
+        btn.appendChild(shot);
       }
 
       const top = document.createElement("div");
@@ -325,6 +336,12 @@
     });
 
     const chosen = spec.options.find((o) => o.id === selectedId) || spec.options[0];
+    const big = document.getElementById("inspector-shot");
+    big.hidden = !spec.shots;
+    if (spec.shots) {
+      big.src = layoutShot(chosen.id, "");
+      big.alt = `The ${chosen.name} layout on a Kaizian desktop, in the ${themeName()} theme`;
+    }
     document.getElementById("inspector-title").textContent = `${spec.title} — ${chosen.name}`;
     document.getElementById("inspector-desc").textContent = spec.desc;
     document.getElementById("inspector-cmd").textContent = chosen.cmd;
