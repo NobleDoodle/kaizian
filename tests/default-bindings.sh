@@ -161,6 +161,10 @@ names = {"super": "SUPER", "shift": "SHIFT", "ctrl": "CTRL", "alt": "ALT", "tab"
          "\u2190": "LEFT", "\u2192": "RIGHT", "\u2191": "UP", "\u2193": "DOWN"}
 mods = ("SUPER", "SHIFT", "CTRL", "ALT")
 text = open(sys.argv[1], encoding="utf-8").read()
+# The keybindings section only: other sections list keys that work inside one window
+# (Settings' own), which are not desktop bindings.
+start = text.index('<section id="keys"')
+text = text[start:text.index("<section", start + 1)]
 for dt in re.findall(r"<dt>(.*?)</dt>", text, re.S):
     plain = html.unescape(dt)
     if re.search(r"<span>(?!hold)|\u2013|drag|Arrows", plain):
