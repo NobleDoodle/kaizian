@@ -713,12 +713,21 @@ h1 {
 
 .layout-carousel:focus-visible { border-color: var(--accent); }
 
+/* The arrows beside the picture, inside the card, not over the picture. */
+.layout-stage-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+}
+
 .layout-stage {
   position: relative;
+  flex: 0 1 auto;
   /* As wide as the window's height leaves room for: the sticky header, the section's own
-     header, and the caption and strip below (about 500px), so all of it is on one screen. */
-  width: min(100%, max(520px, calc((100vh - 500px) * 16 / 9)));
-  margin: 0 auto;
+     header, and the caption and strip below (about 500px), so all of it is on one screen;
+     and never wider than the card leaves beside the two arrows. */
+  width: min(calc(100% - 2 * 46px - 1.6rem), max(520px, calc((100vh - 500px) * 16 / 9)));
 }
 
 .layout-stage-img {
@@ -733,15 +742,12 @@ h1 {
 }
 
 .carousel-arrow {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
+  flex: 0 0 auto;
   width: 46px;
   height: 46px;
   border-radius: 50%;
   border: 1px solid var(--border-strong);
-  background: var(--nav-bg);
-  backdrop-filter: blur(8px);
+  background: var(--bg-card);
   color: var(--fg-bright);
   font-size: 1.9rem;
   line-height: 1;
@@ -753,8 +759,6 @@ h1 {
 }
 
 .carousel-arrow:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.carousel-arrow.prev { left: 12px; }
-.carousel-arrow.next { right: 12px; }
 
 .layout-count {
   position: absolute;
