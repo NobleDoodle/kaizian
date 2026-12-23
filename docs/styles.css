@@ -108,6 +108,25 @@
   --shadow: 0 24px 60px rgba(16, 15, 15, 0.12);
 }
 
+:root[data-theme="nord"] {
+  --bg: #2e3440;
+  --bg-elev: #3b4252;
+  --bg-card: #434c5e;
+  --bg-code: #222730;
+  --fg: #d8dee9;
+  --fg-bright: #eceff4;
+  --fg-muted: #8f9bb0;
+  --accent: #81a1c1;
+  --accent-2: #b48ead;
+  --accent-3: #88c0d0;
+  --accent-4: #ebcb8b;
+  --border: rgba(216, 222, 233, 0.13);
+  --border-strong: rgba(129, 161, 193, 0.5);
+  --glow: rgba(129, 161, 193, 0.22);
+  --glow-pink: rgba(136, 192, 208, 0.14);
+  --nav-bg: rgba(46, 52, 64, 0.84);
+}
+
 *,
 *::before,
 *::after {

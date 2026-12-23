@@ -29,6 +29,12 @@
       cmd: "Flexoki Light",
       img: "assets/previews/flexoki-light.webp",
       desc: "Warm paper light theme — proving Theme Sync handles daylight palettes just as cleanly."
+    },
+    nord: {
+      name: "Nord",
+      cmd: "Nord",
+      img: "assets/previews/nord.webp",
+      desc: "Arctic polar night with frost blues and aurora accents, from the Nord palette."
     }
   };
 
