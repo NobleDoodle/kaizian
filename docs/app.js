@@ -66,18 +66,19 @@
         "Pair any preset with Tiling or Floating defaults and Compact, Medium, or Large bar icons"
       ],
       note: "Available in Welcome, Settings > System Layout, and `kaizian-layout`.",
-      // Pictures of each layout on a real Kaizian desktop, in every theme the preview offers:
-      // assets/layouts/<theme>/<layout>.webp, and -small.webp for the cards.
+      // The cards draw where the bar and dock go; the picture above them is the selected
+      // layout on a real Kaizian desktop, in the theme the page previews:
+      // assets/layouts/<theme>/<layout>.webp.
       shots: true,
       options: [
-        { id: "kaizian", name: "Kaizian", badge: "Default", note: "Floating top bar, no dock.", cmd: "kaizian-layout apply kaizian" },
-        { id: "macos", name: "macOS", badge: "Preset", note: "Top bar + bottom floating dock.", cmd: "kaizian-layout apply macos" },
-        { id: "win11", name: "Windows 11", badge: "Preset", note: "Centered bottom taskbar.", cmd: "kaizian-layout apply win11" },
-        { id: "ubuntu", name: "Ubuntu", badge: "Preset", note: "Top bar + left edge dock.", cmd: "kaizian-layout apply ubuntu" },
-        { id: "elementary", name: "elementary", badge: "Preset", note: "Minimal top bar + dock.", cmd: "kaizian-layout apply elementary" },
-        { id: "chromeos", name: "ChromeOS", badge: "Preset", note: "Bottom shelf bar.", cmd: "kaizian-layout apply chromeos" },
-        { id: "compact", name: "Compact Island", badge: "Preset", note: "Centered floating island.", cmd: "kaizian-layout apply compact" },
-        { id: "cinnamon", name: "Cinnamon", badge: "Preset", note: "Classic full bottom bar.", cmd: "kaizian-layout apply cinnamon" }
+        { id: "kaizian", name: "Kaizian", badge: "Default", wire: ["bar:top"], note: "Floating top bar, no dock.", cmd: "kaizian-layout apply kaizian" },
+        { id: "macos", name: "macOS", badge: "Preset", wire: ["bar:top", "dock:bottom"], note: "Top bar + bottom floating dock.", cmd: "kaizian-layout apply macos" },
+        { id: "win11", name: "Windows 11", badge: "Preset", wire: ["bar:bottom", "apps:center"], note: "Centered bottom taskbar.", cmd: "kaizian-layout apply win11" },
+        { id: "ubuntu", name: "Ubuntu", badge: "Preset", wire: ["bar:top", "dock:left"], note: "Top bar + left edge dock.", cmd: "kaizian-layout apply ubuntu" },
+        { id: "elementary", name: "elementary", badge: "Preset", wire: ["bar:top", "dock:bottom"], note: "Minimal top bar + dock.", cmd: "kaizian-layout apply elementary" },
+        { id: "chromeos", name: "ChromeOS", badge: "Preset", wire: ["bar:bottom", "launcher:left", "apps:center"], note: "Bottom shelf bar.", cmd: "kaizian-layout apply chromeos" },
+        { id: "compact", name: "Compact Island", badge: "Preset", wire: ["island:bottom"], note: "One centered island at the bottom.", cmd: "kaizian-layout apply compact" },
+        { id: "cinnamon", name: "Cinnamon", badge: "Preset", wire: ["bar:bottom", "apps:left"], note: "Classic full bottom bar.", cmd: "kaizian-layout apply cinnamon" }
       ]
     },
     shell: {
@@ -281,9 +282,9 @@
     return (THEMES[document.documentElement.dataset.theme] || THEMES.kaizian).name;
   }
 
-  function layoutShot(layout, size) {
+  function layoutShot(layout) {
     const theme = THEMES[document.documentElement.dataset.theme] ? document.documentElement.dataset.theme : "kaizian";
-    return `assets/layouts/${theme}/${layout}${size}.webp`;
+    return `assets/layouts/${theme}/${layout}.webp`;
   }
 
   function renderChoiceTab(tabKey) {
@@ -304,13 +305,16 @@
       btn.type = "button";
       btn.className = "option-card" + (opt.id === selectedId ? " is-selected" : "");
 
-      if (spec.shots) {
-        const shot = document.createElement("img");
-        shot.className = "layout-shot";
-        shot.src = layoutShot(opt.id, "-small");
-        shot.alt = "";
-        shot.loading = "lazy";
-        btn.appendChild(shot);
+      if (opt.wire) {
+        const wire = document.createElement("div");
+        wire.className = "layout-wire";
+        opt.wire.forEach((part) => {
+          const [kind, pos] = part.split(":");
+          const el = document.createElement("span");
+          el.className = `wire-${kind} ${pos}`;
+          wire.appendChild(el);
+        });
+        btn.appendChild(wire);
       }
 
       const top = document.createElement("div");
@@ -339,7 +343,7 @@
     const big = document.getElementById("choice-shot");
     big.hidden = !spec.shots;
     if (spec.shots) {
-      big.src = layoutShot(chosen.id, "");
+      big.src = layoutShot(chosen.id);
       big.alt = `The ${chosen.name} layout on a Kaizian desktop, in the ${themeName()} theme`;
     }
     document.getElementById("inspector-title").textContent = `${spec.title} — ${chosen.name}`;
