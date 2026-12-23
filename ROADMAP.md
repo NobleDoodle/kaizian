@@ -340,14 +340,6 @@ Today the ISO boots straight into the installer (root signs in on tty1), and car
 ### 6.2 NVIDIA 550
 - [ ] `nvidia-driver` 550 (`trixie-backports`) on kernel 6.12 on real hardware: detection and the keep/remove decision at install, the live session's safe-graphics entry, Hyprland and Quickshell rendering, external monitors, suspend and resume, lock before suspend, and hardware encoding in `gpu-screen-recorder`.
 
-### 6.2b MacBook8,1 (12-inch Retina MacBook, 2015)
-For a tester's machine, after pmgart/macbook8-1-debian-guide (Debian 13, kernel 6.12):
-- [ ] Keyboard and trackpad from the first boot of the ISO: `dw_dmac_pci` (a module in Debian's kernel) kept from loading on a MacBook8,1 only (DMI check at load time, in the initramfs too), the guide's `initcall_blacklist` without a kernel parameter.
-- [ ] Sleep: the SPI input rebind hook around suspend and hibernate, s2idle, and the lid's suspend-then-hibernate once hibernation is set up, on that model only.
-- [ ] Speakers: the guide's GPL patch to `snd-hda-codec-cirrus` as a DKMS package Kaizian builds, installed on that model, with its WirePlumber rule.
-- [ ] Camera: bring back FaceTime HD support (removed with the Apple Silicon paths in 58c8488): `facetimehd` by DKMS, and its firmware extracted from Apple's update on the machine, opt-in (Apple's firmware can't be shipped).
-- [ ] Checked on the tester's MacBook (no MacBook8,1 here).
-
 ### 6.3 Kaizian 1.0 Freeze and Maintenance
 - [ ] Tag `kaizian-1.0` and freeze `trixie-kaizian-stable` (read-only); from then on `stable` takes only `trixie-kaizian-security` (CVE fixes, critical bug fixes, `kaizian-hyprbars` ABI rebuilds) plus Debian's `trixie-security` and `trixie-backports`.
 - [ ] Keep post-1.0 feature proposals open on `dev` under heavy scrutiny: real UX value, configurable and straightforward operation, no bloat or stability risk, mature software only (AI-coded apps are scrutinized, not refused outright).
