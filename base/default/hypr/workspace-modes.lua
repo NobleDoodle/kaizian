@@ -585,8 +585,8 @@ local function kaizian_floating_opacity()
   end
 end
 
--- What floating workspaces need on top of the rest of the config: shadows and
--- opaque windows. Run while the config loads when something floats already,
+-- What floating workspaces need on top of the rest of the config: opaque
+-- windows. Run while the config loads when something floats already,
 -- and otherwise the moment a workspace starts floating, so Super + L brings
 -- them without reloading Hyprland.
 set_up_floating = function()
@@ -595,14 +595,10 @@ set_up_floating = function()
   end
   floating_ready = true
 
-  -- Overlapping windows need depth to tell apart, and a translucent window over
-  -- another is hard to read.
-  if not hl.get_config("decoration.shadow.enabled") then
-    hl.config({ decoration = { shadow = { enabled = true, range = 16, render_power = 3, color = "rgba(00000035)" } } })
-    o.window(".*", { no_shadow = true })
-    o.window({ tag = WORKSPACE_TAG }, { no_shadow = false })
-  end
-
+  -- Overlapping windows are told apart by their shadows, which Kaizian's look has on. When
+  -- they are off, the Shadows switch in Settings (or a session drawn on the CPU) turned them
+  -- off, and that choice holds on floating workspaces too: they are not turned back on here.
+  -- A translucent window over another is hard to read.
   kaizian_floating_opacity()
 end
 
