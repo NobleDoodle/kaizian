@@ -697,7 +697,7 @@ h1 {
 .wire-apps.left { left: 9%; }
 .wire-launcher.left { bottom: 5px; left: 8px; width: 4px; height: 4px; border-radius: 50%; background: var(--bg-code); }
 
-/* The selected layout, across the whole width above the cards and the inspector. */
+/* The selected layout, across the whole width below the cards and the inspector. */
 .choice-shot {
   grid-column: 1 / -1;
   display: block;
