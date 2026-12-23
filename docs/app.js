@@ -138,13 +138,84 @@
         { id: "sublime_text", name: "Sublime Text", badge: "Installable", note: "Fast native text editor.", cmd: "kaizian default editor sublime_text" }
       ]
     },
+    media: {
+      title: "Media & Images",
+      desc: "mpv plays music and video and imv opens pictures out of the box; pick another and every file of that kind follows.",
+      bullets: [
+        "Sets the default app for audio, video and image files (xdg-mime)",
+        "Ferricone, VLC and GIMP install on demand when you pick them",
+        "Ferricone follows your theme live through Theme Sync"
+      ],
+      note: "Available in Welcome, Settings > Default Apps, and Setup > Defaults.",
+      options: [
+        { id: "mpv", name: "mpv", badge: "Default Player", note: "Plays almost anything. Included.", cmd: "kaizian default media mpv" },
+        { id: "ferricone", name: "Ferricone", badge: "Player", note: "Modern VLC redux, live theme sync.", cmd: "kaizian default media ferricone" },
+        { id: "vlc", name: "VLC", badge: "Player", note: "The classic, with every option.", cmd: "kaizian default media vlc" },
+        { id: "imv", name: "imv", badge: "Default Viewer", note: "Keyboard-driven. Included.", cmd: "kaizian default image imv" },
+        { id: "gimp", name: "GIMP", badge: "Image app", note: "Opens pictures ready to edit.", cmd: "kaizian default image gimp" }
+      ]
+    },
+    windows: {
+      title: "Windows",
+      desc: "Tiling by default, or floating windows like a classic desktop, or niri-style scrolling columns. Title bar buttons come in four looks, in either corner.",
+      bullets: [
+        "Window mode reaches every workspace at once, or set one workspace apart in Settings > Workspaces",
+        "Snap zones: Super and the arrows, or drag a window to a screen edge, for halves and quarters",
+        "Title bar buttons in Kaizian's style, macOS-style circles in your theme's tones or the classic colors, or GNOME's"
+      ],
+      note: "Available in Welcome, Settings > System Layout, and Settings > Windows.",
+      options: [
+        { id: "tiling", name: "Tiling", badge: "Default", note: "Windows share the screen, no overlap.", cmd: "kaizian-layout window-mode dwindle --all" },
+        { id: "floating", name: "Floating", badge: "Window mode", note: "Windows open where you put them.", cmd: "kaizian-layout window-mode floating --all" },
+        { id: "scrolling", name: "Scrolling", badge: "Window mode", note: "Columns that scroll sideways.", cmd: "kaizian-layout window-mode scrolling --all" },
+        { id: "btn-kaizian", name: "Kaizian buttons", badge: "Default", note: "Kaizian's own title bar buttons.", cmd: "kaizian-layout titlebar style kaizian" },
+        { id: "btn-circles", name: "Circles", badge: "Buttons", note: "macOS-style, in your theme's tones.", cmd: "kaizian-layout titlebar style circles && kaizian-layout titlebar colors theme" },
+        { id: "btn-classic", name: "Classic circles", badge: "Buttons", note: "Red, yellow and green.", cmd: "kaizian-layout titlebar style circles && kaizian-layout titlebar colors classic" },
+        { id: "btn-gnome", name: "GNOME buttons", badge: "Buttons", note: "GNOME's look.", cmd: "kaizian-layout titlebar style gnome" },
+        { id: "btn-left", name: "Buttons on the left", badge: "Corner", note: "Right is the default.", cmd: "kaizian-layout titlebar corner left" }
+      ]
+    },
+    icons: {
+      title: "Icons",
+      desc: "Reversal's colorful, rounded icons by default, in the color nearest your theme's accent. Switch sets and the dock, the app menu and your folders follow.",
+      bullets: [
+        "Folders take their color from your theme: its accent, its window border, its sidebar highlight, or Yaru's own",
+        "Apps a set has no icon for get a matching rounded cover",
+        "Every theme change redraws the icons in its colors"
+      ],
+      note: "Available in Settings > Appearance > Icons.",
+      options: [
+        { id: "reversal", name: "Reversal", badge: "Default", note: "Colorful and rounded, in your accent's color.", cmd: "kaizian-theme-sync icons set reversal && kaizian-theme-sync icons apply" },
+        { id: "whitesur", name: "WhiteSur", badge: "Icon set", note: "macOS-style.", cmd: "kaizian-theme-sync icons set whitesur && kaizian-theme-sync icons apply" },
+        { id: "yaru", name: "Yaru", badge: "Icon set", note: "Ubuntu's icons.", cmd: "kaizian-theme-sync icons set yaru && kaizian-theme-sync icons apply" },
+        { id: "adwaita", name: "Adwaita", badge: "Icon set", note: "GNOME's own; every app keeps its icon.", cmd: "kaizian-theme-sync icons set adwaita && kaizian-theme-sync icons apply" }
+      ]
+    },
+    network: {
+      title: "Network",
+      desc: "DNS comes from your network until you pick a provider, and Tailscale joins your computers and phone in one private network when you want it.",
+      bullets: [
+        "Pick Cloudflare, Google or AliDNS, or your own servers, for the whole system",
+        "Tailscale installs only when you choose it, and signs you in through your browser",
+        "Reach this computer from anywhere, and send files to it"
+      ],
+      note: "DNS in Settings > Network; Tailscale in Welcome, or Install > Service in the menu.",
+      options: [
+        { id: "dhcp", name: "From your network", badge: "Default", note: "Whatever the router hands out.", cmd: "kaizian dns DHCP" },
+        { id: "cloudflare", name: "Cloudflare", badge: "DNS", note: "1.1.1.1, and its IPv6 servers.", cmd: "kaizian dns Cloudflare" },
+        { id: "google", name: "Google", badge: "DNS", note: "8.8.8.8, and its IPv6 servers.", cmd: "kaizian dns Google" },
+        { id: "custom", name: "Custom", badge: "DNS", note: "Servers of your own.", cmd: "kaizian dns Custom" },
+        { id: "no-tailscale", name: "No Tailscale", badge: "Default", note: "Nothing installed.", cmd: "kaizian setup tailscale none" },
+        { id: "tailscale", name: "Tailscale", badge: "Service", note: "Install it and sign in. Free for personal use.", cmd: "kaizian setup tailscale tailscale" }
+      ]
+    },
     ai: {
       title: "AI & Dictation",
       desc: "Run coding agents when you want them, turn AI completely off when you don't, and keep 100% local offline speech-to-text separate.",
       bullets: [
         "No AI hides the Agents bar widget, shortcuts, launchers, and Install > AI without uninstalling anything",
         "15 coding agents install on demand via mise or digest-verified GitHub releases",
-        "Dictation (Voxtype / Hex) runs 100% locally offline — voice never leaves your machine"
+        "Dictation (Voxtype / Hex) is off until you pick it, then runs 100% locally offline — voice never leaves your machine"
       ],
       note: "Toggle AI any time in Welcome or Settings > Default Apps.",
       options: [
@@ -153,9 +224,20 @@
         { id: "codex", name: "Codex", badge: "Agent", note: "OpenAI's CLI coding agent.", cmd: "kaizian ai use codex" },
         { id: "agy", name: "Gemini", badge: "Agent", note: "Google Antigravity CLI.", cmd: "kaizian ai use agy" },
         { id: "opencode", name: "OpenCode", badge: "Agent", note: "Open-source agent for any model.", cmd: "kaizian ai use opencode" },
-        { id: "voxtype", name: "Voxtype", badge: "Default Dictation", note: "100% local offline dictation (Super+Ctrl).", cmd: "kaizian default dictation voxtype" },
-        { id: "hex", name: "Hex", badge: "Dictation", note: "100% local offline dictation (Linux beta).", cmd: "kaizian default dictation hex" },
-        { id: "no-dictation", name: "No dictation", badge: "Switch", note: "Masks background service and keys.", cmd: "kaizian default dictation off" }
+        { id: "grok", name: "Grok", badge: "Agent", note: "xAI's coding agent.", cmd: "kaizian ai use grok" },
+        { id: "copilot", name: "Copilot", badge: "Agent", note: "GitHub's CLI agent.", cmd: "kaizian ai use copilot" },
+        { id: "crush", name: "Crush", badge: "Agent", note: "Charm's terminal agent.", cmd: "kaizian ai use crush" },
+        { id: "cursor-agent", name: "Cursor", badge: "Agent", note: "Cursor's terminal agent.", cmd: "kaizian ai use cursor-agent" },
+        { id: "amp", name: "Amp", badge: "Agent", note: "Sourcegraph's agent.", cmd: "kaizian ai use amp" },
+        { id: "kimi", name: "Kimi", badge: "Agent", note: "Moonshot AI's agent.", cmd: "kaizian ai use kimi" },
+        { id: "qwen", name: "Qwen Code", badge: "Agent", note: "Alibaba's coding agent.", cmd: "kaizian ai use qwen" },
+        { id: "kilo", name: "Kilo", badge: "Agent", note: "Open-source coding agent.", cmd: "kaizian ai use kilo" },
+        { id: "devin", name: "Devin", badge: "Agent", note: "Cognition's agent.", cmd: "kaizian ai use devin" },
+        { id: "pi", name: "Pi", badge: "Agent", note: "A small, open agent.", cmd: "kaizian ai use pi" },
+        { id: "openclaw", name: "OpenClaw", badge: "Agent", note: "A personal assistant.", cmd: "kaizian ai use openclaw" },
+        { id: "no-dictation", name: "No dictation", badge: "Default", note: "Nothing runs in the background, no keys bound.", cmd: "kaizian default dictation off" },
+        { id: "voxtype", name: "Voxtype", badge: "Dictation", note: "Included, off until you pick it. Super+Ctrl.", cmd: "kaizian default dictation voxtype" },
+        { id: "hex", name: "Hex", badge: "Dictation", note: "100% local offline dictation (Linux beta).", cmd: "kaizian default dictation hex" }
       ]
     }
   };
