@@ -156,6 +156,7 @@ log "Drawing the boot artwork for this display..."
 log "Applying this machine's hardware fixes..."
 kaizian-apply-gpu-memory || warn "could not raise the integrated GPU's memory limit"
 kaizian-apply-bluetooth-privacy --no-restart || warn "could not turn on Bluetooth device privacy"
+kaizian-apply-macbook8-1 || warn "could not set up the MacBook8,1's sleep and speakers"
 
 log "Building the initramfs and the Limine menu..."
 update-initramfs -c -k all

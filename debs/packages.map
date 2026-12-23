@@ -139,6 +139,16 @@ kaizian-desktop  /usr/lib/environment.d/*
 kaizian-desktop  /usr/lib/systemd/user/**
 kaizian-desktop  /usr/lib/systemd/system-sleep
 kaizian-desktop  /usr/lib/systemd/system-sleep/kaizian-sleep-stats
+kaizian-desktop  /usr/lib/systemd/system-sleep/kaizian-macbook8-1
+kaizian-desktop  /usr/lib/systemd/system/kaizian-macbook8-1-speakers.*
+# The MacBook8,1's keyboard fix (desktop_system_tuning): its guard is under /usr/lib/kaizian above;
+# the initramfs hook and the modprobe rule. kaizian-desktop's update-initramfs trigger rebuilds
+# the initramfs when they change.
+kaizian-desktop  /etc/modprobe.d
+kaizian-desktop  /etc/modprobe.d/kaizian-macbook8-1.conf
+kaizian-desktop  /usr/share/initramfs-tools
+kaizian-desktop  /usr/share/initramfs-tools/hooks
+kaizian-desktop  /usr/share/initramfs-tools/hooks/kaizian-macbook8-1
 kaizian-desktop  /usr/share/plymouth
 kaizian-desktop  /usr/share/plymouth/themes
 kaizian-desktop  /usr/share/plymouth/themes/kaizian

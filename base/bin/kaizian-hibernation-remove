@@ -41,6 +41,8 @@ sudo kaizian-boot-cmdline unset resume
 sudo kaizian-boot-cmdline unset rtc-alarm
 # Not just gone: initramfs-tools would then look for a swap device by itself.
 echo 'RESUME=none' | sudo tee "$RESUME_CONF" >/dev/null
+# A MacBook8,1's lid goes back to plain suspend (nothing on another machine).
+kaizian-apply-macbook8-1 || echo "Could not set the MacBook8,1's lid back to suspend" >&2
 echo "Rebuilding the boot images..."
 sudo kaizian-boot-rebuild
 sudo rm -f "$RESUME_CONF"

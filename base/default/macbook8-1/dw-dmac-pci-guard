@@ -1,0 +1,24 @@
+#!/bin/sh
+# modprobe runs this in place of loading dw_dmac_pci (/etc/modprobe.d/kaizian-macbook8-1.conf), on
+# the running system and in the initramfs, whose shell may be busybox's or klibc's: POSIX sh and
+# builtins only, no Kaizian commands.
+#
+# On a MacBook8,1, once dw_dmac_pci drives the LPSS DMA engine, the SPI controller behind the
+# built-in keyboard and trackpad (applespi) never gets a transfer through: both stay dead from the
+# first boot on, at the disk password prompt too. The MacBook8,1 Debian guide keeps the driver
+# from registering with initcall_blacklist=dw_pci_driver_init; Debian builds it as a module, so
+# declining to load the module does the same without a boot parameter, and from the live
+# medium's first boot. Every other machine gets the module exactly as before, with the options
+# modprobe was given.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+
+product=
+{ read -r product <"${KAIZIAN_DMI_PRODUCT_NAME:-/sys/class/dmi/id/product_name}"; } 2>/dev/null
+if [ "$product" = "MacBook8,1" ]; then
+    # Said in the kernel log, where a missing DMA driver would be looked for. Success: modprobe
+    # and udev have nothing to report.
+    { echo "kaizian: dw_dmac_pci not loaded on this MacBook8,1: it stops the built-in keyboard and trackpad" >"${KAIZIAN_KMSG:-/dev/kmsg}"; } 2>/dev/null
+    exit 0
+fi
+exec modprobe --ignore-install dw_dmac_pci "$@"

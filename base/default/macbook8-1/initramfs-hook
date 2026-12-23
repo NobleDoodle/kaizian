@@ -1,0 +1,27 @@
+#!/bin/sh
+# initramfs-tools hook: the dw_dmac_pci guard and its modprobe rule go into every initramfs, so a
+# MacBook8,1's keyboard and trackpad work at the disk password prompt
+# (/etc/modprobe.d/kaizian-macbook8-1.conf says why). Harmless elsewhere: the guard loads the
+# module as modprobe would.
+PREREQ=""
+prereqs() { echo "$PREREQ"; }
+case "$1" in
+prereqs) prereqs; exit 0 ;;
+esac
+
+# shellcheck disable=SC1091
+. /usr/share/initramfs-tools/hook-functions
+
+guard=/usr/lib/kaizian/macbook8-1/dw-dmac-pci-guard
+conf=/etc/modprobe.d/kaizian-macbook8-1.conf
+# copy_file answers 1 for a file already there (mkinitramfs copies /etc/modprobe.d itself), so
+# what counts is what the image holds afterwards.
+copy_file script "$guard" || true
+copy_file config "$conf" || true
+# The rule without its guard would keep the module out on every machine; rather none, and a
+# warning, than an initramfs build that fails everywhere.
+if [ ! -x "${DESTDIR}${guard}" ]; then
+    rm -f "${DESTDIR}${conf}"
+    echo "W: kaizian-macbook8-1: no dw_dmac_pci guard in the initramfs; a MacBook8,1's keyboard will not work at the disk password prompt" >&2
+fi
+exit 0
