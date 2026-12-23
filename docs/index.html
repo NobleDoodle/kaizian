@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <!-- ?v= changes with app.js or styles.css: Pages lets browsers keep each file for ten
        minutes, and a new page with the old script has tabs it knows nothing of. -->
-  <link rel="stylesheet" href="styles.css?v=20261223h">
+  <link rel="stylesheet" href="styles.css?v=20261223j">
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true"></div>
@@ -153,26 +153,29 @@
           <div class="section-kicker">System Layouts</div>
           <h2>Eight desktops, one click</h2>
           <p>
-            Pick a layout in Welcome or Settings and the bar, dock and taskbar move at once, with your pinned apps kept. Each picture is a real Kaizian desktop, in the theme you are previewing above.
+            Pick a layout in Welcome, Settings or with <code>kaizian-layout</code>, and the bar, dock and taskbar move at once, with your pinned apps kept. Each picture is a real Kaizian desktop, in the theme you are previewing above.
           </p>
         </div>
 
-        <div class="choice-shell">
-          <div class="choice-body">
-            <div id="layout-options" class="choice-options" role="region" aria-live="polite"></div>
-
-            <aside class="choice-inspector" aria-live="polite">
-              <h3 id="layout-title">System Layouts</h3>
-              <p id="layout-desc"></p>
-              <ul id="layout-list" class="choice-list"></ul>
-              <div class="cmd-box">
-                <code id="layout-cmd">kaizian-layout apply kaizian</code>
-                <button class="copy-btn" data-copy-target="layout-cmd" type="button">Copy</button>
-              </div>
-              <div id="layout-note" class="choice-footnote"></div>
-            </aside>
-            <img id="layout-shot" class="choice-shot" alt="">
+        <div class="layout-carousel" id="layout-carousel" tabindex="0" role="region"
+             aria-roledescription="carousel" aria-label="System Layouts">
+          <div class="layout-stage">
+            <img id="layout-shot" class="layout-stage-img" alt="">
+            <button class="carousel-arrow prev" id="layout-prev" type="button" aria-label="Previous layout">&lsaquo;</button>
+            <button class="carousel-arrow next" id="layout-next" type="button" aria-label="Next layout">&rsaquo;</button>
+            <span class="layout-count" id="layout-count" aria-live="polite"></span>
           </div>
+          <div class="layout-caption">
+            <div class="layout-caption-text">
+              <strong id="layout-name"></strong>
+              <span id="layout-note"></span>
+            </div>
+            <div class="cmd-box">
+              <code id="layout-cmd">kaizian-layout apply kaizian</code>
+              <button class="copy-btn" data-copy-target="layout-cmd" type="button">Copy</button>
+            </div>
+          </div>
+          <div class="layout-strip" id="layout-strip" role="tablist" aria-label="Layouts"></div>
         </div>
       </div>
     </section>
@@ -588,6 +591,6 @@ tests/vm-test.sh --iso out/kaizian-*.iso</code></pre>
     </div>
   </footer>
 
-  <script src="app.js?v=20261223h"></script>
+  <script src="app.js?v=20261223j"></script>
 </body>
 </html>
