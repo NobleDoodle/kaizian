@@ -38,6 +38,30 @@
     }
   };
 
+  const LAYOUTS = {
+    title: "System Layouts",
+    desc: "Switch desktop ergonomics instantaneously without editing config files — plus tiling/floating defaults and floating vs. pinned bar styles.",
+    bullets: [
+      "8 one-click bar, dock, and taskbar geometries via kaizian-layout",
+      "Preserves your pinned apps across preset switches",
+      "Pair any preset with Tiling or Floating defaults and Compact, Medium, or Large bar icons"
+    ],
+    note: "Available in Welcome, Settings > System Layout, and `kaizian-layout`.",
+    // The cards draw where the bar and dock go; the picture below them is the selected
+    // layout on a real Kaizian desktop, in the theme the page previews:
+    // assets/layouts/<theme>/<layout>.webp.
+    options: [
+      { id: "kaizian", name: "Kaizian", badge: "Default", wire: ["bar:top"], note: "Floating top bar, no dock.", cmd: "kaizian-layout apply kaizian" },
+      { id: "macos", name: "macOS", badge: "Preset", wire: ["bar:top", "dock:bottom"], note: "Top bar + bottom floating dock.", cmd: "kaizian-layout apply macos" },
+      { id: "win11", name: "Windows 11", badge: "Preset", wire: ["bar:bottom", "apps:center"], note: "Centered bottom taskbar.", cmd: "kaizian-layout apply win11" },
+      { id: "ubuntu", name: "Ubuntu", badge: "Preset", wire: ["bar:top", "dock:left"], note: "Top bar + left edge dock.", cmd: "kaizian-layout apply ubuntu" },
+      { id: "elementary", name: "elementary", badge: "Preset", wire: ["bar:top", "dock:bottom"], note: "Minimal top bar + dock.", cmd: "kaizian-layout apply elementary" },
+      { id: "chromeos", name: "ChromeOS", badge: "Preset", wire: ["bar:bottom", "launcher:left", "apps:center"], note: "Bottom shelf bar.", cmd: "kaizian-layout apply chromeos" },
+      { id: "compact", name: "Compact Island", badge: "Preset", wire: ["island:bottom"], note: "One centered island at the bottom.", cmd: "kaizian-layout apply compact" },
+      { id: "cinnamon", name: "Cinnamon", badge: "Preset", wire: ["bar:bottom", "apps:left"], note: "Classic full bottom bar.", cmd: "kaizian-layout apply cinnamon" }
+    ]
+  };
+
   const CHOICES = {
     files: {
       title: "File Manager",
@@ -55,30 +79,6 @@
         { id: "dolphin", name: "Dolphin", badge: "Installable", note: "KDE's full-featured file manager.", cmd: "kaizian default files dolphin" },
         { id: "strata", name: "Strata", badge: "Installable", note: "Columns, previews, and its own file dialog.", cmd: "kaizian default files strata" },
         { id: "yazi", name: "Yazi", badge: "Installable", note: "Terminal file manager with a Kaizian FileManager1 helper.", cmd: "kaizian default files yazi" }
-      ]
-    },
-    layouts: {
-      title: "System Layouts",
-      desc: "Switch desktop ergonomics instantaneously without editing config files — plus tiling/floating defaults and floating vs. pinned bar styles.",
-      bullets: [
-        "8 one-click bar, dock, and taskbar geometries via kaizian-layout",
-        "Preserves your pinned apps across preset switches",
-        "Pair any preset with Tiling or Floating defaults and Compact, Medium, or Large bar icons"
-      ],
-      note: "Available in Welcome, Settings > System Layout, and `kaizian-layout`.",
-      // The cards draw where the bar and dock go; the picture above them is the selected
-      // layout on a real Kaizian desktop, in the theme the page previews:
-      // assets/layouts/<theme>/<layout>.webp.
-      shots: true,
-      options: [
-        { id: "kaizian", name: "Kaizian", badge: "Default", wire: ["bar:top"], note: "Floating top bar, no dock.", cmd: "kaizian-layout apply kaizian" },
-        { id: "macos", name: "macOS", badge: "Preset", wire: ["bar:top", "dock:bottom"], note: "Top bar + bottom floating dock.", cmd: "kaizian-layout apply macos" },
-        { id: "win11", name: "Windows 11", badge: "Preset", wire: ["bar:bottom", "apps:center"], note: "Centered bottom taskbar.", cmd: "kaizian-layout apply win11" },
-        { id: "ubuntu", name: "Ubuntu", badge: "Preset", wire: ["bar:top", "dock:left"], note: "Top bar + left edge dock.", cmd: "kaizian-layout apply ubuntu" },
-        { id: "elementary", name: "elementary", badge: "Preset", wire: ["bar:top", "dock:bottom"], note: "Minimal top bar + dock.", cmd: "kaizian-layout apply elementary" },
-        { id: "chromeos", name: "ChromeOS", badge: "Preset", wire: ["bar:bottom", "launcher:left", "apps:center"], note: "Bottom shelf bar.", cmd: "kaizian-layout apply chromeos" },
-        { id: "compact", name: "Compact Island", badge: "Preset", wire: ["island:bottom"], note: "One centered island at the bottom.", cmd: "kaizian-layout apply compact" },
-        { id: "cinnamon", name: "Cinnamon", badge: "Preset", wire: ["bar:bottom", "apps:left"], note: "Classic full bottom bar.", cmd: "kaizian-layout apply cinnamon" }
       ]
     },
     shell: {
@@ -265,13 +265,12 @@
       el.classList.toggle("is-active", el.dataset.themePick === slug);
     });
     // The layout pictures are of the theme being previewed.
-    if (CHOICES[currentTab] && CHOICES[currentTab].shots) renderChoiceTab(currentTab);
+    if (document.getElementById("layout-options")) renderLayouts();
   }
 
   let currentTab = "files";
   let selectedByTab = {
     files: "nautilus",
-    layouts: "kaizian",
     shell: "fish",
     browser: "brave-origin",
     editor: "plain",
@@ -287,18 +286,11 @@
     return `assets/layouts/${theme}/${layout}.webp`;
   }
 
-  function renderChoiceTab(tabKey) {
-    currentTab = tabKey;
-    const spec = CHOICES[tabKey];
-    if (!spec) return;
-
-    document.querySelectorAll("[data-tab]").forEach((btn) => {
-      btn.classList.toggle("is-active", btn.dataset.tab === tabKey);
-    });
-
-    const optionsWrap = document.getElementById("choice-options");
+  // One set of cards and the inspector beside them: the defaults' tabs use one, System
+  // Layouts its own. ids names the elements: options, title, desc, list, cmd, note, shot.
+  function renderPanel(ids, spec, selectedId, pick) {
+    const optionsWrap = document.getElementById(ids.options);
     optionsWrap.innerHTML = "";
-    const selectedId = selectedByTab[tabKey] || spec.options[0].id;
 
     spec.options.forEach((opt) => {
       const btn = document.createElement("button");
@@ -332,32 +324,51 @@
       note.textContent = opt.note;
 
       btn.append(top, note);
-      btn.addEventListener("click", () => {
-        selectedByTab[tabKey] = opt.id;
-        renderChoiceTab(tabKey);
-      });
+      btn.addEventListener("click", () => pick(opt.id));
       optionsWrap.appendChild(btn);
     });
 
     const chosen = spec.options.find((o) => o.id === selectedId) || spec.options[0];
-    const big = document.getElementById("choice-shot");
-    big.hidden = !spec.shots;
-    if (spec.shots) {
+    if (ids.shot) {
+      const big = document.getElementById(ids.shot);
       big.src = layoutShot(chosen.id);
       big.alt = `The ${chosen.name} layout on a Kaizian desktop, in the ${themeName()} theme`;
     }
-    document.getElementById("inspector-title").textContent = `${spec.title} — ${chosen.name}`;
-    document.getElementById("inspector-desc").textContent = spec.desc;
-    document.getElementById("inspector-cmd").textContent = chosen.cmd;
-    document.getElementById("inspector-note").textContent = spec.note;
+    document.getElementById(ids.title).textContent = `${spec.title} — ${chosen.name}`;
+    document.getElementById(ids.desc).textContent = spec.desc;
+    document.getElementById(ids.cmd).textContent = chosen.cmd;
+    document.getElementById(ids.note).textContent = spec.note;
 
-    const list = document.getElementById("inspector-list");
+    const list = document.getElementById(ids.list);
     list.innerHTML = "";
     spec.bullets.forEach((line) => {
       const li = document.createElement("li");
       li.textContent = line;
       list.appendChild(li);
     });
+  }
+
+  function renderChoiceTab(tabKey) {
+    const spec = CHOICES[tabKey];
+    if (!spec) return;
+    currentTab = tabKey;
+    document.querySelectorAll("[data-tab]").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.tab === tabKey);
+    });
+    renderPanel({ options: "choice-options", title: "inspector-title", desc: "inspector-desc",
+                  list: "inspector-list", cmd: "inspector-cmd", note: "inspector-note" },
+                spec, selectedByTab[tabKey] || spec.options[0].id,
+                (id) => { selectedByTab[tabKey] = id; renderChoiceTab(tabKey); });
+  }
+
+  // System Layouts, a section of its own: the cards, and the selected layout's picture in
+  // the theme the page previews.
+  let selectedLayout = "kaizian";
+  function renderLayouts() {
+    renderPanel({ options: "layout-options", title: "layout-title", desc: "layout-desc",
+                  list: "layout-list", cmd: "layout-cmd", note: "layout-note", shot: "layout-shot" },
+                LAYOUTS, selectedLayout,
+                (id) => { selectedLayout = id; renderLayouts(); });
   }
 
   document.querySelectorAll("[data-theme-pick]").forEach((btn) => {
@@ -385,4 +396,5 @@
 
   applyTheme("kaizian");
   renderChoiceTab("files");
+  renderLayouts();
 })();
