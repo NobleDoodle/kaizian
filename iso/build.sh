@@ -187,6 +187,14 @@ cp "$REPO/iso/grub/theme.txt" config/bootloaders/grub-pc/live-theme/theme.txt
 inc=config/includes.chroot_after_packages
 install -d -m 0755 "$inc/etc/modprobe.d"
 printf 'blacklist pcspkr\nblacklist snd_pcsp\n' > "$inc/etc/modprobe.d/kaizian-nobeep.conf"
+# A MacBook8,1's keyboard and trackpad in the installer: the dw_dmac_pci guard, its modprobe rule
+# and the initramfs hook, as kaizian-desktop installs them (chroot/desktop.sh,
+# desktop_system_tuning). live-build rebuilds the initrd after these are in place (chroot_hacks).
+# Nothing changes on another machine: the guard loads the module there as modprobe would.
+mb=$REPO/base/default/macbook8-1
+install -D -m 0755 "$mb/dw-dmac-pci-guard" "$inc/usr/lib/kaizian/macbook8-1/dw-dmac-pci-guard"
+install -D -m 0644 "$mb/modprobe.conf" "$inc/etc/modprobe.d/kaizian-macbook8-1.conf"
+install -D -m 0755 "$mb/initramfs-hook" "$inc/usr/share/initramfs-tools/hooks/kaizian-macbook8-1"
 mkdir -p "$inc/opt/kaizian-installer"
 # The files git tracks (listed outside, in iso-src.list), without iso/, base/ and the branding sources.
 tar -C "$REPO" --null -T "$OUT/iso-src.list" -cf - | tar -C "$inc/opt/kaizian-installer" -xf -

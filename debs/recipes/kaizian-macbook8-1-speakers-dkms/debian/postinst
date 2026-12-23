@@ -1,0 +1,33 @@
+#!/bin/sh
+# kaizian-macbook8-1-speakers-dkms: on a MacBook8,1, the controller options and the WirePlumber
+# rule (on another machine the package changes nothing); DKMS builds the driver (debhelper's part, below).
+set -e
+rule=/usr/share/kaizian-macbook8-1-speakers/51-kaizian-macbook8-1-speakers.conf
+link=/etc/wireplumber/wireplumber.conf.d/51-kaizian-macbook8-1-speakers.conf
+
+macbook81() {
+    product=
+    { read -r product </sys/class/dmi/id/product_name; } 2>/dev/null || true
+    [ "$product" = "MacBook8,1" ]
+}
+
+case "$1" in
+configure)
+    if macbook81; then
+        /usr/lib/kaizian-macbook8-1-speakers/write-options ||
+            echo "kaizian-macbook8-1-speakers-dkms: the controller options were not written; the speakers stay silent" >&2
+        mkdir -p "${link%/*}"
+        ln -sfn "$rule" "$link"
+    fi
+    ;;
+triggered)
+    for build in /lib/modules/*/build; do
+        [ -e "$build" ] || continue
+        kernel=${build%/build}
+        dkms autoinstall -k "${kernel##*/}" || true
+    done
+    ;;
+esac
+
+#DEBHELPER#
+exit 0

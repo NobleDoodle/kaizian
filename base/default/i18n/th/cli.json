@@ -407,5 +407,9 @@
   "windowsVm.proceed": "ดำเนินการต่อด้วยค่าตั้งค่านี้หรือไม่?",
   "windowsVm.ramHeader": "ต้องการจัดสรร RAM ให้ Windows VM เท่าใด?",
   "windowsVm.usernameHeader": "ใส่ชื่อผู้ใช้ Windows:",
-  "windowsVm.usernamePlaceholder": "ชื่อผู้ใช้ (กด Enter เพื่อใช้ค่าเริ่มต้น: %1)"
+  "windowsVm.usernamePlaceholder": "ชื่อผู้ใช้ (กด Enter เพื่อใช้ค่าเริ่มต้น: %1)",
+  "macbook81.speakersReady": "ลำโพง MacBook พร้อมแล้ว",
+  "macbook81.speakersReadyBody": "ติดตั้งไดรเวอร์แล้ว รีสตาร์ทเพื่อให้ได้ยินเสียง",
+  "facetimehd.hibernateCancelled": "ยกเลิกการไฮเบอร์เนตแล้ว",
+  "facetimehd.hibernateCancelledBody": "ปิดแอปที่ใช้กล้องอยู่ แล้วลองอีกครั้ง: ไดรเวอร์กล้องทำให้การไฮเบอร์เนตค้างขณะที่กล้องถูกใช้งาน"
 }

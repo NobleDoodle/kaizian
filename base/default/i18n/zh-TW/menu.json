@@ -660,6 +660,10 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.camera-facetimehd": {
+    "label": "FaceTime 相機",
+    "description": "此 MacBook 相機所需的 Apple 韌體與驅動程式"
+  },
   "install.browser.chromium": {
     "label": "Chromium"
   },

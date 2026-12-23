@@ -62,6 +62,22 @@ sudo_keepalive() {
   trap 'kill "$_kaizian_sudo_keepalive_pid" 2>/dev/null' EXIT
 }
 
+# notify_seats <title key> <body key> [args...]: a critical notification, in each person's own
+# language (cli.json keys, through kaizian-i18n), to everyone signed in at a seat. For what runs
+# as root without a session (a system-sleep hook, a system service), whose failures would
+# otherwise show nowhere. Never fails.
+notify_seats() {
+  local uid user home
+  while read -r uid user; do
+    home=$(getent passwd "$user" | cut -d: -f6)
+    [[ -n $home ]] || continue
+    runuser -u "$user" -- env HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_RUNTIME_DIR="/run/user/$uid" \
+      DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" KAIZIAN_PATH="${KAIZIAN_PATH:-/usr/share/kaizian}" \
+      bash -c 'kaizian-notification-send -u critical "$(kaizian-i18n "$1")" "$(kaizian-i18n "$2" "${@:3}")"' _ "$@" \
+      </dev/null >/dev/null 2>&1 || true
+  done < <(loginctl list-sessions --no-legend 2>/dev/null | awk '$4 ~ /^seat/ { print $2, $3 }' | sort -u)
+}
+
 # ---- Hyprland ----------------------------------------------------------------------------------
 
 # Hyprland's socket answers "ok" or an error message, and hyprctl exits 0 either way, so these

@@ -660,6 +660,10 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.camera-facetimehd": {
+    "label": "Kamera FaceTime",
+    "description": "Perisian tegar Apple dan pemacu untuk kamera MacBook ini"
+  },
   "install.browser.chromium": {
     "label": "Chromium"
   },

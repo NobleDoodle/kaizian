@@ -359,6 +359,9 @@
   "install.terminal": {"icon":"","label":"Terminal"},
   "install.tui": {"icon":"","label":"TUI","action":"kaizian-launch-floating-terminal-with-presentation kaizian-tui-install"},
   "install.windows": {"icon":"󰍲","label":"Windows","when":"kaizian-hw-x86","disabled":"[[ -f $HOME/.local/share/applications/windows-vm.desktop ]]","action":"kaizian-launch-floating-terminal-with-presentation 'kaizian-windows-vm install'"},
+  // A MacBook8,1's FaceTime HD camera, until it is set up: Apple's firmware cannot ship with
+  // Kaizian, so the person fetches it from Apple's own update (kaizian-install-camera-facetimehd).
+  "install.camera-facetimehd": {"icon":"󰄀","label":"FaceTime Camera","description":"Apple's firmware and the driver for this MacBook's camera","when":"kaizian-hw-macbook8-1 && kaizian-hw-facetimehd && ! kaizian-install-camera-facetimehd --check","action":"kaizian-launch-floating-terminal-with-presentation kaizian-install-camera-facetimehd"},
   "install.browser.chromium": {"icon":"","label":"Chromium","disabled":"kaizian-pkg-present chromium","action":"kaizian-launch-floating-terminal-with-presentation 'kaizian-install-browser chromium'"},
   "install.browser.chrome": {"icon":"","label":"Chrome","disabled":"kaizian-pkg-present google-chrome","action":"kaizian-launch-floating-terminal-with-presentation 'kaizian-install-browser chrome'"},
   "install.browser.edge": {"icon":"󰇩","label":"Edge","when":"kaizian-hw-x86","disabled":"kaizian-pkg-present microsoft-edge-stable","action":"kaizian-launch-floating-terminal-with-presentation 'kaizian-install-browser edge'"},

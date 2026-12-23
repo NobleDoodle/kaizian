@@ -428,5 +428,9 @@
   "windowsVm.proceed": "Продолжить с этой конфигурацией?",
   "windowsVm.ramHeader": "Сколько RAM выделить VM Windows?",
   "windowsVm.usernameHeader": "Введите имя пользователя Windows:",
-  "windowsVm.usernamePlaceholder": "Имя пользователя (нажмите Enter, чтобы использовать значение по умолчанию: %1)"
+  "windowsVm.usernamePlaceholder": "Имя пользователя (нажмите Enter, чтобы использовать значение по умолчанию: %1)",
+  "macbook81.speakersReady": "Динамики MacBook готовы",
+  "macbook81.speakersReadyBody": "Их драйвер установлен. Перезагрузитесь, чтобы их услышать.",
+  "facetimehd.hibernateCancelled": "Гибернация отменена",
+  "facetimehd.hibernateCancelledBody": "Закройте приложение, которое использует камеру, и повторите попытку: пока камера занята, её драйвер блокирует гибернацию."
 }

@@ -1,0 +1,11 @@
+# A few minutes after boot, the network up, then hourly until the driver is in (the service turns
+# the timer off then).
+[Unit]
+Description=Install the MacBook8,1 speaker driver once online
+
+[Timer]
+OnBootSec=3min
+OnUnitInactiveSec=1h
+
+[Install]
+WantedBy=timers.target

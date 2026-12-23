@@ -414,5 +414,9 @@
   "windowsVm.proceed": "Jatketaanko tällä kokoonpanolla?",
   "windowsVm.ramHeader": "Kuinka paljon RAM-muistia haluat varata Windows VM:lle?",
   "windowsVm.usernameHeader": "Syötä Windows-käyttäjätunnus:",
-  "windowsVm.usernamePlaceholder": "Käyttäjätunnus (käytä oletusta %1 painamalla Enter)"
+  "windowsVm.usernamePlaceholder": "Käyttäjätunnus (käytä oletusta %1 painamalla Enter)",
+  "macbook81.speakersReady": "MacBookin kaiuttimet ovat valmiina",
+  "macbook81.speakersReadyBody": "Niiden ajuri on asennettu. Käynnistä uudelleen, niin kuulet ne.",
+  "facetimehd.hibernateCancelled": "Lepotila peruttu",
+  "facetimehd.hibernateCancelledBody": "Sulje kameraa käyttävä sovellus ja yritä uudelleen: kameran ajuri jumittaa lepotilan, kun kamera on käytössä."
 }

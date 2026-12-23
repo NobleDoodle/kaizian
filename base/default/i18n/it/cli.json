@@ -421,5 +421,9 @@
   "windowsVm.proceed": "Continuare con questa configurazione?",
   "windowsVm.ramHeader": "Quanta RAM vuoi allocare alla VM Windows?",
   "windowsVm.usernameHeader": "Inserisci il nome utente Windows:",
-  "windowsVm.usernamePlaceholder": "Nome utente (Premi Enter per usare il valore predefinito: %1)"
+  "windowsVm.usernamePlaceholder": "Nome utente (Premi Enter per usare il valore predefinito: %1)",
+  "macbook81.speakersReady": "Altoparlanti del MacBook pronti",
+  "macbook81.speakersReadyBody": "Il loro driver è installato. Riavvia per sentirli.",
+  "facetimehd.hibernateCancelled": "Ibernazione annullata",
+  "facetimehd.hibernateCancelledBody": "Chiudi l’app che usa la videocamera e riprova: il driver della videocamera blocca l’ibernazione mentre è in uso."
 }

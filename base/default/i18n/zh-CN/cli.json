@@ -407,5 +407,9 @@
   "windowsVm.proceed": "使用此配置继续？",
   "windowsVm.ramHeader": "要为 Windows VM 分配多少 RAM？",
   "windowsVm.usernameHeader": "输入 Windows 用户名：",
-  "windowsVm.usernamePlaceholder": "用户名 (按 Enter 使用默认值：%1)"
+  "windowsVm.usernamePlaceholder": "用户名 (按 Enter 使用默认值：%1)",
+  "macbook81.speakersReady": "MacBook 扬声器已就绪",
+  "macbook81.speakersReadyBody": "驱动程序已安装。重新启动后即可听到声音。",
+  "facetimehd.hibernateCancelled": "已取消休眠",
+  "facetimehd.hibernateCancelledBody": "请关闭正在使用摄像头的应用，然后重试：摄像头使用期间，其驱动程序会使休眠卡住。"
 }

@@ -660,6 +660,10 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.camera-facetimehd": {
+    "label": "FaceTime’i kaamera",
+    "description": "Apple’i püsivara ja draiver selle MacBooki kaamerale"
+  },
   "install.browser.chromium": {
     "label": "Chromium"
   },

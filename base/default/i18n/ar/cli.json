@@ -442,5 +442,9 @@
   "windowsVm.proceed": "المتابعة بهذا التكوين؟",
   "windowsVm.ramHeader": "ما مقدار RAM الذي تريد تخصيصه لـ Windows VM؟",
   "windowsVm.usernameHeader": "أدخل اسم مستخدم Windows:",
-  "windowsVm.usernamePlaceholder": "اسم المستخدم (اضغط Enter لاستخدام الافتراضي: %1)"
+  "windowsVm.usernamePlaceholder": "اسم المستخدم (اضغط Enter لاستخدام الافتراضي: %1)",
+  "macbook81.speakersReady": "مكبرات صوت MacBook جاهزة",
+  "macbook81.speakersReadyBody": "تم تثبيت برنامج تشغيلها. أعد التشغيل لسماعها.",
+  "facetimehd.hibernateCancelled": "أُلغي السبات",
+  "facetimehd.hibernateCancelledBody": "أغلق التطبيق الذي يستخدم الكاميرا ثم حاول مرة أخرى: برنامج تشغيل الكاميرا يعلّق السبات أثناء استخدامها."
 }

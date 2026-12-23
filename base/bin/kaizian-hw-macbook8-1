@@ -1,0 +1,9 @@
+#!/bin/bash
+
+# kaizian:summary=Detect the 12-inch MacBook of early 2015 (MacBook8,1)
+
+# The exact DMI product name: its keyboard, sleep, speaker and camera fixes are for this model
+# alone (the MacBook9,1 and 10,1 that followed have other parts).
+product=
+{ read -r product <"${KAIZIAN_DMI_PRODUCT_NAME:-/sys/class/dmi/id/product_name}"; } 2>/dev/null
+[[ $product == "MacBook8,1" ]]

@@ -414,5 +414,9 @@
   "windowsVm.proceed": "Kas jätkata selle seadistusega?",
   "windowsVm.ramHeader": "Kui palju RAM-i soovid Windows VM-ile eraldada?",
   "windowsVm.usernameHeader": "Sisesta Windowsi kasutajanimi:",
-  "windowsVm.usernamePlaceholder": "Kasutajanimi (vaikeväärtuse %1 kasutamiseks vajuta Enter)"
+  "windowsVm.usernamePlaceholder": "Kasutajanimi (vaikeväärtuse %1 kasutamiseks vajuta Enter)",
+  "macbook81.speakersReady": "MacBooki kõlarid on valmis",
+  "macbook81.speakersReadyBody": "Nende draiver on paigaldatud. Kuulmiseks taaskäivita.",
+  "facetimehd.hibernateCancelled": "Talveuni tühistati",
+  "facetimehd.hibernateCancelledBody": "Sulge kaamerat kasutav rakendus ja proovi uuesti: kaamera draiver jätab talveune kinni, kui kaamera on kasutusel."
 }

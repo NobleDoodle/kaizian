@@ -1,0 +1,4 @@
+# The Cirrus Logic HDA codec driver, as Debian's 6.12 kernel builds it, from its own sources with
+# the MacBook8,1 speaker patch (prepare extracts and patches them).
+obj-m := snd-hda-codec-cirrus.o
+snd-hda-codec-cirrus-y := patch_cirrus.o

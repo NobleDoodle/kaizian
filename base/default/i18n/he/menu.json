@@ -660,6 +660,10 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.camera-facetimehd": {
+    "label": "מצלמת FaceTime",
+    "description": "הקושחה של Apple ומנהל ההתקן למצלמה של ה-MacBook הזה"
+  },
   "install.browser.chromium": {
     "label": "Chromium"
   },

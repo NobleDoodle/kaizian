@@ -1,0 +1,11 @@
+# Installs a MacBook8,1's speaker driver from Kaizian's repository (kaizian-apply-macbook8-1, which
+# enables the timer on that model only). Fails while offline; the timer tries again.
+[Unit]
+Description=Install the MacBook8,1 speaker driver
+ConditionFirmware=smbios-field(product_name = "MacBook8,1")
+ConditionPathExists=!/etc/kaizian/live
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/kaizian-apply-macbook8-1 --speakers

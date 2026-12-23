@@ -660,6 +660,10 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.camera-facetimehd": {
+    "label": "FaceTime-kamera",
+    "description": "Az Apple firmware-e és a MacBook kamerájának illesztőprogramja"
+  },
   "install.browser.chromium": {
     "label": "Chromium"
   },

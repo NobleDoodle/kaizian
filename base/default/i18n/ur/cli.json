@@ -414,5 +414,9 @@
   "windowsVm.proceed": "اس ترتیب کے ساتھ آگے بڑھیں؟",
   "windowsVm.ramHeader": "Windows VM کے لیے کتنی RAM مختص کرنا چاہیں گے؟",
   "windowsVm.usernameHeader": "Windows صارف نام لکھیں:",
-  "windowsVm.usernamePlaceholder": "صارف نام (ڈیفالٹ استعمال کرنے کے لیے Enter دبائیں: %1)"
+  "windowsVm.usernamePlaceholder": "صارف نام (ڈیفالٹ استعمال کرنے کے لیے Enter دبائیں: %1)",
+  "macbook81.speakersReady": "MacBook اسپیکر تیار ہیں",
+  "macbook81.speakersReadyBody": "ان کا ڈرائیور انسٹال ہو گیا ہے۔ سننے کے لیے دوبارہ شروع کریں۔",
+  "facetimehd.hibernateCancelled": "ہائبرنیٹ منسوخ ہو گیا",
+  "facetimehd.hibernateCancelledBody": "کیمرا استعمال کرنے والی ایپ بند کریں، پھر دوبارہ کوشش کریں: کیمرا استعمال میں ہو تو اس کا ڈرائیور ہائبرنیٹ کو اٹکا دیتا ہے۔"
 }

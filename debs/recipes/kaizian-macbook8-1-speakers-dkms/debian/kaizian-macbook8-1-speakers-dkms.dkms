@@ -1,0 +1,12 @@
+# The Cirrus Logic codec driver of Debian's 6.12 kernel with the MacBook8,1 speaker patch.
+# prepare takes its sources out of linux-source-6.12 and patches them; installed under updates/,
+# it is found before the kernel's own driver.
+PACKAGE_NAME="kaizian-mb81-speakers"
+PACKAGE_VERSION="#MODULE_VERSION#"
+PRE_BUILD="prepare $kernelver"
+MAKE[0]="make -C $kernel_source_dir M=$dkms_tree/$module/$module_version/build modules"
+CLEAN="make clean"
+BUILT_MODULE_NAME[0]="snd-hda-codec-cirrus"
+DEST_MODULE_LOCATION[0]="/updates/dkms"
+AUTOINSTALL="yes"
+BUILD_EXCLUSIVE_KERNEL="^6\.12\."

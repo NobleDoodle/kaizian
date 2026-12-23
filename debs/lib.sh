@@ -32,10 +32,12 @@ privileged_engine() {
 # the archive already holds (debs/promote.sh refuses a version whose bytes changed).
 
 # built_packages -> the names of every package Kaizian builds, one per line: its own
-# (debs/own.list), the pinned ones of debs/build.sh, and the extras (debs/extras.list).
+# (debs/own.list), the others of debs/build.sh (the pinned ones and the MacBook8,1's drivers),
+# and the extras (debs/extras.list).
 built_packages() {
     sed 's/#.*//' "$REPO/debs/own.list" | awk 'NF { print $1 }'
-    printf '%s\n' kaizian-hyprbars kaizian-quickshell kaizian-archive-keyring
+    printf '%s\n' kaizian-hyprbars kaizian-quickshell kaizian-archive-keyring \
+        kaizian-macbook8-1-speakers-dkms kaizian-facetimehd-dkms
     awk '!/^#/ && NF { print $2 }' "$REPO/debs/extras.list"
 }
 

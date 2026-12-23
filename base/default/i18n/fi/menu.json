@@ -660,6 +660,10 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.camera-facetimehd": {
+    "label": "FaceTime-kamera",
+    "description": "Applen laiteohjelmisto ja ajuri tämän MacBookin kameralle"
+  },
   "install.browser.chromium": {
     "label": "Chromium"
   },

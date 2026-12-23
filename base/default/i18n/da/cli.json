@@ -414,5 +414,9 @@
   "windowsVm.proceed": "Fortsæt med denne konfiguration?",
   "windowsVm.ramHeader": "Hvor meget RAM vil du tildele Windows VM?",
   "windowsVm.usernameHeader": "Indtast Windows-brugernavn:",
-  "windowsVm.usernamePlaceholder": "Brugernavn (Tryk på Enter for at bruge standard: %1)"
+  "windowsVm.usernamePlaceholder": "Brugernavn (Tryk på Enter for at bruge standard: %1)",
+  "macbook81.speakersReady": "MacBook-højttalerne er klar",
+  "macbook81.speakersReadyBody": "Deres driver er installeret. Genstart for at høre dem.",
+  "facetimehd.hibernateCancelled": "Dvale annulleret",
+  "facetimehd.hibernateCancelledBody": "Luk appen, der bruger kameraet, og prøv igen: kameraets driver får dvale til at hænge, mens kameraet er i brug."
 }

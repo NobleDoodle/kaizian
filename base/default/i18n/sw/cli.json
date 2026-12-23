@@ -414,5 +414,9 @@
   "windowsVm.proceed": "Endelea na usanidi huu?",
   "windowsVm.ramHeader": "Unataka kuitengea Windows VM RAM kiasi gani?",
   "windowsVm.usernameHeader": "Weka jina la mtumiaji la Windows:",
-  "windowsVm.usernamePlaceholder": "Jina la mtumiaji (Bonyeza Enter kutumia chaguomsingi: %1)"
+  "windowsVm.usernamePlaceholder": "Jina la mtumiaji (Bonyeza Enter kutumia chaguomsingi: %1)",
+  "macbook81.speakersReady": "Spika za MacBook ziko tayari",
+  "macbook81.speakersReadyBody": "Kiendeshaji chake kimesakinishwa. Washa upya ili uzisikie.",
+  "facetimehd.hibernateCancelled": "Kusinzia kumeghairiwa",
+  "facetimehd.hibernateCancelledBody": "Funga programu inayotumia kamera, kisha ujaribu tena: kiendeshaji cha kamera hukwamisha kusinzia wakati kamera inatumika."
 }

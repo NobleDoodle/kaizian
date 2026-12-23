@@ -365,6 +365,19 @@ desktop_system_tuning() {
     tune systemd/system/plocate-updatedb.service.d/10-kaizian.conf
     install -D -m 0755 "$KAIZIAN/default/systemd/system-sleep/kaizian-sleep-stats" \
         /usr/lib/systemd/system-sleep/kaizian-sleep-stats
+    # The MacBook8,1 (each piece does nothing on another machine): dw_dmac_pci declined, in the
+    # initramfs too, so its keyboard and trackpad work from the first boot and at the disk password
+    # prompt; and the sleep hook that brings them back after a wake.
+    local mb=$KAIZIAN/default/macbook8-1
+    install -D -m 0755 "$mb/dw-dmac-pci-guard" /usr/lib/kaizian/macbook8-1/dw-dmac-pci-guard
+    install -D -m 0644 "$mb/modprobe.conf" /etc/modprobe.d/kaizian-macbook8-1.conf
+    install -D -m 0755 "$mb/initramfs-hook" /usr/share/initramfs-tools/hooks/kaizian-macbook8-1
+    install -D -m 0755 "$KAIZIAN/default/systemd/system-sleep/kaizian-macbook8-1" \
+        /usr/lib/systemd/system-sleep/kaizian-macbook8-1
+    # Its speaker driver's installer (kaizian-apply-macbook8-1 enables it on that model alone).
+    install -D -m 0644 -t /usr/lib/systemd/system \
+        "$KAIZIAN/default/systemd/system/kaizian-macbook8-1-speakers.service" \
+        "$KAIZIAN/default/systemd/system/kaizian-macbook8-1-speakers.timer"
     # The Shure MV7+ microphone's settings (kaizian-audio-mv7plus) for the session's user.
     tune udev/rules.d/62-shure-mv7plus.rules
     # Nautilus' "Send via LocalSend" (kaizian-menu-share), where nautilus-python loads it.

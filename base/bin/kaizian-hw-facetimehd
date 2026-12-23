@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# kaizian:summary=Detect a Broadcom FaceTime HD PCIe webcam (14e4:1570)
+
+# Read sysfs PCI IDs directly rather than lspci, which wakes suspended devices.
+shopt -s nullglob
+for device in "${KAIZIAN_PCI_DEVICES_PATH:-/sys/bus/pci/devices}"/*; do
+  { [[ $(<"$device/vendor") == 0x14e4 && $(<"$device/device") == 0x1570 ]]; } 2>/dev/null && exit 0
+done
+exit 1

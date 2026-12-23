@@ -421,5 +421,9 @@
   "windowsVm.proceed": "Tęsti su šia konfigūracija?",
   "windowsVm.ramHeader": "Kiek RAM norėtumėte skirti Windows VM?",
   "windowsVm.usernameHeader": "Įveskite Windows vartotojo vardą:",
-  "windowsVm.usernamePlaceholder": "Vartotojo vardas (Spauskite Enter naudoti numatytąjį: %1)"
+  "windowsVm.usernamePlaceholder": "Vartotojo vardas (Spauskite Enter naudoti numatytąjį: %1)",
+  "macbook81.speakersReady": "„MacBook“ garsiakalbiai paruošti",
+  "macbook81.speakersReadyBody": "Jų tvarkyklė įdiegta. Paleiskite iš naujo, kad juos išgirstumėte.",
+  "facetimehd.hibernateCancelled": "Hibernacija atšaukta",
+  "facetimehd.hibernateCancelledBody": "Uždarykite programą, kuri naudoja kamerą, ir bandykite dar kartą: kameros tvarkyklė užstringa hibernaciją, kol kamera naudojama."
 }

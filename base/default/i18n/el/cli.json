@@ -414,5 +414,9 @@
   "windowsVm.proceed": "Συνέχεια με αυτή τη διαμόρφωση;",
   "windowsVm.ramHeader": "Πόση RAM θέλετε να εκχωρήσετε στο Windows VM;",
   "windowsVm.usernameHeader": "Εισαγάγετε όνομα χρήστη Windows:",
-  "windowsVm.usernamePlaceholder": "Όνομα χρήστη (Πατήστε Enter για την προεπιλογή: %1)"
+  "windowsVm.usernamePlaceholder": "Όνομα χρήστη (Πατήστε Enter για την προεπιλογή: %1)",
+  "macbook81.speakersReady": "Τα ηχεία του MacBook είναι έτοιμα",
+  "macbook81.speakersReadyBody": "Το πρόγραμμα οδήγησής τους εγκαταστάθηκε. Κάντε επανεκκίνηση για να τα ακούσετε.",
+  "facetimehd.hibernateCancelled": "Η αδρανοποίηση ακυρώθηκε",
+  "facetimehd.hibernateCancelledBody": "Κλείστε την εφαρμογή που χρησιμοποιεί την κάμερα και δοκιμάστε ξανά: το πρόγραμμα οδήγησης της κάμερας κολλάει την αδρανοποίηση όσο αυτή χρησιμοποιείται."
 }

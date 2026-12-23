@@ -1,0 +1,45 @@
+#!/bin/sh
+# The snd_hda_intel options the MacBook8,1 speaker driver needs, written on that model alone:
+#   write-options [conf]       (default /etc/modprobe.d/kaizian-macbook8-1-speakers.conf)
+# The speakers play through a clock the firmware leaves locked for the startup chime, and a reset
+# of the HDA link latches it until the next cold boot. So the CS4208's controller (0000:00:1b.0)
+# is attached without that reset (probe_only=2) to codec 0 alone (probe_mask=0x101), in
+# immediate command mode (single_cmd=1, which that attach needs to find the codec), and never
+# powered down (power_save=0, which would also power down the speaker amplifier). probe_only and
+# probe_mask are per controller, in the order the kernel probes them: PCI address order. Every
+# other controller (the HDMI audio) keeps the defaults.
+set -eu
+LC_ALL=C
+export LC_ALL
+
+conf=${1:-/etc/modprobe.d/kaizian-macbook8-1-speakers.conf}
+pci=${KAIZIAN_PCI_DEVICES_PATH:-/sys/bus/pci/devices}
+cs4208=0000:00:1b.0
+
+product=
+{ read -r product <"${KAIZIAN_DMI_PRODUCT_NAME:-/sys/class/dmi/id/product_name}"; } 2>/dev/null || true
+[ "$product" = "MacBook8,1" ] || exit 0
+
+only='' mask='' found='' list=''
+for device in "$pci"/*; do
+    class=
+    { read -r class <"$device/class"; } 2>/dev/null || continue
+    case $class in 0x0403*) ;; *) continue ;; esac
+    if [ "${device##*/}" = "$cs4208" ]; then o=2 m=0x101 found=1; else o=0 m=-1; fi
+    only=${only:+$only,}$o
+    list=${list:+$list }${device##*/}
+    mask=${mask:+$mask,}$m
+done
+if [ -z "$found" ]; then
+    echo "kaizian-macbook8-1-speakers: no HDA controller at $cs4208; the speaker options are not written" >&2
+    exit 1
+fi
+
+mkdir -p "$(dirname "$conf")"
+cat >"$conf.new" <<CONF
+# Written by kaizian-macbook8-1-speakers-dkms for this MacBook8,1's speakers (removed with it).
+# The CS4208's controller $cs4208 attaches without a link reset, which would silence the
+# speakers until the next cold boot. Controllers in PCI order: $list
+options snd_hda_intel single_cmd=1 power_save=0 probe_only=$only probe_mask=$mask
+CONF
+mv -f "$conf.new" "$conf"

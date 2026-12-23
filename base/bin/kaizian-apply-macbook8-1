@@ -1,0 +1,104 @@
+#!/bin/bash
+
+# kaizian:summary=Set a MacBook8,1's sleep and install its speaker driver; nothing on any other computer
+# kaizian:args=[--speakers]
+# kaizian:requires-sudo=true
+# kaizian:hidden=true
+
+# The 12-inch MacBook of early 2015 (MacBook8,1), after the MacBook8,1 Debian guide
+# (pmgart/macbook8-1-debian-guide). The installer, kaizian-desktop's postinst and the
+# hibernation commands run it; it rewrites only its own files, so it can run any number of times:
+#
+#   kaizian-apply-macbook8-1             the sleep settings, and the speaker driver's installer
+#   kaizian-apply-macbook8-1 --speakers  install the speaker driver now (needs the network);
+#                                        kaizian-macbook8-1-speakers.service runs it
+#
+# Sleep: s2idle for suspend and a plain power-off once the hibernation image is written, the
+# guide's settings for this model (as systemd's own MemorySleepMode, not a boot parameter). Once
+# hibernation is set up (kaizian-hibernation-setup), closing the lid on battery suspends and
+# hibernates two hours later, so a forgotten MacBook does not run flat; on power Kaizian keeps the
+# lid as everywhere (logind.conf.d/30-lid-external-power.conf).
+#
+# Speakers: the internal speakers need a patched Cirrus codec driver
+# (kaizian-macbook8-1-speakers-dkms, built here by DKMS). It is installed from Kaizian's
+# repository by a timer that tries again every hour until it is in, since a first boot may be
+# offline; then the timer turns itself off.
+
+set -euo pipefail
+
+# shellcheck source=../lib/kaizian.sh
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
+
+sleep_conf=${KAIZIAN_SLEEP_CONFIG_DIR:-/etc/systemd/sleep.conf.d}/kaizian-macbook8-1.conf
+lid_conf=${KAIZIAN_LOGIND_CONFIG_DIR:-/etc/systemd/logind.conf.d}/40-kaizian-macbook8-1.conf
+speakers=kaizian-macbook8-1-speakers-dkms
+timer=kaizian-macbook8-1-speakers.timer
+
+case ${1:-} in
+  "" | --speakers) ;;
+  *) echo "Usage: kaizian-apply-macbook8-1 [--speakers]" >&2; exit 2 ;;
+esac
+
+if ! kaizian-hw-macbook8-1; then
+  # Its own files exist elsewhere only on a disk that moved out of a MacBook8,1.
+  if [[ -e $sleep_conf || -e $lid_conf ]]; then as_root rm -f -- "$sleep_conf" "$lid_conf"; fi
+  exit 0
+fi
+
+installed() { [[ $(dpkg-query -W -f '${db:Status-Abbrev}' "$1" 2>/dev/null) == ii* ]]; }
+
+if [[ ${1:-} == --speakers ]]; then
+  if ! installed "$speakers"; then
+    if ! kaizian-pkg-add "$speakers"; then
+      echo "The MacBook speaker driver did not install (offline?); the timer tries again within the hour" >&2
+      exit 1
+    fi
+    # snd_hda_intel takes its new options, and the codec the patched driver, at the next boot.
+    notify_seats macbook81.speakersReady macbook81.speakersReadyBody
+  fi
+  as_root systemctl disable --now "$timer" >/dev/null 2>&1 || true
+  exit 0
+fi
+
+# write <file> <text>: replaced whole, beside itself then renamed, and only when it differs.
+write() {
+  [[ -f $1 && $(<"$1") == "$2" ]] && return 0
+  as_root mkdir -p -- "$(dirname -- "$1")"
+  printf '%s\n' "$2" | as_root tee "$1.new" >/dev/null
+  as_root mv -f -- "$1.new" "$1"
+}
+
+hibernation_ready() {
+  kaizian-hibernation-available && [[ $(kaizian-boot-cmdline get resume) == *resume_offset=[0-9]* ]]
+}
+
+header="# Written by kaizian-apply-macbook8-1 for this MacBook8,1, which rewrites it: put changes in a file of your own."
+sleep_settings="$header
+[Sleep]
+MemorySleepMode=s2idle
+HibernateMode=shutdown"
+if hibernation_ready; then
+  write "$sleep_conf" "$sleep_settings
+HibernateDelaySec=2h"
+  write "$lid_conf" "$header
+[Login]
+HandleLidSwitch=suspend-then-hibernate"
+  # A suspend-then-hibernate wakes from s2idle on the RTC alarm, which needs the ACPI alarm
+  # (kaizian-hibernation-setup sets it on machines already in s2idle; this one is only once
+  # systemd puts it there). It reaches the boot menu at the next rebuild, which the hibernation
+  # setup and every apt run do.
+  if [[ -z $(kaizian-boot-cmdline get rtc-alarm) ]]; then
+    as_root kaizian-boot-cmdline set rtc-alarm rtc_cmos.use_acpi_alarm=1
+  fi
+  echo "MacBook8,1: s2idle sleep; closing the lid on battery hibernates after two hours"
+else
+  write "$sleep_conf" "$sleep_settings"
+  if [[ -e $lid_conf ]]; then as_root rm -f -- "$lid_conf"; fi
+  echo "MacBook8,1: s2idle sleep (the lid hibernates later once hibernation is set up)"
+fi
+
+if ! installed "$speakers" && ! kaizian-live-session; then
+  # Enabled, not started: started from a package's postinst, it would find dpkg busy.
+  as_root systemctl enable "$timer" >/dev/null 2>&1 || echo "Could not enable $timer" >&2
+  echo "MacBook8,1: the speaker driver installs within minutes of the next boot"
+fi

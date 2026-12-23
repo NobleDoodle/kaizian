@@ -1,0 +1,9 @@
+# patjak/facetimehd, under a name of its own so a copy installed by hand (facetimehd/0.7.0.1)
+# is not taken for it; installed under updates/ like every DKMS module of Debian's.
+PACKAGE_NAME="kaizian-facetimehd"
+PACKAGE_VERSION="#MODULE_VERSION#"
+MAKE[0]="make -C $kernel_source_dir M=$dkms_tree/$module/$module_version/build modules"
+CLEAN="rm -rf *.o *.ko *.mod *.mod.c .*.cmd modules.order Module.symvers"
+BUILT_MODULE_NAME[0]="facetimehd"
+DEST_MODULE_LOCATION[0]="/updates/dkms"
+AUTOINSTALL="yes"

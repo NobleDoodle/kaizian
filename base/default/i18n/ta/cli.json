@@ -414,5 +414,9 @@
   "windowsVm.proceed": "இந்த உள்ளமைவுடன் தொடரவா?",
   "windowsVm.ramHeader": "Windows VM க்கு எவ்வளவு RAM ஒதுக்க விரும்புகிறீர்கள்?",
   "windowsVm.usernameHeader": "Windows பயனர்பெயரை உள்ளிடவும்:",
-  "windowsVm.usernamePlaceholder": "பயனர்பெயர் (இயல்புநிலையைப் பயன்படுத்த Enter ஐ அழுத்தவும்: %1)"
+  "windowsVm.usernamePlaceholder": "பயனர்பெயர் (இயல்புநிலையைப் பயன்படுத்த Enter ஐ அழுத்தவும்: %1)",
+  "macbook81.speakersReady": "MacBook ஸ்பீக்கர்கள் தயார்",
+  "macbook81.speakersReadyBody": "அவற்றின் டிரைவர் நிறுவப்பட்டது. கேட்க மறுதொடக்கம் செய்யுங்கள்.",
+  "facetimehd.hibernateCancelled": "உறக்கம் ரத்தானது",
+  "facetimehd.hibernateCancelledBody": "கேமராவைப் பயன்படுத்தும் ஆப்பை மூடிவிட்டு மீண்டும் முயலுங்கள்: கேமரா பயன்பாட்டில் இருக்கும்போது அதன் டிரைவர் உறக்கத்தை நிறுத்திவிடும்."
 }

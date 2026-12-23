@@ -660,6 +660,10 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.camera-facetimehd": {
+    "label": "كاميرا FaceTime",
+    "description": "برنامج Apple الثابت وبرنامج التشغيل لكاميرا جهاز MacBook هذا"
+  },
   "install.browser.chromium": {
     "label": "Chromium"
   },

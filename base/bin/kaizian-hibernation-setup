@@ -88,6 +88,9 @@ fi
 
 printf 'RESUME=%s\n' "$resume" | sudo tee "$RESUME_CONF" >/dev/null
 
+# A MacBook8,1 hibernates from a closed lid from now on (nothing on another machine).
+kaizian-apply-macbook8-1 || echo "Could not set the MacBook8,1's lid to hibernate" >&2
+
 if ! $NO_REBUILD; then
   echo "Rebuilding the boot images..."
   if ! sudo kaizian-boot-rebuild; then

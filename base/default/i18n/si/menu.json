@@ -660,6 +660,10 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.camera-facetimehd": {
+    "label": "FaceTime කැමරාව",
+    "description": "මෙම MacBook කැමරාව සඳහා Apple ස්ථිරාංග සහ ධාවකය"
+  },
   "install.browser.chromium": {
     "label": "Chromium"
   },

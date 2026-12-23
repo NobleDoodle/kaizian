@@ -660,6 +660,10 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.camera-facetimehd": {
+    "label": "FaceTime 摄像头",
+    "description": "此 MacBook 摄像头所需的 Apple 固件和驱动程序"
+  },
   "install.browser.chromium": {
     "label": "Chromium"
   },

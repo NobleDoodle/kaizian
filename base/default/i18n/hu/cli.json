@@ -414,5 +414,9 @@
   "windowsVm.proceed": "Folytatás ezzel a konfigurációval?",
   "windowsVm.ramHeader": "Mennyi RAM-ot kapjon a Windows VM?",
   "windowsVm.usernameHeader": "Windows-felhasználónév:",
-  "windowsVm.usernamePlaceholder": "Felhasználónév (Enter lenyomásával az alapértelmezett: %1)"
+  "windowsVm.usernamePlaceholder": "Felhasználónév (Enter lenyomásával az alapértelmezett: %1)",
+  "macbook81.speakersReady": "A MacBook hangszórói készen állnak",
+  "macbook81.speakersReadyBody": "Az illesztőprogramjuk telepítve van. Indítsd újra, hogy halld őket.",
+  "facetimehd.hibernateCancelled": "Hibernálás megszakítva",
+  "facetimehd.hibernateCancelledBody": "Zárd be a kamerát használó alkalmazást, majd próbáld újra: a kamera illesztőprogramja használat közben megakasztja a hibernálást."
 }

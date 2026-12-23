@@ -428,5 +428,9 @@
   "windowsVm.proceed": "Kontynuować z tą konfiguracją?",
   "windowsVm.ramHeader": "Ile pamięci RAM przydzielić Windows VM?",
   "windowsVm.usernameHeader": "Podaj nazwę użytkownika Windows:",
-  "windowsVm.usernamePlaceholder": "Nazwa użytkownika (naciśnij Enter, aby użyć domyślnej: %1)"
+  "windowsVm.usernamePlaceholder": "Nazwa użytkownika (naciśnij Enter, aby użyć domyślnej: %1)",
+  "macbook81.speakersReady": "Głośniki MacBooka gotowe",
+  "macbook81.speakersReadyBody": "Ich sterownik jest zainstalowany. Uruchom ponownie, aby je usłyszeć.",
+  "facetimehd.hibernateCancelled": "Hibernacja anulowana",
+  "facetimehd.hibernateCancelledBody": "Zamknij aplikację, która używa kamery, i spróbuj ponownie: sterownik kamery blokuje hibernację, gdy kamera jest w użyciu."
 }

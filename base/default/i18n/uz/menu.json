@@ -660,6 +660,10 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.camera-facetimehd": {
+    "label": "FaceTime kamerasi",
+    "description": "Bu MacBook kamerasi uchun Apple mikrodasturi va drayveri"
+  },
   "install.browser.chromium": {
     "label": "Chromium"
   },

@@ -1,0 +1,68 @@
+#!/bin/bash
+
+# systemd-sleep hook for the MacBook8,1 (12-inch MacBook, early 2015); on any other machine it
+# returns at once. After a wake the built-in keyboard and trackpad (applespi, on the LPSS SPI
+# controller) stay dead unless both are taken down before the sleep and brought back after it:
+# applespi is unloaded and the SPI controller unbound, then rebound and applespi loaded again,
+# with retries, since the first attempt after a wake does not always take. Hibernation also hangs
+# writing its image while brcmfmac drives the Broadcom Wi-Fi, so the Wi-Fi driver is out for it.
+# Behavior from the MacBook8,1 Debian guide (pmgart/macbook8-1-debian-guide), which credits
+# channelramble/macbook81-linux and JadeJitsu/macbook81-cachyos-spi-fix.
+#
+# It never fails: systemd ignores a failing hook anyway, and a sleep must not wait on the
+# keyboard. Its lines go to the journal (systemd-sleep keeps a hook's output).
+
+set -u
+
+product=
+{ read -r product <"${KAIZIAN_DMI_PRODUCT_NAME:-/sys/class/dmi/id/product_name}"; } 2>/dev/null
+[[ $product == "MacBook8,1" ]] || exit 0
+
+pci=${KAIZIAN_MB81_PCI_DEVICES:-/sys/bus/pci/devices}
+drivers=${KAIZIAN_MB81_PCI_DRIVERS:-/sys/bus/pci/drivers}
+input=${KAIZIAN_MB81_INPUT_DEVICES:-/proc/bus/input/devices}
+pause=${KAIZIAN_MB81_PAUSE:-0.3}
+spi=0000:00:15.4
+spi_driver=$drivers/pxa2xx_spi_pci
+
+say() { echo "kaizian-macbook8-1: $*"; }
+keyboard_alive() { grep -qs 'Apple SPI Keyboard' "$input"; }
+
+detach() {
+  modprobe -r applespi 2>/dev/null
+  if [[ -e $pci/$spi/driver ]]; then
+    echo "$spi" 2>/dev/null >"$spi_driver/unbind" || say "could not unbind the SPI controller $spi"
+  fi
+}
+
+attach() {
+  local try _
+  for try in 1 2 3; do
+    [[ -e $pci/$spi/driver ]] || echo "$spi" 2>/dev/null >"$spi_driver/bind" || say "could not bind the SPI controller $spi"
+    modprobe applespi 2>/dev/null
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+      keyboard_alive && { say "keyboard and trackpad back (attempt $try)"; return 0; }
+      sleep "$pause"
+    done
+    say "keyboard and trackpad not back after attempt $try"
+    detach
+    sleep "$pause"
+  done
+  say "keyboard and trackpad did not come back: an external keyboard, or a reboot, brings them back"
+  return 1
+}
+
+hibernating=false
+case ${2:-} in hibernate | hybrid-sleep | suspend-then-hibernate) hibernating=true ;; esac
+
+case ${1:-} in
+  pre)
+    detach
+    if $hibernating; then modprobe -r brcmfmac_wcc brcmfmac 2>/dev/null || say "could not unload the Wi-Fi driver"; fi
+    ;;
+  post)
+    attach
+    if $hibernating; then modprobe brcmfmac 2>/dev/null || say "could not load the Wi-Fi driver"; fi
+    ;;
+esac
+exit 0

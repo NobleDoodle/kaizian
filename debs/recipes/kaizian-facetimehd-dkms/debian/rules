@@ -1,0 +1,22 @@
+#!/usr/bin/make -f
+# patjak/facetimehd at the commit debs/versions.env pins (debs/build.sh fetches it), as DKMS
+# source; its own dkms.conf is replaced by ours (other name and module folder, no deprecated
+# MODULES_CONF: kaizian-install-camera-facetimehd blacklists bdc_pci on the model).
+include /usr/share/dpkg/pkg-info.mk
+P := debian/kaizian-facetimehd-dkms
+SRC := $(P)/usr/src/kaizian-facetimehd-$(DEB_VERSION_UPSTREAM)
+
+%:
+	dh $@
+
+override_dh_auto_configure override_dh_auto_build override_dh_auto_test override_dh_auto_clean override_dh_auto_install:
+
+override_dh_install:
+	install -d $(SRC)
+	install -m 0644 *.c *.h Makefile LICENSE $(SRC)/
+
+override_dh_dkms:
+	dh_dkms -V $(DEB_VERSION_UPSTREAM)
+
+override_dh_gencontrol:
+	dh_gencontrol -- "-Vkaizian:GitCommit=$(KAIZIAN_GIT_COMMIT)"

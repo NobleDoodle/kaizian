@@ -1,0 +1,3 @@
+# A new linux-source-6.12 (which apt may unpack after the kernel it belongs to): build the driver
+# for the kernels that lack it, since the pre-build step refused while the versions differed.
+interest-noawait /usr/src/linux-source-6.12.tar.xz

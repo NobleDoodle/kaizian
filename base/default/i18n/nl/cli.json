@@ -414,5 +414,9 @@
   "windowsVm.proceed": "Doorgaan met deze configuratie?",
   "windowsVm.ramHeader": "Hoeveel RAM wil je toewijzen aan Windows VM?",
   "windowsVm.usernameHeader": "Voer Windows-gebruikersnaam in:",
-  "windowsVm.usernamePlaceholder": "Gebruikersnaam (druk op Enter voor standaard: %1)"
+  "windowsVm.usernamePlaceholder": "Gebruikersnaam (druk op Enter voor standaard: %1)",
+  "macbook81.speakersReady": "MacBook-speakers klaar",
+  "macbook81.speakersReadyBody": "Hun stuurprogramma is geïnstalleerd. Herstart om ze te horen.",
+  "facetimehd.hibernateCancelled": "Sluimerstand geannuleerd",
+  "facetimehd.hibernateCancelledBody": "Sluit de app die de camera gebruikt en probeer het opnieuw: het stuurprogramma van de camera laat de sluimerstand vastlopen zolang de camera in gebruik is."
 }

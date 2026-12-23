@@ -414,5 +414,9 @@
   "windowsVm.proceed": "Halda áfram með þessar stillingar?",
   "windowsVm.ramHeader": "Hversu mikið RAM vilt þú úthluta Windows VM?",
   "windowsVm.usernameHeader": "Sláðu inn Windows notandanafn:",
-  "windowsVm.usernamePlaceholder": "Notandanafn (ýttu á Enter til að nota sjálfgefið: %1)"
+  "windowsVm.usernamePlaceholder": "Notandanafn (ýttu á Enter til að nota sjálfgefið: %1)",
+  "macbook81.speakersReady": "Hátalarar MacBook eru tilbúnir",
+  "macbook81.speakersReadyBody": "Rekill þeirra er uppsettur. Endurræstu til að heyra í þeim.",
+  "facetimehd.hibernateCancelled": "Hætt við dvala",
+  "facetimehd.hibernateCancelledBody": "Lokaðu forritinu sem notar myndavélina og reyndu aftur: rekill myndavélarinnar frystir dvalann á meðan hún er í notkun."
 }

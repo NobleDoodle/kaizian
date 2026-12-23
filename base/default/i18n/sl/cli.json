@@ -428,5 +428,9 @@
   "windowsVm.proceed": "Nadaljevati s to konfiguracijo?",
   "windowsVm.ramHeader": "Koliko RAM želite dodeliti VM Windows?",
   "windowsVm.usernameHeader": "Vnesite uporabniško ime za Windows:",
-  "windowsVm.usernamePlaceholder": "Uporabniško ime (pritisnite Enter za privzeto: %1)"
+  "windowsVm.usernamePlaceholder": "Uporabniško ime (pritisnite Enter za privzeto: %1)",
+  "macbook81.speakersReady": "Zvočniki MacBooka so pripravljeni",
+  "macbook81.speakersReadyBody": "Njihov gonilnik je nameščen. Znova zaženite, da jih boste slišali.",
+  "facetimehd.hibernateCancelled": "Mirovanje preklicano",
+  "facetimehd.hibernateCancelledBody": "Zaprite aplikacijo, ki uporablja kamero, in poskusite znova: gonilnik kamere med njeno uporabo zatakne mirovanje."
 }

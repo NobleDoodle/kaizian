@@ -660,6 +660,10 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.camera-facetimehd": {
+    "label": "Camera FaceTime",
+    "description": "Firmware của Apple và trình điều khiển cho camera của MacBook này"
+  },
   "install.browser.chromium": {
     "label": "Chromium"
   },

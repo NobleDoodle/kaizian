@@ -660,6 +660,10 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.camera-facetimehd": {
+    "label": "FaceTime-myndavél",
+    "description": "Fastbúnaður Apple og rekill fyrir myndavél þessarar MacBook"
+  },
   "install.browser.chromium": {
     "label": "Chromium"
   },
