@@ -9,7 +9,9 @@
 #   2. unbuilds the module, as a build refused for a lagging linux-source leaves it, and fires the
 #      package's linux-source trigger: it builds again;
 #   3. installs kaizian-facetimehd-dkms: DKMS builds facetimehd for that kernel;
-#   4. purges both: no module, no source, nothing of theirs left.
+#   4. purges both: no module, no source, nothing of theirs left;
+#   5. builds an initramfs with the keyboard fix's hook (MODULES=most): the guard and its rule are
+#      in it beside the keyboard's modules, and the guard works in busybox's and klibc's shells.
 #
 #   debs/check-macbook8-1.sh [deb folder]     (default out/debs; PODMAN: debs/lib.sh)
 #
@@ -68,6 +70,35 @@ inside() {
     check "purged: the stock Cirrus driver is back" bash -c '[[ $(modinfo -k "$1" -n snd_hda_codec_cirrus) == */kernel/sound/* ]]' _ "$k"
     check "purged: no facetimehd" bash -c '! modinfo -k "$1" -n facetimehd' _ "$k"
     check "purged: no source, no DKMS tree" bash -c '! compgen -G "/usr/src/kaizian-*" && ! compgen -G "/var/lib/dkms/kaizian-*"'
+    # The keyboard fix's initramfs hook (kaizian-desktop's: chroot/desktop.sh installs these three
+    # files), with Debian's initramfs-tools and Kaizian's MODULES=most, and the guard in the two
+    # shells an initramfs may have.
+    apt-get install -y -qq --no-install-recommends initramfs-tools busybox klibc-utils >/dev/null
+    install -D -m 0755 /mb/dw-dmac-pci-guard /usr/lib/kaizian/macbook8-1/dw-dmac-pci-guard
+    install -D -m 0644 /mb/modprobe.conf /etc/modprobe.d/kaizian-macbook8-1.conf
+    install -D -m 0755 /mb/initramfs-hook /usr/share/initramfs-tools/hooks/kaizian-macbook8-1
+    sed -i 's/^MODULES=.*/MODULES=most/' /etc/initramfs-tools/initramfs.conf
+    mkinitramfs -o /tmp/initrd.img "$k" >/tmp/mkinitramfs.log 2>&1 || { cat /tmp/mkinitramfs.log; die "mkinitramfs failed"; }
+    lsinitramfs /tmp/initrd.img >/tmp/initrd.list
+    check "the initramfs holds the guard and the rule" bash -c 'grep -qx "usr/lib/kaizian/macbook8-1/dw-dmac-pci-guard" /tmp/initrd.list && grep -qx "etc/modprobe.d/kaizian-macbook8-1.conf" /tmp/initrd.list'
+    check "the hook warned about nothing" bash -c '! grep -q kaizian-macbook8-1 /tmp/mkinitramfs.log'
+    for m in dw_dmac_pci applespi spi-pxa2xx-pci intel-lpss-pci; do
+        check "the initramfs holds $m (MODULES=most)" bash -c 'grep -qE "/$1\.ko" /tmp/initrd.list || grep -qE "/${1//_/-}\.ko" /tmp/initrd.list' _ "$m"
+    done
+    check "and no HDA codec driver (the speaker driver is loaded from the root, after the boot)" bash -c '! grep -q "snd-hda" /tmp/initrd.list'
+    mkdir -p /tmp/fake-bin; printf '#!/bin/sh\necho "$*" >/tmp/modprobe.call\n' >/tmp/fake-bin/modprobe; chmod +x /tmp/fake-bin/modprobe
+    sed "s|^PATH=.*|PATH=/tmp/fake-bin|" /mb/dw-dmac-pci-guard >/tmp/guard
+    echo "MacBook8,1" >/tmp/mb81; echo "Other" >/tmp/other
+    klibc_sh=$(grep -m1 -E '/klibc/bin/sh(\.shared)?$' < <(dpkg -L klibc-utils) || true)
+    check "klibc's shell is there to try" test -x "$klibc_sh"
+    for sh in "busybox sh" ${klibc_sh:+"$klibc_sh"}; do
+        rm -f /tmp/modprobe.call
+        KAIZIAN_DMI_PRODUCT_NAME=/tmp/other KAIZIAN_KMSG=/tmp/kmsg $sh /tmp/guard x=1
+        check "guard ($sh): another machine loads it" grep -qx -- "--ignore-install dw_dmac_pci x=1" /tmp/modprobe.call
+        rm -f /tmp/modprobe.call
+        KAIZIAN_DMI_PRODUCT_NAME=/tmp/mb81 KAIZIAN_KMSG=/tmp/kmsg $sh /tmp/guard x=1
+        check "guard ($sh): a MacBook8,1 does not" test ! -e /tmp/modprobe.call
+    done
     echo "check-macbook8-1: $ok passed, $fail failed"
     ((fail == 0))
 }
@@ -90,5 +121,5 @@ for p in kaizian-macbook8-1-speakers-dkms kaizian-facetimehd-dkms; do
     compgen -G "$DEBS/${p}_*.deb" >/dev/null || die "no $p package in $DEBS: run debs/build.sh speakers facetimehd"
 done
 "${podman[@]}" run --rm --network host --memory=4g --memory-swap=4g \
-    -v "$REPO/debs/check-macbook8-1.sh":/check.sh:ro -v "$DEBS":/debs:ro \
+    -v "$REPO/debs/check-macbook8-1.sh":/check.sh:ro -v "$DEBS":/debs:ro -v "$REPO/base/default/macbook8-1":/mb:ro \
     "$DEBIAN_IMAGE" bash /check.sh --inside
