@@ -265,7 +265,7 @@
       el.classList.toggle("is-active", el.dataset.themePick === slug);
     });
     // The layout pictures are of the theme being previewed.
-    if (document.getElementById("layout-options")) renderLayouts();
+    if (document.getElementById("layout-strip")) renderLayouts();
   }
 
   let currentTab = "files";
@@ -286,8 +286,8 @@
     return `assets/layouts/${theme}/${layout}.webp`;
   }
 
-  // One set of cards and the inspector beside them: the defaults' tabs use one, System
-  // Layouts its own. ids names the elements: options, title, desc, list, cmd, note, shot.
+  // The defaults' cards and the inspector beside them. ids names the elements: options,
+  // title, desc, list, cmd and note.
   function renderPanel(ids, spec, selectedId, pick) {
     const optionsWrap = document.getElementById(ids.options);
     optionsWrap.innerHTML = "";
@@ -329,11 +329,6 @@
     });
 
     const chosen = spec.options.find((o) => o.id === selectedId) || spec.options[0];
-    if (ids.shot) {
-      const big = document.getElementById(ids.shot);
-      big.src = layoutShot(chosen.id);
-      big.alt = `The ${chosen.name} layout on a Kaizian desktop, in the ${themeName()} theme`;
-    }
     document.getElementById(ids.title).textContent = `${spec.title} — ${chosen.name}`;
     document.getElementById(ids.desc).textContent = spec.desc;
     document.getElementById(ids.cmd).textContent = chosen.cmd;
@@ -361,14 +356,73 @@
                 (id) => { selectedByTab[tabKey] = id; renderChoiceTab(tabKey); });
   }
 
-  // System Layouts, a section of its own: the cards, and the selected layout's picture in
-  // the theme the page previews.
-  let selectedLayout = "kaizian";
+  // System Layouts, a section of its own: a carousel of the layouts' pictures, in the theme
+  // the page previews, with arrows, the keys and a swipe, and a strip of the drawn cards to
+  // pick from. The picture, its caption and the strip fit one screen.
+  let selectedLayout = 0;
+  function wireFor(opt) {
+    const wire = document.createElement("div");
+    wire.className = "layout-wire";
+    opt.wire.forEach((part) => {
+      const [kind, pos] = part.split(":");
+      const el = document.createElement("span");
+      el.className = `wire-${kind} ${pos}`;
+      wire.appendChild(el);
+    });
+    return wire;
+  }
+  function showLayout(index) {
+    const opts = LAYOUTS.options;
+    selectedLayout = (index + opts.length) % opts.length;
+    const opt = opts[selectedLayout];
+    const shot = document.getElementById("layout-shot");
+    shot.src = layoutShot(opt.id);
+    shot.alt = `The ${opt.name} layout on a Kaizian desktop, in the ${themeName()} theme`;
+    document.getElementById("layout-name").textContent = opt.name;
+    document.getElementById("layout-note").textContent = opt.note;
+    document.getElementById("layout-cmd").textContent = opt.cmd;
+    document.getElementById("layout-count").textContent = `${selectedLayout + 1} / ${opts.length}`;
+    document.querySelectorAll("#layout-strip .layout-chip").forEach((chip, i) => {
+      chip.classList.toggle("is-selected", i === selectedLayout);
+      chip.setAttribute("aria-selected", i === selectedLayout ? "true" : "false");
+    });
+    // The neighbors' pictures, so the arrows turn without a wait.
+    [-1, 1].forEach((d) => { new Image().src = layoutShot(opts[(selectedLayout + d + opts.length) % opts.length].id); });
+  }
   function renderLayouts() {
-    renderPanel({ options: "layout-options", title: "layout-title", desc: "layout-desc",
-                  list: "layout-list", cmd: "layout-cmd", note: "layout-note", shot: "layout-shot" },
-                LAYOUTS, selectedLayout,
-                (id) => { selectedLayout = id; renderLayouts(); });
+    const strip = document.getElementById("layout-strip");
+    if (!strip.children.length) {
+      LAYOUTS.options.forEach((opt, i) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "layout-chip";
+        chip.setAttribute("role", "tab");
+        chip.appendChild(wireFor(opt));
+        const nm = document.createElement("span");
+        nm.className = "layout-chip-name";
+        nm.textContent = opt.name;
+        chip.appendChild(nm);
+        chip.addEventListener("click", () => showLayout(i));
+        strip.appendChild(chip);
+      });
+      const carousel = document.getElementById("layout-carousel");
+      document.getElementById("layout-prev").addEventListener("click", () => showLayout(selectedLayout - 1));
+      document.getElementById("layout-next").addEventListener("click", () => showLayout(selectedLayout + 1));
+      carousel.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") { showLayout(selectedLayout - 1); e.preventDefault(); }
+        if (e.key === "ArrowRight") { showLayout(selectedLayout + 1); e.preventDefault(); }
+      });
+      let startX = null;
+      const stage = carousel.querySelector(".layout-stage");
+      stage.addEventListener("touchstart", (e) => { startX = e.touches[0].clientX; }, { passive: true });
+      stage.addEventListener("touchend", (e) => {
+        if (startX === null) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        startX = null;
+        if (Math.abs(dx) > 40) showLayout(selectedLayout + (dx < 0 ? 1 : -1));
+      });
+    }
+    showLayout(selectedLayout);
   }
 
   document.querySelectorAll("[data-theme-pick]").forEach((btn) => {
