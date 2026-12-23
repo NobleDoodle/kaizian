@@ -89,8 +89,8 @@
               <button class="theme-pill" data-theme-pick="verdant" type="button">Verdant</button>
               <button class="theme-pill" data-theme-pick="scotch" type="button">Scotch</button>
               <button class="theme-pill" data-theme-pick="joyful" type="button">Joyful</button>
-              <button class="theme-pill" data-theme-pick="tokyo-night" type="button">Tokyo Night</button>
               <button class="theme-pill" data-theme-pick="flexoki-light" type="button">Flexoki Light</button>
+              <button class="theme-pill" data-theme-pick="nord" type="button">Nord</button>
             </div>
           </div>
 
@@ -194,7 +194,7 @@
 
         <div class="bento-grid">
           <article class="bento-card wide">
-            <span class="bento-tag">org.kaizian.chroma</span>
+            <span class="bento-tag">org.kaizian.theme-sync</span>
             <h3>Theme Sync Across Apps &amp; Icons</h3>
             <p>
               Switch themes once and Theme Sync propagates colors across GTK 3/4, Qt/KDE, Chromium and Firefox-family browsers, Dark Reader, Vesktop, Flatpak apps, and folder/file-manager icons — with 27 curated themes and sandboxed desktop previews via <code>kaizian theme preview</code>.
@@ -234,10 +234,10 @@
           </article>
 
           <article class="bento-card">
-            <span class="bento-tag">Buoybar &middot; Pocket &middot; Runner</span>
+            <span class="bento-tag">Bar &middot; Pocket &middot; Runner</span>
             <h3>Wayland Desktop Polish</h3>
             <p>
-              Includes Buoybar, Pocket single-drawer tray, <code>kaizian-runner</code>, <code>msn-ctrl</code>, Lockscreen Settings, LocalSend, <code>disktree</code>, Snap screenshots, Calculator, Write, and Flatpak (Flathub) with Snap disabled.
+              Includes a floating bar, Pocket single-drawer tray, <code>kaizian-runner</code>, Workspaces (<code>kaizian.msn-ctrl</code>), Lockscreen Settings, LocalSend, <code>disktree</code>, Snap screenshots, Calculator, Write, and Flatpak (Flathub) with Snap disabled.
             </p>
           </article>
 
@@ -264,7 +264,7 @@
       <div class="container">
         <div class="section-header">
           <div class="section-kicker">Visual Consistency</div>
-          <h2>27 themes, one cohesive look</h2>
+          <h2>25 themes, one cohesive look</h2>
           <p>
             Click any card below to preview the theme and synchronize the entire page palette.
           </p>
@@ -303,19 +303,19 @@
             </div>
           </button>
 
-          <button class="gallery-card" data-theme-pick="tokyo-night" type="button">
-            <img src="assets/previews/tokyo-night.webp" alt="Tokyo Night theme desktop preview" loading="lazy">
-            <div class="gallery-meta">
-              <strong>Tokyo Night</strong>
-              <span>Curated &middot; Dark</span>
-            </div>
-          </button>
-
           <button class="gallery-card" data-theme-pick="flexoki-light" type="button">
             <img src="assets/previews/flexoki-light.webp" alt="Flexoki Light theme desktop preview" loading="lazy">
             <div class="gallery-meta">
               <strong>Flexoki Light</strong>
               <span>Curated &middot; Light</span>
+            </div>
+          </button>
+
+          <button class="gallery-card" data-theme-pick="nord" type="button">
+            <img src="assets/previews/nord.webp" alt="Nord theme desktop preview" loading="lazy">
+            <div class="gallery-meta">
+              <strong>Nord</strong>
+              <span>Curated &middot; Dark</span>
             </div>
           </button>
         </div>
@@ -350,7 +350,7 @@
           <div class="terminal-card">
             <div class="terminal-head">
               <div class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-              <span>build &amp; vm test</span>
+              <span>build &amp; iso check</span>
               <button class="copy-btn" data-copy-target="build-commands" type="button">Copy</button>
             </div>
             <pre><code id="build-commands"><span class="cmd-comment"># Clone and build the Debian 13 live ISO</span>
@@ -358,7 +358,7 @@ git clone https://github.com/NobleDoodle/kaizian.git
 cd kaizian
 bash iso/build.sh
 
-<span class="cmd-comment"># Run the automated KVM/QEMU offline install test</span>
+<span class="cmd-comment"># The ISO check: an offline install in a KVM/QEMU VM</span>
 tests/vm-test.sh --iso out/kaizian-*.iso</code></pre>
           </div>
 
@@ -366,7 +366,7 @@ tests/vm-test.sh --iso out/kaizian-*.iso</code></pre>
             <h3>Day-one commands</h3>
             <div class="cli-row">
               <code>kaizian-welcome</code>
-              <span>Walk through layout, browser, file manager, shell, editor, AI, and dictation</span>
+              <span>Walk through layout, browser, file manager, shell, editor, media, images, AI, and dictation</span>
             </div>
             <div class="cli-row">
               <code>kaizian-settings [page]</code>

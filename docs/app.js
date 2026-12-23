@@ -24,17 +24,17 @@
       img: "assets/previews/joyful.webp",
       desc: "Evergreen backdrop paired with maroon, rose, and seafoam."
     },
-    "tokyo-night": {
-      name: "Tokyo Night",
-      cmd: "Tokyo Night",
-      img: "assets/previews/tokyo-night.webp",
-      desc: "Classic cool indigo and electric blue, synced across GTK, terminals, and file manager."
-    },
     "flexoki-light": {
       name: "Flexoki Light",
       cmd: "Flexoki Light",
       img: "assets/previews/flexoki-light.webp",
       desc: "Warm paper light theme — proving Theme Sync handles daylight palettes just as cleanly."
+    },
+    nord: {
+      name: "Nord",
+      cmd: "Nord",
+      img: "assets/previews/nord.webp",
+      desc: "Arctic polar night with frost blues and aurora accents, from the Nord palette."
     }
   };
 
