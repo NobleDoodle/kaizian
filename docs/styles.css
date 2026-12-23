@@ -684,17 +684,20 @@ h1 {
   margin-bottom: 0.35rem;
 }
 
-.inspector-shot {
+/* The selected layout, across the whole width above the cards and the inspector. */
+.choice-shot {
+  grid-column: 1 / -1;
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--bg-code);
+  box-shadow: var(--shadow);
 }
 
-.inspector-shot[hidden] { display: none; }
+.choice-shot[hidden] { display: none; }
 
 .choice-inspector {
   background: var(--bg-card);

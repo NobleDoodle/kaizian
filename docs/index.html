@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <!-- ?v= changes with app.js or styles.css: Pages lets browsers keep each file for ten
        minutes, and a new page with the old script has tabs it knows nothing of. -->
-  <link rel="stylesheet" href="styles.css?v=20261223c">
+  <link rel="stylesheet" href="styles.css?v=20261223d">
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true"></div>
@@ -171,10 +171,10 @@
           </div>
 
           <div class="choice-body">
+            <img id="choice-shot" class="choice-shot" alt="" hidden>
             <div id="choice-options" class="choice-options" role="region" aria-live="polite"></div>
 
             <aside class="choice-inspector" aria-live="polite">
-              <img id="inspector-shot" class="inspector-shot" alt="" hidden>
               <h3 id="inspector-title">File Manager</h3>
               <p id="inspector-desc"></p>
               <ul id="inspector-list" class="choice-list"></ul>
@@ -559,6 +559,6 @@ tests/vm-test.sh --iso out/kaizian-*.iso</code></pre>
     </div>
   </footer>
 
-  <script src="app.js?v=20261223c"></script>
+  <script src="app.js?v=20261223d"></script>
 </body>
 </html>

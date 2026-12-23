@@ -336,7 +336,7 @@
     });
 
     const chosen = spec.options.find((o) => o.id === selectedId) || spec.options[0];
-    const big = document.getElementById("inspector-shot");
+    const big = document.getElementById("choice-shot");
     big.hidden = !spec.shots;
     if (spec.shots) {
       big.src = layoutShot(chosen.id, "");
