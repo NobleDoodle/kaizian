@@ -142,7 +142,7 @@ tests/              VM, package, installer, and live-apply tests (KAIZIAN_LIVE=u
 
 ## Community & Roadmap
 
-- **[ROADMAP.md](ROADMAP.md)** — First, fixing bugs and removing every Omarchy name and leftover (Phase 2); then Kaizian's own `.deb` packages (Phase 3); Floating Mode window zones, the plugin manager and app forks (Phase 4); an install script for an existing Debian 13 system, a live test session on the ISO, and the ISO built from the signed repo (Phase 5); and the 1.0 release gate (Phase 6). Each phase lists the work that runs in parallel.
+- **[ROADMAP.md](ROADMAP.md)** — Bugs fixed and every Omarchy name and leftover removed (Phase 2, done); Kaizian's own `.deb` packages (Phase 3, active); Floating Mode window zones and app forks (Phase 4, done but for human-written copy); the live test session and the ISO built from the signed repo (Phase 5, built); the 1.0 release gate (Phase 6); the install on an existing Debian 13 (Phase 7, alpha); and the plugin manager after 1.0. Each phase lists the work that runs in parallel.
 - **[CONTRIBUTING.md](CONTRIBUTING.md)** — Packaging conventions, isolated testing instructions, and pull request checklist.
 - **[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)** — Ground rules for civil, collaborative, on-topic discussion.
 - **[SECURITY.md](SECURITY.md)** — Private, anonymous vulnerability reporting via GitHub Security Advisories.
