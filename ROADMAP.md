@@ -77,7 +77,7 @@ Phases overlap. A lane that needs nothing from the phases before it may start ea
 
 ---
 
-## Phase 2 — Fix Bugs and Remove Omarchy *(Active, Primary)*
+## Phase 2 — Fix Bugs and Remove Omarchy *(Done 2026-12-22)*
 
 Kaizian still carries much of the Omarchy tree it was ported from. Measured on `dev` at `b04779f` (2026-12-11):
 
@@ -158,11 +158,11 @@ Scripted, one commit per area, tests and a VM install after each step:
 - [x] **LocalSend controller:** *(Kaizian builds its own; see 2H.)* its released binary (`controller-v2.0.4`) still keeps its identity in `~/.local/state/omarchy/localsend-controller`; the next controller release moves it to `kaizian/` (the source stays matched to the pinned release until then).
 - [x] The final paths are settled here, before Kaizian's own packages (3A), so installed machines switch paths once. *(Settled by steps 3 and 4: `/usr/share/kaizian`, `~/.config/kaizian`, `~/.local/state/kaizian`, `~/.local/share/kaizian`, `~/.cache/kaizian`, `org.kaizian.*`.)*
 
-### 2G Full Menu and Settings Walk, Then Bare Metal *(Gate)*
+### 2G Full Menu and Settings Walk, Then Bare Metal *(Done 2026-12-22)*
 - [ ] Walk every System Menu route, submenu, toggle, installer and helper on the renamed tree and fix everything still broken on Debian 13. *(2026-12-13: the menu walk ran in the test VM (274 conditions, 41 Settings pages and 114 actions ok; the HANGs were pickers and prompts) and the Settings walk on a laptop (every control on 41 pages). Fixed from them: Reset Shell gave upstream's bar; a bar plugin switched to live lost its built-in widgets; Share collided with Kaizian's LocalSend receiver; pactl was never installed; the AI switch flickered; stale extras doubled launchers and replaced Aether; Welcome drew Omarchy's logo. Left: the menu walk on the laptop, where Wi-Fi, Bluetooth, brightness and power rows do real work.)* *(2026-12-18: the menu walk ran on the laptop (`WALK_ON_HARDWARE=1`): 316 conditions, 123 actions and 42 Settings pages ok, 48 hangs that are pickers, terminals and windows that stay, no failures; 66 rows left to a person (radios, display, DNS, updates, channel, the shell's restart). Its journal check found the speaker-tuning service restarting every two seconds with no tuning, and the camera relay unit templates installed unrendered; both fixed. The Settings walk ran keyboard-driven in a headless sway while the session was locked (every page but Displays), then the Network page with a pointer. Still by hand: the radios, display scale and text size rows, the Displays page, and the hardware checks of 2B.)* *(2026-12-22, after the production-readiness review, on the test laptop: the menu walk passed 335 conditions, 135 actions and 42 Settings pages with no failures (44 hangs, all pickers and windows that stay). The Settings walk, keyboard-driven in a headless sway, passed every page up to Pointer, then failed most rows on the last five pages; walked again on their own they passed but for three controls that change the machine (DNS provider, Wi-Fi band, AI features) and the Close button, whose warning a key can't answer. Fixed from it: Settings said Super + W closes windows (Super + Q does); the walks now leave install, network and AI rows to a person.)*
 - [x] The Settings walk itself (e04ea19, 03e3011): it walks five pages at a time, restores the account from a snapshot at the end, and no longer loses the first key of a control. Found with it: Settings named Super + W as the close key (9caf689), and a floating workspace kept the Shadows switch from turning shadows off (894ff5a; the switch wins). Left to a person: DNS, the Wi-Fi band, AI, app installs, the boot image's rows, Window mode's question and the Close button's warning.
 - [ ] Expand [tests/menu-settings-audit.sh](tests/menu-settings-audit.sh) and [apps/settings/tests/run.sh](apps/settings/tests/run.sh) to cover what the walk found. *(Added 2026-12-13: the shipped shell.json is the bar a new install has; a bar plugin's widget snapshot is assigned, not passed to createObject; every tool Settings depends on is installed by the image; the Settings walk fails a control whose write failed and runs where polkit treats it as the desktop session.)*
-- [ ] Install from a cache-backed ISO on bare metal and verify cleanly.
+- [x] Install from a cache-backed ISO on bare metal and verify cleanly. *(The owner installed the ISO on bare metal several times; Phase 2 closed 2026-12-22. The walks' hand-checks and 2B's hardware checks continue under 2B.)*
 
 ### 2H Cut Every Dependency on Omarchy *(Gate)*
 Goal: Kaizian builds, installs and runs with nothing fetched from, called on or named after Omarchy's projects, servers or repositories. Upstream credit stays in [NOTICE](NOTICE) (the MIT license requires it), and the compatibility shim stays for third-party plugins (it is Kaizian's code, not a dependency). Inventory taken on `dev` at `5dac118`:
@@ -339,6 +339,14 @@ Today the ISO boots straight into the installer (root signs in on tty1), and car
 
 ### 6.2 NVIDIA 550
 - [ ] `nvidia-driver` 550 (`trixie-backports`) on kernel 6.12 on real hardware: detection and the keep/remove decision at install, the live session's safe-graphics entry, Hyprland and Quickshell rendering, external monitors, suspend and resume, lock before suspend, and hardware encoding in `gpu-screen-recorder`.
+
+### 6.2b MacBook8,1 (12-inch Retina MacBook, 2015)
+For a tester's machine, after pmgart/macbook8-1-debian-guide (Debian 13, kernel 6.12):
+- [ ] Keyboard and trackpad from the first boot of the ISO: `dw_dmac_pci` (a module in Debian's kernel) kept from loading on a MacBook8,1 only (DMI check at load time, in the initramfs too), the guide's `initcall_blacklist` without a kernel parameter.
+- [ ] Sleep: the SPI input rebind hook around suspend and hibernate, s2idle, and the lid's suspend-then-hibernate once hibernation is set up, on that model only.
+- [ ] Speakers: the guide's GPL patch to `snd-hda-codec-cirrus` as a DKMS package Kaizian builds, installed on that model, with its WirePlumber rule.
+- [ ] Camera: bring back FaceTime HD support (removed with the Apple Silicon paths in 58c8488): `facetimehd` by DKMS, and its firmware extracted from Apple's update on the machine, opt-in (Apple's firmware can't be shipped).
+- [ ] Checked on the tester's MacBook (no MacBook8,1 here).
 
 ### 6.3 Kaizian 1.0 Freeze and Maintenance
 - [ ] Tag `kaizian-1.0` and freeze `trixie-kaizian-stable` (read-only); from then on `stable` takes only `trixie-kaizian-security` (CVE fixes, critical bug fixes, `kaizian-hyprbars` ABI rebuilds) plus Debian's `trixie-security` and `trixie-backports`.
