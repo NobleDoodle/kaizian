@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <!-- ?v= changes with app.js or styles.css: Pages lets browsers keep each file for ten
        minutes, and a new page with the old script has tabs it knows nothing of. -->
-  <link rel="stylesheet" href="styles.css?v=20261223j">
+  <link rel="stylesheet" href="styles.css?v=20261223k">
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true"></div>
@@ -452,50 +452,70 @@ tests/vm-test.sh --iso out/kaizian-*.iso</code></pre>
           <article class="roadmap-card">
             <div class="roadmap-head">
               <h3>Phase 2 &middot; Fix Bugs &amp; Remove Omarchy</h3>
-              <span class="phase-badge is-next">Active</span>
+              <span class="phase-badge is-done">Done</span>
             </div>
             <p>
-              The first priority: fix every bug testers and VM runs find, delete Arch and upstream leftovers, rename every remaining Omarchy command, path and identifier to Kaizian (with a small shim for third-party plugins), then walk every menu and Settings route and verify on bare metal.
+              Arch and upstream leftovers deleted; every Omarchy command, path and identifier renamed to Kaizian, with a small shim that keeps third-party plugins working, and nothing fetched from its projects or servers; every menu and Settings route walked; a production-readiness review; and the ISO installed on bare metal.
             </p>
           </article>
 
           <article class="roadmap-card">
             <div class="roadmap-head">
               <h3>Phase 3 &middot; Kaizian's Own Packages</h3>
-              <span class="phase-badge">Next</span>
+              <span class="phase-badge is-next">Active</span>
             </div>
             <p>
-              Every Kaizian file as a <code>.deb</code> in the signed repo &mdash; core tools, the desktop, plugins, themes, Limine boot and snapshots &mdash; so every fix reaches installed machines through <code>kaizian-update</code>.
+              Every Kaizian file is a <code>.deb</code> in the signed repo &mdash; core tools, the desktop, Settings, Welcome, plugins, themes, Limine boot and snapshots &mdash; so every fix reaches installed machines through <code>kaizian-update</code>, and every wallpaper is human-made. Left: channel-neutral versions, so a package moves from <code>dev</code> to <code>test</code> to <code>stable</code> without a rebuild.
             </p>
           </article>
 
           <article class="roadmap-card">
             <div class="roadmap-head">
-              <h3>Phase 4 &middot; Floating Mode, Plugins &amp; Forks</h3>
-              <span class="phase-badge">Planned</span>
+              <h3>Phase 4 &middot; Floating Mode, Forks &amp; Copy</h3>
+              <span class="phase-badge is-done">Mostly done</span>
             </div>
             <p>
-              Windows 11-style window zones (<code>kaizian-zones</code>) with remembered sizes, edge-drag previews and a layouts picker; the <code>kaizian plugin</code> manager with a crash guard; and app forks only where patches cannot go upstream.
+              Done: Windows 11-style window zones with Snap Assist and snap groups, live Alt-Tab, saved layouts and title bar buttons; app forks that carry Kaizian's names, frozen at their versions for security fixes only. Left: human-written copy for the README and this site.
             </p>
           </article>
 
           <article class="roadmap-card">
             <div class="roadmap-head">
-              <h3>Phase 5 &middot; Install on Debian &amp; Live Session</h3>
-              <span class="phase-badge">Planned</span>
+              <h3>Phase 5 &middot; Live Session &amp; ISO from the Repo</h3>
+              <span class="phase-badge is-done">Built</span>
             </div>
             <p>
-              An install script that turns an existing Debian 13 system into Kaizian, with or without Limine and snapshots; a live session on the ISO to try Kaizian, with a switch to the installer; and the ISO built entirely from the signed repo.
+              The ISO boots a live session to try Kaizian, with a switch to the installer at any time, and is built entirely from Debian and the signed Kaizian repo. Its end-to-end tests are part of the release gate.
             </p>
           </article>
 
           <article class="roadmap-card">
             <div class="roadmap-head">
               <h3>Phase 6 &middot; Release Gate &amp; 1.0</h3>
+              <span class="phase-badge">Next</span>
+            </div>
+            <p>
+              Automated tests for both ways in (the ISO install and the live session), snapshots and Theme Sync end to end, NVIDIA 550 on real hardware, then Kaizian 1.0 with <code>stable</code> frozen for security-only updates.
+            </p>
+          </article>
+
+          <article class="roadmap-card">
+            <div class="roadmap-head">
+              <h3>Phase 7 &middot; Install on an Existing Debian 13</h3>
+              <span class="phase-badge">Alpha</span>
+            </div>
+            <p>
+              An install script that turns an existing Debian 13 system into Kaizian, and an uninstall back to the system that was there. It ships as alpha today and will be redesigned when it is revisited.
+            </p>
+          </article>
+
+          <article class="roadmap-card">
+            <div class="roadmap-head">
+              <h3>After 1.0 &middot; Plugin Manager</h3>
               <span class="phase-badge">Planned</span>
             </div>
             <p>
-              Automated tests for all three ways in (ISO, install on Debian, live session), NVIDIA 550 on real hardware, then Kaizian 1.0 with <code>stable</code> frozen for security-only updates.
+              <code>kaizian plugin</code> installs third-party plugins into a staging folder first: it scans them, converts what Debian's Qt 6.8 lacks, asks before anything that needs root, and turns off a plugin that keeps crashing the shell.
             </p>
           </article>
         </div>
@@ -591,6 +611,6 @@ tests/vm-test.sh --iso out/kaizian-*.iso</code></pre>
     </div>
   </footer>
 
-  <script src="app.js?v=20261223j"></script>
+  <script src="app.js?v=20261223k"></script>
 </body>
 </html>
