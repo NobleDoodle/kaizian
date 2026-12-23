@@ -760,16 +760,13 @@ h1 {
 
 .carousel-arrow:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
+/* "3 / 8", in the caption row beside the command, not on the picture. */
 .layout-count {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
+  margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  padding: 0.2rem 0.5rem;
-  border-radius: 6px;
-  background: var(--nav-bg);
+  font-size: 0.8rem;
   color: var(--fg-muted);
+  white-space: nowrap;
 }
 
 .layout-caption {
