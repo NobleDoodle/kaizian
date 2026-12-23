@@ -41,6 +41,9 @@ Kaizian includes work from these projects. Their notices must stay with it.
    therefore GPL-3.0 as well; see LICENSE.
 
 3. Nerd Fonts — https://github.com/ryanoasis/nerd-fonts (fonts: SIL OFL 1.1)
+   Material Symbols Rounded — https://github.com/google/material-design-icons (Apache License 2.0)
+   The bar's icons (default/fonts/bar-marks/bar-marks.ttf) are instanced from it; see
+   default/fonts/bar-marks/README.md.
    JetBrainsMono Nerd Font, fetched from the pinned release when the system image is built.
 
 4. mise — https://github.com/jdx/mise (MIT)
@@ -61,9 +64,8 @@ Kaizian includes work from these projects. Their notices must stay with it.
    - Pocket — https://github.com/jrmmhm/omarchy-pocket (MIT), Copyright (c) 2026 jrmmhm.
    - LocalSend panel — https://github.com/cryptobredda/omarchy-localsend (MIT), with the
      NobleDoodle fork's changes.
-   - Theme Sync (Omarchroma), msn-ctrl (Omission) and kaizian-runner (noblerunner) —
+   - Theme Sync (Omarchroma), Workspaces (`kaizian.msn-ctrl`, from Omission) and kaizian-runner (noblerunner) —
      NobleDoodle (MIT), renamed for Kaizian; Theme Sync adapted to Debian.
-   - Buoybar — NobleDoodle, part of Kaizian.
 
 7. Installed at image build from upstream, under their own licenses:
    - Reversal icon theme — https://github.com/yeyushengfan258/Reversal-icon-theme (GPL-3.0)
@@ -95,3 +97,29 @@ Kaizian includes work from these projects. Their notices must stay with it.
    - hyprbars, from hyprland-plugins — https://github.com/hyprwm/hyprland-plugins (BSD-3-Clause)
    - Quickshell — https://github.com/quickshell-mirror/quickshell (LGPL-3.0), only when the
      optional kaizian-quickshell package is built
+   - facetimehd — https://github.com/patjak/facetimehd (GPL-2.0-only; Copyright (C) 2014
+     Patrik Jakobsson, (C) 2015 Sven Schnelle, and its contributors), at commit 98b55fd, as the
+     kaizian-facetimehd-dkms package
+
+9. The 12-inch MacBook of early 2015 (MacBook8,1): its keyboard, sleep, speaker and camera
+   support follows the MacBook8,1 Debian guide — https://github.com/pmgart/macbook8-1-debian-guide
+   (pmgart). The guide has no license file, so Kaizian's code is its own, written from what the
+   guide's scripts do (base/default/macbook8-1, the kaizian-macbook8-1 sleep hook,
+   kaizian-apply-macbook8-1, kaizian-install-camera-facetimehd), with one exception: its speaker
+   patch, audio/driver/mb81-speakers.patch, which declares GPL-2.0-only (derived from the Linux
+   kernel's sound/pci/hda/patch_cirrus.c), ships unchanged in kaizian-macbook8-1-speakers-dkms.
+   The guide credits, and so does Kaizian:
+   - speakers: davidjo/snd_hda_macbookpro (CS4208 reverse engineering on Apple hardware);
+     leifliddy/macbook12-audio-driver and leifliddy/macbook8-1-audio-driver-test (CS4208 drivers
+     for 12-inch MacBooks), and the MacBook8,1 owner who reported the TDM speaker path in the
+     latter's issue #2; thomas-shirley/macbook8.1-speaker-driver (the clock latch analysis, the
+     EFI tone sequence and the layout100 EQ). No code of theirs is in the guide or in Kaizian.
+   - sleep: channelramble/macbook81-linux (the sleep hook's design and the hibernation fixes),
+     JadeJitsu/macbook81-cachyos-spi-fix (its CachyOS adaptation), matthiasjg (the root cause
+     analysis, basecamp/omarchy#1954), and the kernel series "Input/SPI: fixes for MacBook8,1".
+   - camera: patjak/facetimehd (the driver, above); patjak/facetimehd-firmware — https://github.com/patjak/facetimehd-firmware
+     (GPL-2.0), whose method and checksums kaizian-install-camera-facetimehd follows to take the
+     firmware and sensor files from Apple's own macOS 10.12.6 update (Apple's files are never
+     shipped); leifliddy (sensor file discovery), randyg939 and doctor (verification and
+     write-ups on 12-inch MacBooks), channelramble/macbook81-linux (DKMS packaging and the
+     bdc_pci blacklist).

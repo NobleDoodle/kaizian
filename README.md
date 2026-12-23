@@ -53,6 +53,8 @@ Kaizian ships sensible defaults and lets you swap any core piece from **Welcome*
 | **Terminal** | Ghostty | Ghostty, Foot, Alacritty, Kitty | `kaizian default terminal <id>` |
 | **Shell** | Fish | Fish, Zsh, Bash *(each pre-configured with prompt, mise, starship, zoxide, fzf)* | `kaizian default shell <id>` |
 | **Editor** | Plain | Plain, Neovim, Vim, Helix, Emacs, VS Code, Cursor, Zed, Sublime Text | `kaizian default editor <id>` |
+| **Media player** | mpv | mpv, Ferricone, VLC *(music and video)* | `kaizian default media <id>` |
+| **Image viewer** | imv | imv, GIMP | `kaizian default image <id>` |
 | **AI agent** | Optional | Off (`none`) or 15 coding agents (Claude Code, Codex, Gemini, OpenCode, Grok, Copilot, ...) | `kaizian ai off \| on \| use <id>` |
 | **Dictation** | Voxtype | Voxtype (100% local & offline), Hex, or Off | `kaizian default dictation <id>` |
 
@@ -62,14 +64,14 @@ Switching your **default file manager** updates folder opens (`inode/directory`)
 
 ## Key Features
 
-- **Theme Sync (`org.kaizian.chroma`) & 27 Curated Themes** — Four original Kaizian themes (`kaizian`, `joyful`, `verdant`, `scotch`) alongside 23 curated community themes, each previewed on a real sandboxed Kaizian desktop (`kaizian theme preview <slug>`). Theme Sync keeps GTK, Qt/KDE, browsers, Dark Reader, Vesktop, Flatpak apps, and folder/file-manager icons synchronized with your palette.
+- **Theme Sync (`org.kaizian.theme-sync`) & 27 Curated Themes** — Four original Kaizian themes (`kaizian`, `joyful`, `verdant`, `scotch`) alongside 23 curated community themes, each previewed on a real sandboxed Kaizian desktop (`kaizian theme preview <slug>`). Theme Sync keeps GTK, Qt/KDE, browsers, Dark Reader, Vesktop, Flatpak apps, and folder/file-manager icons synchronized with your palette.
 - **Built-in Settings (`kaizian-settings`)** — A standalone, theme-aware Quickshell control center covering Network, Bluetooth, Appearance, Effects, Bar, System Layout, Windows, Workspaces, Keybindings, Input, Sound, Displays, Power, Idle & Lockscreen, Security, Storage & Snapshots, Processes, Date & Time, Default Apps, Apps, Packages (`apt`/`dpkg`), Plugins, Usage, and Configs — with live search and undo.
-- **First-Login Welcome (`kaizian-welcome`)** — Walks you through your layout, browser, file manager, terminal, shell, editor, AI, and offline dictation on first sign-in without forcing any single workflow.
+- **First-Login Welcome (`kaizian-welcome`)** — Walks you through your layout, browser, file manager, terminal, shell, editor, media player, image viewer, AI, and offline dictation on first sign-in without forcing any single workflow.
 - **System Layout Switcher (`kaizian-layout`)** — Switch instantaneously between 8 bar, dock, and taskbar geometries, toggle tiling vs. floating defaults, and choose floating or pinned bar styles at three icon scales.
 - **100% Local Offline Dictation** — Voxtype with Parakeet Ultra GGUF runs completely offline on your machine. Off until you choose it in Welcome or Settings › Defaults; then toggle it with `Super+Ctrl` or right `Ctrl+Alt`. Not using it? Delete it and its model (about 1.7 GB) from the same places, and pick it again to download it.
 - **Optional AI (`kaizian ai`)** — Keep coding agents one key away, or run `kaizian ai off` to remove AI from the bar, launchers, shortcuts, and Install menu without uninstalling anything.
 - **Debian 13 Foundation & Bootable Snapshots** — Installed offline from a self-contained squashfs image onto LUKS2-encrypted Btrfs. Every `apt` run creates pre/post Snapper snapshots synced into the Limine boot menu (`apt-snapper`, `limine-snapper-sync`). Flatpak with Flathub is configured; `snapd` is pinned out.
-- **Wayland Desktop Polish** — Includes Buoybar, Pocket drawer, `kaizian-runner`, `msn-ctrl`, LocalSend panel, Lockscreen Settings (`org.kaizian.lockscreen`), `disktree`, Snap (screenshots), Calculator, Write, and Aether.
+- **Wayland Desktop Polish** — Includes the floating bar, Pocket drawer, `kaizian-runner`, Workspaces (`kaizian.msn-ctrl`), LocalSend panel, the lock screen (`org.kaizian.lockscreen`, with Lockscreen Settings, `kaizian-lockscreen`, for its designs, designer and settings), `disktree`, Snap (screenshots), Calculator, Write, and Aether.
 
 ---
 
@@ -85,12 +87,19 @@ Boot the ISO in UEFI mode. It signs in on its own, helps connect to Wi-Fi if nee
 
 ## Test
 
-On a host with KVM (`qemu-system-x86`, `qemu-utils`, `ovmf`, `socat`, about 5 GB free memory):
+The ISO check, on a host with KVM (`qemu-system-x86`, `qemu-utils`, `ovmf`, `socat`, about 5 GB free memory):
 
 ```bash
 tests/vm-test.sh --iso out/kaizian-YYYYMMDD.iso   # boot the ISO, answer, install, unlock, screenshots
-tests/vm-test.sh                                  # install from this checkout through qemu-nbd
-tests/server-run.sh [--test-only|--iso-only]      # build image + ISO, offline install test, as a background unit
+tests/server-run.sh [--test-only|--iso-only]      # build image + ISO, then the ISO check, as a background unit
+```
+
+Changes to the desktop are checked by hand on real hardware: install the ISO on a spare machine,
+then `KAIZIAN_LIVE=user@host tests/live-apply.sh <stage>` copies this checkout there and applies
+it (a Snapper snapshot first), and [tests/walk/](tests/walk/README.md) walks every menu row and
+Settings page.
+
+```bash
 tests/check-packages.sh                           # every mapped Debian name exists
 tests/extras-smoke.sh                             # the extras start on a clean Debian 13
 tests/pkg-layer.sh                                # package layer on apt, mise agents
@@ -111,7 +120,7 @@ chroot/desktop.sh   Desktop package assembly, intact base/ installation, and sys
 chroot/defaults.sh  Kaizian's defaults: themes, plugins, Theme Sync's engine and icon sets, Voxtype, spacing, fonts, keys
 chroot/look.sh      boot look shared by the image and live tests: artwork, Plymouth, greetd handoff, Recommends
 chroot/machine.sh   install time: locale, keyboard, GPU driver kept or removed, account, greetd, initramfs, boot menu
-apps/               standalone Quickshell apps: Settings (kaizian-settings) and Welcome (kaizian-welcome)
+apps/               standalone Quickshell apps: Settings (kaizian-settings), Welcome (kaizian-welcome) and Lockscreen Settings (kaizian-lockscreen)
 bin/                Kaizian commands (kaizian-layout, default-app/theme/AI wrappers, yazi-filemanager1, ...)
 extras/build.sh     extra tools and desktop apps built in clean Debian 13 containers
 debs/pack-extras.sh those as Debian packages (debs/extras.list), installed by the image and published with debs/
@@ -119,7 +128,7 @@ pkg/                Debian package mapping layer (packages/*.map), vendor repos,
 lib/                prompts, apt, mimeapps, and hardware helpers
 themes/             Kaizian (the default), joyful, verdant, scotch
 previews/           shoot.sh takes every theme's preview.png on a real Kaizian desktop in a sandbox
-plugins/            Buoybar, msn-ctrl, kaizian-runner, Theme Sync, Lockscreen Settings, Dock, Pocket, LocalSend
+plugins/            Workspaces, kaizian-runner, Theme Sync, Lockscreen Settings, Dock, Pocket, LocalSend
 files/              Plymouth script, Limine look, shell setups (fish/zsh), default bindings, kaizian-art-sync, limine-snapper-sync, apt-snapper
 base/               Intact, Debian-adapted and Kaizian-rebranded base desktop tree (shell, scripts, themes, defaults)
 iso/                live-build config, launcher, tty1 autologin
@@ -133,7 +142,7 @@ tests/              VM, package, installer, and live-apply tests (KAIZIAN_LIVE=u
 
 ## Community & Roadmap
 
-- **[ROADMAP.md](ROADMAP.md)** — First, fixing bugs and removing every Omarchy name and leftover (Phase 2); then Kaizian's own `.deb` packages (Phase 3); Floating Mode window zones, the plugin manager and app forks (Phase 4); an install script for an existing Debian 13 system, a live test session on the ISO, and the ISO built from the signed repo (Phase 5); and the 1.0 release gate (Phase 6). Each phase lists the work that runs in parallel.
+- **[ROADMAP.md](ROADMAP.md)** — Bugs fixed and every Omarchy name and leftover removed (Phase 2, done); Kaizian's own `.deb` packages (Phase 3, active); Floating Mode window zones and app forks (Phase 4, done but for human-written copy); the live test session and the ISO built from the signed repo (Phase 5, built); the 1.0 release gate (Phase 6); the install on an existing Debian 13 (Phase 7, alpha); and the plugin manager after 1.0. Each phase lists the work that runs in parallel.
 - **[CONTRIBUTING.md](CONTRIBUTING.md)** — Packaging conventions, isolated testing instructions, and pull request checklist.
 - **[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)** — Ground rules for civil, collaborative, on-topic discussion.
 - **[SECURITY.md](SECURITY.md)** — Private, anonymous vulnerability reporting via GitHub Security Advisories.
