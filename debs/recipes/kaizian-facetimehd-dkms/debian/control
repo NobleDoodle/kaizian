@@ -1,0 +1,20 @@
+Source: kaizian-facetimehd-dkms
+Section: kernel
+Priority: optional
+Maintainer: Kaizian Maintainers <maintainers@kaizian.invalid>
+Build-Depends: debhelper-compat (= 13), dh-sequence-dkms
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/patjak/facetimehd
+
+Package: kaizian-facetimehd-dkms
+Architecture: all
+Depends: ${misc:Depends}, linux-headers-amd64, make, gcc
+XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
+Description: driver for the Broadcom FaceTime HD camera of Intel Macs (DKMS)
+ The facetimehd driver (patjak/facetimehd) for the PCIe FaceTime HD camera
+ (14e4:1570) of MacBooks from 2013 to 2017, built by DKMS for every kernel.
+ .
+ The camera also needs Apple's firmware, which no package may carry:
+ kaizian-install-camera-facetimehd takes it from Apple's own macOS update
+ and installs this package.

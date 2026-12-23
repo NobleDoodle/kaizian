@@ -1,0 +1,19 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: facetimehd
+Upstream-Contact: Patrik Jakobsson <patrik.r.jakobsson@gmail.com>
+Source: https://github.com/patjak/facetimehd
+
+Files: *
+Copyright: 2014 Patrik Jakobsson; 2015 Sven Schnelle; and the facetimehd contributors
+License: GPL-2.0-only
+
+Files: debian/*
+Copyright: 2026 Kaizian Maintainers
+License: GPL-2.0-only
+
+License: GPL-2.0-only
+ This program is free software; you can redistribute it and/or modify it under the terms of
+ the GNU General Public License version 2 as published by the Free Software Foundation.
+ .
+ On Debian systems, the full text of the GNU General Public License version 2 can be found in
+ /usr/share/common-licenses/GPL-2.

@@ -1,0 +1,26 @@
+#!/usr/bin/make -f
+# The MacBook8,1 speaker driver: its DKMS source (src/: Kbuild, the guide's patch, the pre-build
+# step that takes the driver out of linux-source-6.12), the options writer and the WirePlumber
+# rule. debs/build.sh copies the recipe folder whole.
+include /usr/share/dpkg/pkg-info.mk
+P := debian/kaizian-macbook8-1-speakers-dkms
+SRC := $(P)/usr/src/kaizian-mb81-speakers-$(DEB_VERSION_UPSTREAM)
+
+%:
+	dh $@
+
+override_dh_auto_configure override_dh_auto_build override_dh_auto_test override_dh_auto_clean override_dh_auto_install:
+
+override_dh_install:
+	install -d $(SRC)
+	install -m 0644 src/Kbuild src/Makefile src/mb81-speakers.patch $(SRC)/
+	install -m 0755 src/prepare $(SRC)/
+	install -D -m 0755 src/write-options $(P)/usr/lib/kaizian-macbook8-1-speakers/write-options
+	install -D -m 0644 src/51-kaizian-macbook8-1-speakers.conf \
+		$(P)/usr/share/kaizian-macbook8-1-speakers/51-kaizian-macbook8-1-speakers.conf
+
+override_dh_dkms:
+	dh_dkms -V $(DEB_VERSION_UPSTREAM)
+
+override_dh_gencontrol:
+	dh_gencontrol -- "-Vkaizian:GitCommit=$(KAIZIAN_GIT_COMMIT)"

@@ -2,14 +2,18 @@
 # Builds Kaizian's .deb packages, each in a fresh, memory-capped Debian 13 container with
 # trixie-backports. Pins are in debs/versions.env, packaging in debs/recipes/<name>/debian.
 #
-#   debs/build.sh [hyprbars] [keyring] [quickshell] [settings] [welcome] [system]
+#   debs/build.sh [hyprbars] [keyring] [quickshell] [settings] [welcome] [system] [speakers] [facetimehd]
 #       default: hyprbars, and keyring once its public key is in the recipe.
-#       quickshell, settings, welcome and system are built only when named.
+#       quickshell, settings, welcome, system, speakers and facetimehd are built only when named.
 #       settings and welcome are Kaizian's own apps (apps/<name>): they need the
 #       git history, and install where debs/paths.env says.
 #       system is the rest of Kaizian's own files: kaizian-core, -desktop, -themes,
 #       -icon-themes, -plugins, -snapshots, -boot-limine and the kaizian metapackage, filled by running the
 #       image's own steps in the container (debs/harvest.sh, debs/packages.map).
+#       speakers and facetimehd are the MacBook8,1's DKMS drivers, installed on that model alone
+#       (kaizian-apply-macbook8-1, kaizian-install-camera-facetimehd), never by the image:
+#       kaizian-macbook8-1-speakers-dkms is Kaizian's own (its recipe folder is its source),
+#       kaizian-facetimehd-dkms patjak/facetimehd at the commit pinned in versions.env.
 #
 # Output in out/debs/ (KAIZIAN_DEBS_OUT changes it):
 #   *.deb        channel-neutral packages
@@ -147,6 +151,23 @@ inside() {
         export SOURCE_DATE_EPOCH=$KAIZIAN_APP_EPOCH
         package $pkg "$ver" "Kaizian's $name app at ${KAIZIAN_APP_STAMP#*.}."
         ;;
+    facetimehd)
+        pkg=kaizian-facetimehd-dkms
+        ver=$FACETIMEHD_UPSTREAM+git$FACETIMEHD_DATE.${FACETIMEHD_COMMIT:0:7}-1kaizian$FACETIMEHD_REV~deb13
+        apt_setup ""
+        fetch "$FACETIMEHD_REPO" "$FACETIMEHD_COMMIT"
+        cp -R /debs/recipes/$pkg/debian /build/src/
+        package $pkg "$ver" "patjak/facetimehd at ${FACETIMEHD_COMMIT:0:7}, for DKMS."
+        ;;
+    speakers)
+        pkg=kaizian-macbook8-1-speakers-dkms
+        ver=$KAIZIAN_UPSTREAM+git$KAIZIAN_APP_STAMP-1kaizian$KAIZIAN_APPS_REV~deb13
+        apt_setup ""
+        mkdir -p /build/src
+        cp -R /debs/recipes/$pkg/. /build/src/
+        export SOURCE_DATE_EPOCH=$KAIZIAN_APP_EPOCH
+        package $pkg "$ver" "The MacBook8,1 speaker driver at ${KAIZIAN_APP_STAMP#*.}."
+        ;;
     system)
         apt_setup ""
         if [[ -n $KAIZIAN_REUSE_HARVEST ]]; then
@@ -250,7 +271,8 @@ for name in "${want[@]}"; do
         keyring) [[ -f $KEY || -n ${KAIZIAN_TEST_KEY:-} ]] || die "no archive key: see ${KEY%/*}/README.md (KAIZIAN_TEST_KEY=1 tests the packaging)" ;;
         settings|welcome) [[ -z ${KAIZIAN_TEST_KEY:-} ]] || die "KAIZIAN_TEST_KEY is for keyring alone"; apps+=("apps/$name") ;;
         system) [[ -z ${KAIZIAN_TEST_KEY:-} ]] || die "KAIZIAN_TEST_KEY is for keyring alone"; apps+=(.) ;;
-        *) die "unknown package $name (hyprbars, keyring, quickshell, settings, welcome, system)" ;;
+        speakers|facetimehd) [[ -z ${KAIZIAN_TEST_KEY:-} ]] || die "KAIZIAN_TEST_KEY is for keyring alone" ;;
+        *) die "unknown package $name (hyprbars, keyring, quickshell, settings, welcome, system, speakers, facetimehd)" ;;
     esac
 done
 [[ -z ${KAIZIAN_TEST_KEY:-} ]] || OUT=$REPO/out/debs-testkey
@@ -367,6 +389,8 @@ for name in "${want[@]}"; do
         quickshell) commit=$(pinned QUICKSHELL debs/recipes/quickshell) ;;
         keyring) commit=$(pinned KEYRING debs/recipes/kaizian-archive-keyring KAIZIAN_KEY) ;;
         settings|welcome) mem=2g; read -r stamp epoch commit < <(app_stamp "$name"); commit=$(own_commit "$commit") ;;
+        speakers) mem=2g; read -r stamp epoch commit < <(stamp debs/recipes/kaizian-macbook8-1-speakers-dkms); commit=$(own_commit "$commit") ;;
+        facetimehd) mem=2g; commit=$(pinned FACETIMEHD debs/recipes/kaizian-facetimehd-dkms) ;;
         system)
             mem=${KAIZIAN_SYSTEM_MEM:-2g}; stamps=$(system_stamps); key=$(harvest_key)
             if [[ -n ${KAIZIAN_REUSE_HARVEST:-} ]]; then

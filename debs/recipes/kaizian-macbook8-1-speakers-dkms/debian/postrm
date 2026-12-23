@@ -1,0 +1,14 @@
+#!/bin/sh
+# kaizian-macbook8-1-speakers-dkms: what postinst wrote goes with it, and the stock driver and
+# controller defaults are back at the next boot.
+set -e
+case "$1" in
+remove | purge)
+    rm -f /etc/modprobe.d/kaizian-macbook8-1-speakers.conf
+    link=/etc/wireplumber/wireplumber.conf.d/51-kaizian-macbook8-1-speakers.conf
+    if [ -L "$link" ]; then rm -f "$link"; fi
+    ;;
+esac
+
+#DEBHELPER#
+exit 0

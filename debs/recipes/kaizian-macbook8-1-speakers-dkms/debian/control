@@ -1,0 +1,25 @@
+Source: kaizian-macbook8-1-speakers-dkms
+Section: kernel
+Priority: optional
+Maintainer: Kaizian Maintainers <maintainers@kaizian.invalid>
+Build-Depends: debhelper-compat (= 13), dh-sequence-dkms
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/NobleDoodle/kaizian
+
+Package: kaizian-macbook8-1-speakers-dkms
+Architecture: all
+Depends: ${misc:Depends}, linux-source-6.12, linux-headers-amd64, patch, xz-utils, make, gcc
+XB-Kaizian-Git-Commit: ${kaizian:GitCommit}
+Description: internal speakers of the 12-inch MacBook (MacBook8,1)
+ The MacBook8,1's speakers stay silent with Debian's Cirrus Logic CS4208
+ codec driver. DKMS builds that driver from Debian's own kernel source
+ (linux-source-6.12, the version of the running kernel) with a patch that
+ gives the speakers a PCM of their own, and builds it again for every new
+ 6.12 kernel. On that model only, the package also sets the HDA
+ controller's options the patch needs and a WirePlumber rule that names the
+ speakers "MacBook Speakers"; installed on any other machine, it leaves
+ audio as it is (the patch acts on the MacBook8,1's codec alone).
+ .
+ Kaizian installs it by itself on a MacBook8,1; it takes effect at the
+ next boot.

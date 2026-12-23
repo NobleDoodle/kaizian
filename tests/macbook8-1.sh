@@ -179,6 +179,106 @@ machine=$REPO/chroot/machine.sh
 (( $(grep -n -m1 'kaizian-apply-macbook8-1' "$machine" | cut -d: -f1) < $(grep -n -m1 'update-initramfs' "$machine" | cut -d: -f1) )) && r=yes || r=no
 is "machine.sh applies it before the boot images are built" yes "$r"
 
+# ---- the speaker driver's pre-build step and options -------------------------------------------
+speak=$REPO/debs/recipes/kaizian-macbook8-1-speakers-dkms/src
+# A linux-source-6.12 tarball as small as it can be: patch_cirrus.c holds exactly the lines the
+# patch's hunks expect (the rest is filler), the headers anything.
+# fake_source <tarball> [break]: "break" changes a line the patch needs.
+fake_source() {
+  local d=$work/linux-src-$RANDOM/linux-source-6.12/sound/pci/hda
+  mkdir -p "$d"
+  python3 -I - "$speak/mb81-speakers.patch" "$d/patch_cirrus.c" "${2:-}" <<'PY2'
+import re, sys
+patch, out, brk = sys.argv[1], sys.argv[2], sys.argv[3]
+lines, n = [], 0
+for raw in open(patch, encoding="utf-8").read().split("\n@@ ")[1:]:
+    head, *body = raw.split("\n")
+    start = int(re.match(r"-(\d+)", head).group(1))
+    while len(lines) < start - 1:
+        lines.append(f"/* filler {len(lines)} */")
+    for l in body:
+        if l.startswith((" ", "-")) or l == "":
+            lines.append(l[1:] if l else "")
+        elif not l.startswith("+"):
+            break
+if brk:
+    lines = [l.replace("cs_parse_auto_config", "cs_parse_config") for l in lines]
+open(out, "w").write("\n".join(lines) + "\n")
+PY2
+  for h in hda_local.h hda_generic.h hda_auto_parser.h hda_jack.h hda_beep.h; do echo "/* $h */" >"$d/$h"; done
+  tar -C "${d%/sound/pci/hda}/.." -cJf "$1" linux-source-6.12
+}
+fake_source "$work/source.tar.xz"
+fake_source "$work/source-other.tar.xz" break
+mkdir -p "$work/dpkg"
+cat >"$work/dpkg/dpkg-query" <<'EOF'
+#!/bin/sh
+for a; do p=$a; done
+case $p in
+  linux-source-6.12) [ -n "$KZ_TEST_SOURCE" ] && printf %s "$KZ_TEST_SOURCE" ;;
+  linux-image-*-unsigned) exit 1 ;;
+  linux-image-*) [ -n "$KZ_TEST_IMAGE" ] && printf %s "$KZ_TEST_IMAGE" ;;
+esac
+exit 0
+EOF
+chmod +x "$work/dpkg/dpkg-query"
+# prepare_case <kernel> <image version> <source version> <tarball> -> exit status, last line of
+# its output; the build folder is left in $work/build-last.
+prepare_case() {
+  local b=$work/build-last
+  rm -rf "$b"; mkdir -p "$b"; cp "$speak/mb81-speakers.patch" "$b/"
+  (cd "$b" && PATH=$work/dpkg:$PATH KZ_TEST_IMAGE=$2 KZ_TEST_SOURCE=$3 KAIZIAN_LINUX_SOURCE=$4 \
+    bash "$speak/prepare" "$1" >"$b/.out" 2>&1; echo "exit $?|$(tail -n1 "$b/.out")")
+}
+r=$(prepare_case 6.12.107+deb13-amd64 6.12.107-1 6.12.107-1 "$work/source.tar.xz")
+is "prepare: the source of the running kernel, patched" "exit 0|kaizian-macbook8-1-speakers: patched patch_cirrus.c of linux-source-6.12 6.12.107-1 for 6.12.107+deb13-amd64" "$r"
+grep -q 'mb81_spk_prepare' "$work/build-last/patch_cirrus.c" && [[ -s $work/build-last/hda_beep.h ]] && r=yes || r=no
+is "prepare: patch_cirrus.c has the speaker PCM, the headers are beside it" yes "$r"
+r=$(prepare_case 6.12.107+deb13-amd64 6.12.108-1 6.12.107-1 "$work/source.tar.xz")
+[[ $r == "exit 1|"*"(6.12.107-1) is not the source of the kernel 6.12.107+deb13-amd64 (6.12.108-1)"* ]] && r=yes || r=no
+is "prepare: refuses a linux-source of another version than the kernel" yes "$r"
+r=$(prepare_case 6.12.107+deb13-amd64 "" 6.12.107-1 "$work/source.tar.xz")
+[[ $r == "exit 1|"*"(not installed)"* ]] && r=yes || r=no
+is "prepare: refuses a kernel whose package it cannot find" yes "$r"
+r=$(prepare_case 6.16.3+deb13-amd64 6.16.3-1 6.16.3-1 "$work/source.tar.xz")
+[[ $r == "exit 1|"*"for Debian's 6.12 kernels, not 6.16.3+deb13-amd64" ]] && r=yes || r=no
+is "prepare: refuses a kernel after 6.12" yes "$r"
+r=$(prepare_case 6.12.107+deb13-amd64 6.12.107-1 6.12.107-1 "$work/source-other.tar.xz")
+[[ $r == "exit 1|"*"does not apply"* ]] && r=yes || r=no
+is "prepare: refuses a driver the patch does not apply to" yes "$r"
+grep -q 'mb81' "$work/build-last/patch_cirrus.c" && r=yes || r=no
+is "prepare: and leaves that driver unpatched" no "$r"
+r=$(prepare_case 6.12.107+deb13-amd64 6.12.107-1 6.12.107-1 "$work/none.tar.xz")
+[[ $r == "exit 1|"*"is missing: install linux-source-6.12" ]] && r=yes || r=no
+is "prepare: no linux-source" yes "$r"
+grep -q "^BUILD_EXCLUSIVE_KERNEL=\"^6\\\\.12\\\\.\"$" "$REPO/debs/recipes/kaizian-macbook8-1-speakers-dkms/debian/kaizian-macbook8-1-speakers-dkms.dkms" && r=yes || r=no
+is "dkms.conf: DKMS leaves kernels after 6.12 alone" yes "$r"
+
+# options <dmi> <pci tree> -> exit status|the options line
+hda() { mkdir -p "$1/$2"; echo "$3" >"$1/$2/class"; }
+hda "$work/pci-mb" 0000:00:00.0 0x060000
+hda "$work/pci-mb" 0000:00:03.0 0x040300
+hda "$work/pci-mb" 0000:00:1b.0 0x040300
+hda "$work/pci-mb" 0000:00:1f.0 0x060100
+hda "$work/pci-nohda" 0000:00:03.0 0x040300
+options() {
+  rm -f "$work/speakers.conf"
+  KAIZIAN_DMI_PRODUCT_NAME=$work/$1 KAIZIAN_PCI_DEVICES_PATH=$work/$2 sh "$speak/write-options" "$work/speakers.conf" >/dev/null 2>&1
+  echo "exit $?|$(grep -s '^options' "$work/speakers.conf")"
+}
+is "options: the CS4208's controller attaches without a reset, the HDMI audio before it keeps the defaults" \
+  "exit 0|options snd_hda_intel single_cmd=1 power_save=0 probe_only=0,2 probe_mask=-1,0x101" "$(options dmi-mb81 pci-mb)"
+grep -q 'Controllers in PCI order: 0000:00:03.0 0000:00:1b.0$' "$work/speakers.conf" && r=yes || r=no
+is "options: the file names the controllers in order" yes "$r"
+is "options: another machine gets none" "exit 0|" "$(options dmi-other pci-mb)"
+is "options: no controller at 00:1b.0, none written, and it says so" "exit 1|" "$(options dmi-mb81 pci-nohda)"
+grep -q 'node.description *= "MacBook Speakers"' "$speak/51-kaizian-macbook8-1-speakers.conf" &&
+  grep -q 'alsa.name = "CS4208 Speaker"' "$speak/51-kaizian-macbook8-1-speakers.conf" && r=yes || r=no
+is "WirePlumber: the speaker PCM is the node MacBook Speakers" yes "$r"
+grep -q 'ln -sfn "$rule" "$link"' "$REPO/debs/recipes/kaizian-macbook8-1-speakers-dkms/debian/postinst" &&
+  grep -q 'if macbook81; then' "$REPO/debs/recipes/kaizian-macbook8-1-speakers-dkms/debian/postinst" && r=yes || r=no
+is "postinst: the WirePlumber rule is linked in on the model alone" yes "$r"
+
 # ---- detectors ---------------------------------------------------------------------------------
 KAIZIAN_DMI_PRODUCT_NAME=$work/dmi-mb81 bash "$REPO/base/bin/kaizian-hw-macbook8-1" && r=yes || r=no
 is "kaizian-hw-macbook8-1 on the model" yes "$r"

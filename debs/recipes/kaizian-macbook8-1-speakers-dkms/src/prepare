@@ -1,0 +1,38 @@
+#!/bin/bash
+# DKMS's PRE_BUILD for the MacBook8,1 speaker driver, run in the build folder:
+#   prepare <kernel version>
+# Takes the Cirrus codec driver and the five headers it includes from Debian's own kernel
+# source (linux-source-6.12), refuses unless that source is the very version of the kernel being
+# built for, and applies the speaker patch, refusing if it does not apply. Refusing fails the
+# build: the stock driver stays, the headphones and microphone keep working, the speakers stay
+# silent. When linux-source-6.12 catches up with the kernel, the package's trigger builds again.
+set -euo pipefail
+
+kernel=${1:?usage: prepare <kernel version>}
+tarball=${KAIZIAN_LINUX_SOURCE:-/usr/src/linux-source-6.12.tar.xz}
+files=(patch_cirrus.c hda_local.h hda_generic.h hda_auto_parser.h hda_jack.h hda_beep.h)
+die() { echo "kaizian-macbook8-1-speakers: $*" >&2; exit 1; }
+
+# sound/pci/hda became sound/hda/codecs after 6.12: the patch is for 6.12 alone.
+[[ $kernel == 6.12.* ]] || die "the speaker patch is for Debian's 6.12 kernels, not $kernel"
+[[ -s $tarball ]] || die "$tarball is missing: install linux-source-6.12"
+
+version() { dpkg-query -W -f '${Version}' "$1" 2>/dev/null || true; }
+image=$(version "linux-image-$kernel")
+[[ -n $image ]] || image=$(version "linux-image-$kernel-unsigned")
+source=$(version linux-source-6.12)
+[[ -n $image && $image == "$source" ]] ||
+    die "linux-source-6.12 ($source) is not the source of the kernel $kernel (${image:-not installed}); it builds again once they match"
+
+patterns=()
+for f in "${files[@]}"; do patterns+=("*/sound/pci/hda/$f"); done
+rm -f -- "${files[@]}"
+tar -xf "$tarball" --wildcards --strip-components=4 "${patterns[@]}" ||
+    die "could not take the HDA sources out of $tarball"
+for f in "${files[@]}"; do [[ -s $f ]] || die "$f is not in $tarball"; done
+
+patch --dry-run -s -p4 <mb81-speakers.patch >/dev/null ||
+    die "the speaker patch does not apply to $kernel's patch_cirrus.c: this kernel changed the driver"
+patch -s -p4 <mb81-speakers.patch
+grep -q 'MacBook8,1 speakers: codec clock' patch_cirrus.c || die "the patched driver lacks the speaker code"
+echo "kaizian-macbook8-1-speakers: patched patch_cirrus.c of linux-source-6.12 $source for $kernel"
