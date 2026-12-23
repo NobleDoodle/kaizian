@@ -710,7 +710,6 @@ h1 {
   box-shadow: var(--shadow);
 }
 
-.choice-shot[hidden] { display: none; }
 
 .choice-inspector {
   background: var(--bg-card);
