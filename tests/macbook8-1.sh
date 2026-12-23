@@ -310,10 +310,13 @@ camera() {
     KAIZIAN_DMI_PRODUCT_NAME=$work/$dmi KAIZIAN_PCI_DEVICES_PATH=$work/$pcis \
     KAIZIAN_FACETIMEHD_FIRMWARE_DIR=$m/firmware KAIZIAN_MODPROBE_DIR=$m/modprobe.d \
     KAIZIAN_SYSTEMD_SYSTEM_DIR=$m/units KAIZIAN_V4L_CLASS_PATH=$m/v4l KAIZIAN_FACETIMEHD_PAUSE=0 \
+    KAIZIAN_KERNEL_RELEASE=${KZ_TEST_KERNEL:-6.12.122+deb13-amd64} \
     bash "$REPO/base/bin/kaizian-install-camera-facetimehd" "$@" >"$m/out" 2>&1
   echo "exit $?"
 }
 is "camera: refused on another machine" "exit 1" "$(camera other dmi-other pci-cam)"
+is "camera: refused on a kernel the driver is not built for" "exit 1" "$(KZ_TEST_KERNEL=7.3.4+deb13-amd64 camera kernel7 dmi-mb81 pci-cam)"
+is "camera: says which kernel" yes "$(grep -q "this one is 7.3.4" "$work/cam-kernel7/out" && echo yes || echo no)"
 grep -q 'MacBook8,1) alone' "$work/cam-other/out" && [[ ! -e $work/cam-other/firmware && -z $(calls) ]] && r=yes || r=no
 is "camera: another machine, nothing downloaded, written or installed" yes "$r"
 is "camera: refused without the camera" "exit 1" "$(camera nocam dmi-mb81 pci-nocam)"
@@ -398,5 +401,12 @@ KAIZIAN_PCI_DEVICES_PATH=$work/pci-cam bash "$REPO/base/bin/kaizian-hw-facetimeh
 is "kaizian-hw-facetimehd finds 14e4:1570" yes "$r"
 KAIZIAN_PCI_DEVICES_PATH=$work/pci-nocam bash "$REPO/base/bin/kaizian-hw-facetimehd" && r=yes || r=no
 is "kaizian-hw-facetimehd: Broadcom Wi-Fi is not the camera" no "$r"
+
+
+# Both drivers are limited to the kernels they build on, so DKMS skips any other kernel instead of
+# failing apt (a backports 7.x kernel's headers failed the archive's install test once).
+for f in "$REPO"/debs/recipes/kaizian-{macbook8-1-speakers,facetimehd}-dkms/debian/*.dkms; do
+    is "${f##*/} names the kernels it builds on" yes "$(grep -qE '^BUILD_EXCLUSIVE_KERNEL="\^6' "$f" && echo yes || echo no)"
+done
 
 (( failures == 0 )) && echo "macbook8-1: all passed" || { echo "macbook8-1: $failures failed" >&2; exit 1; }

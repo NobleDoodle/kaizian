@@ -7,3 +7,6 @@ CLEAN="rm -rf *.o *.ko *.mod *.mod.c .*.cmd modules.order Module.symvers"
 BUILT_MODULE_NAME[0]="facetimehd"
 DEST_MODULE_LOCATION[0]="/updates/dkms"
 AUTOINSTALL="yes"
+# Built for Debian 13's 6.x kernels: the pinned driver does not build on 7.x (a backports kernel
+# failed the archive's install test), and outside this range DKMS skips it rather than fail apt.
+BUILD_EXCLUSIVE_KERNEL="^6\."

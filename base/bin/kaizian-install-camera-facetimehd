@@ -94,6 +94,10 @@ fi
 
 kaizian-hw-macbook8-1 || die "this is for the 12-inch MacBook of early 2015 (MacBook8,1) alone"
 kaizian-hw-facetimehd || die "no FaceTime HD camera (14e4:1570) on this MacBook"
+# The driver is built for Debian 13's 6.x kernels (its DKMS BUILD_EXCLUSIVE_KERNEL); on another
+# kernel it would install but never load.
+kernel=${KAIZIAN_KERNEL_RELEASE:-$(uname -r)}
+[[ $kernel == 6.* ]] || die "the camera driver is built for Debian 13's 6.x kernels, and this one is $kernel"
 
 if firmware_in_place; then
   echo "Apple's camera firmware is already in place"
