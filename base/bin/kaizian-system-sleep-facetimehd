@@ -1,0 +1,78 @@
+#!/bin/bash
+
+# kaizian:summary=Unload the FaceTime HD camera driver for hibernation, refusing to hibernate while the camera is in use
+# kaizian:args=<pre|post>
+# kaizian:group=system
+# kaizian:hidden=true
+
+# facetimehd deadlocks the kernel's hibernation freeze, so the hibernating sleep units run this
+# before they start and after they stop (kaizian-facetimehd-hibernate.conf, which
+# kaizian-install-camera-facetimehd installs with the camera). The driver cannot be unloaded while
+# an app has the camera open, and failing here is what cancels the sleep: systemd ignores a
+# failing system-sleep hook, not a failing ExecStartPre.
+
+set -uo pipefail
+
+# shellcheck source=../lib/kaizian.sh
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
+
+module=${KAIZIAN_FACETIMEHD_MODULE:-/sys/module/facetimehd}
+proc=${KAIZIAN_FACETIMEHD_PROC:-/proc}
+pci=${KAIZIAN_FACETIMEHD_PCI:-/sys/bus/pci/devices}
+# post runs within the sleep unit's stop timeout, so it waits only briefly for the camera.
+probe_wait=${KAIZIAN_FACETIMEHD_PROBE_WAIT:-5}
+# Only a driver pre unloaded comes back, so one unloaded on purpose stays out.
+unloaded=${KAIZIAN_FACETIMEHD_RUN:-/run}/kaizian-facetimehd.unloaded
+
+camera_users() {
+  local fd pid
+  for fd in "$proc"/[0-9]*/fd/*; do
+    [[ $(readlink "$fd" 2>/dev/null) == /dev/video* ]] || continue
+    pid=${fd#"$proc"/}
+    cat "$proc/${pid%%/*}/comm" 2>/dev/null
+  done | sort -u | paste -sd, - | sed 's/,/, /g'
+}
+
+# The module loading proves nothing about the camera, since the kernel keeps a module whose device
+# failed to probe: it works once the 1570's PCI function is bound to facetimehd and has
+# registered a video device.
+camera_ready() {
+  local device found=
+  for device in "$pci"/*; do
+    [[ $(<"$device/vendor") == 0x14e4 && $(<"$device/device") == 0x1570 ]] || continue
+    [[ $(readlink "$device/driver") == */facetimehd ]] && compgen -G "$device/video4linux/video*" >/dev/null || return 1
+    found=1
+  done 2>/dev/null
+  [[ -n $found ]]
+}
+
+case ${1:-} in
+  pre)
+    rm -f "$unloaded"
+    [[ -d $module ]] || exit 0
+    if modprobe -r facetimehd; then
+      touch "$unloaded"
+    else
+      users=$(camera_users)
+      echo "Not hibernating: the FaceTime HD camera is in use${users:+ by $users}, and its driver hangs hibernation" >&2
+      # The menu's systemctl hibernate shows nothing when the sleep fails, so each person at a seat is told why.
+      notify_seats facetimehd.hibernateCancelled facetimehd.hibernateCancelledBody
+      exit 1
+    fi
+    ;;
+  post)
+    [[ -e $unloaded ]] || exit 0
+    rm -f "$unloaded"
+    modprobe facetimehd || { echo "The FaceTime HD camera's driver did not load after the sleep" >&2; exit 0; }
+    for _ in $(seq "$probe_wait"); do
+      camera_ready && exit 0
+      sleep 1
+    done
+    camera_ready || echo "The FaceTime HD camera did not come back after the sleep; it does at the next boot" >&2
+    ;;
+  *)
+    echo "Usage: kaizian-system-sleep-facetimehd <pre|post>" >&2
+    exit 1
+    ;;
+esac
+exit 0

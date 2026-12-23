@@ -1,0 +1,156 @@
+#!/bin/bash
+
+# kaizian:summary=Set up a MacBook8,1's FaceTime HD camera: Apple's firmware from Apple's own update, and its driver
+# kaizian:args=[--check]
+# kaizian:requires-sudo=true
+
+# The FaceTime HD camera (Broadcom 14e4:1570) needs the facetimehd driver and firmware that only
+# Apple publishes, which no package may carry. The 12-inch MacBook needs firmware 5.60.0, from
+# macOS Sierra 10.12.6, and its sensor's calibration file, one of eleven in the same update. Both
+# are taken from Apple's own combo update as patjak/facetimehd-firmware does (commit 961774d):
+# only the few compressed chunks that hold them are downloaded (about 18 MB of the 2 GB image,
+# by HTTP range), and every piece is checked against the checksums known there. Then:
+# bdc_pci, which claims the same PCI ID, is kept out; kaizian-facetimehd-dkms is installed from
+# Kaizian's repository; the hibernation guard goes in (kaizian-system-sleep-facetimehd); and the
+# camera must show up as a video device.
+#
+#   kaizian-install-camera-facetimehd           set it up (the menu runs it in a terminal)
+#   kaizian-install-camera-facetimehd --check   exit 0 when it is set up (the menu's row hides)
+#
+# For the MacBook8,1 alone, as the rest of its support; it refuses elsewhere.
+
+set -euo pipefail
+
+# shellcheck source=../lib/kaizian.sh
+source "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../lib/kaizian.sh"
+tree=$(dirname -- "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")")
+
+firmware_dir=${KAIZIAN_FACETIMEHD_FIRMWARE_DIR:-/usr/lib/firmware/facetimehd}
+blacklist=${KAIZIAN_MODPROBE_DIR:-/etc/modprobe.d}/kaizian-facetimehd.conf
+units=${KAIZIAN_SYSTEMD_SYSTEM_DIR:-/etc/systemd/system}
+v4l=${KAIZIAN_V4L_CLASS_PATH:-/sys/class/video4linux}
+package=kaizian-facetimehd-dkms
+
+# Apple's macOS Sierra 10.12.6 combo update. Its payload is pbzx: each range is one whole xz
+# stream, which decodes to a 16 MiB chunk the wanted bytes are cut from. The driver
+# (AppleCameraInterface) spans the end of one chunk and the start of the next; the camera
+# assistant, which carries the eleven set files, is inside one.
+url=${KAIZIAN_FACETIMEHD_UPDATE_URL:-https://updates.cdn-apple.com/2019/cert/041-90765-20191011-837e856d-b522-4865-b64c-641048ed77c4/macOSUpdCombo10.12.6.dmg}
+driver_range1=699186570-703316225 driver_tail1=249719
+driver_range2=703316242-707986973 driver_head2=507353
+assistant_range=430282546-439105037 assistant_skip=7477241 assistant_size=515632
+driver_sha=e959244db1e0561f6d5590c8e5000a36816c592e2820bafe89af0bea75556aca
+assistant_sha=af6a9de00472657e925f546753c818f9e33636030892b14ca96a1b4817ea58c7
+# The firmware: gzip-compressed inside the driver.
+firmware_offset=81920 firmware_size=602903
+firmware_sha=240ef2e991f1d089d8228ce11d92b66bfa4b3d7289ec4fee228b64a713024330
+# The set files: <sensor> <offset in the assistant> <size> <sha256>. The MacBook8,1 uses 1675;
+# all eleven go in, as upstream installs them.
+setfiles="9112 217088 33060 4dd756fa8460d8dc3d78d0d76944b2f92275d1fe9c83181bbc8292c81c005f1a
+1771 253952 19040 756c2bb7c5e55b395449e43a0be1cb7c40c37dfc6c2b5abfaffb8ae70ff0fc4b
+1871 274432 19040 bf36fbde0668ab7e44368b584f9fa64b5945b01003d04c6e3c6f22c0be0fd5f3
+1874 294912 19040 ffde89e7819ac16a9eb1c8f0bc6dba0e980b508b2022507679d901c190f7cef8
+1222 315392 20076 04a6aa0d67c0353505a56187c573b27dfdef703dfb4b98329b1ee74f59e4ba7e
+8221 335872 30240 2e041686cf2484345b08b18207266abe725f41f8869e04d427aa092071d9edde
+1571 368640 18652 0f73f550b65121115fe0b999f016fb3be3d109057597863df9fe01fd4678c300
+1575 389120 18652 31068eab65ba25a480fd4d0463e86f8e2807828a2e251a20b6f107499e0f7936
+1674 409600 18044 32377ac603d764f33f1466b5e4a7e3e08780d7becc50ad5b00292e29e2dd0374
+1675 430080 18044 b7a38aef2755721bb28c92d84a15654b17e9fb3b0a0f088a384a981fc8fe16d6
+1671 450560 18044 0b90133936bf0bbcdde4b85df8d3fc18722b58d2f8a1afc2564c6c242b6c57fa"
+
+die() { echo "kaizian-install-camera-facetimehd: $*" >&2; exit 1; }
+sha() { sha256sum "$1" | cut -d' ' -f1; }
+# slice <file> <offset> <size>: those bytes of the file (dd: tail | head would end tail on
+# SIGPIPE, which pipefail counts as a failure).
+slice() { dd if="$1" iflag=skip_bytes,count_bytes skip="$2" count="$3" bs=64K status=none; }
+installed() { [[ $(dpkg-query -W -f '${db:Status-Abbrev}' "$1" 2>/dev/null) == ii* ]]; }
+
+firmware_in_place() {
+  local sensor _off _size sum
+  [[ -f $firmware_dir/firmware.bin && $(sha "$firmware_dir/firmware.bin") == "$firmware_sha" ]] || return 1
+  while read -r sensor _off _size sum; do
+    [[ -f $firmware_dir/${sensor}_01XX.dat && $(sha "$firmware_dir/${sensor}_01XX.dat") == "$sum" ]] || return 1
+  done <<<"$setfiles"
+}
+
+set_up() { firmware_in_place && [[ -f $blacklist ]] && installed "$package"; }
+
+# The camera's video device, bound to facetimehd.
+camera_node() {
+  local node
+  for node in "$v4l"/video*; do
+    [[ $(readlink -f "$node/device/driver" 2>/dev/null) == */facetimehd ]] && { echo "/dev/${node##*/}"; return 0; }
+  done
+  return 1
+}
+
+if [[ ${1:-} == --check ]]; then
+  set_up
+  exit
+elif (($#)); then
+  echo "Usage: kaizian-install-camera-facetimehd [--check]" >&2
+  exit 2
+fi
+
+kaizian-hw-macbook8-1 || die "this is for the 12-inch MacBook of early 2015 (MacBook8,1) alone"
+kaizian-hw-facetimehd || die "no FaceTime HD camera (14e4:1570) on this MacBook"
+
+if firmware_in_place; then
+  echo "Apple's camera firmware is already in place"
+else
+  work=$(mktemp -d -t kaizian-facetimehd.XXXXXX)
+  trap 'rm -rf "$work"' EXIT
+  # range <range> <out>: one whole xz stream of the update, decoded.
+  range() {
+    curl -fsSL --retry 3 -r "$1" "$url" -o "$2.xz" || die "could not download from Apple's update server (offline?)"
+    xz -dcq "$2.xz" >"$2" || die "Apple's update did not decode: the update or its layout changed"
+    rm -f "$2.xz"
+  }
+  echo "Downloading the camera's firmware from Apple's macOS 10.12.6 update (about 18 MB)..."
+  range "$driver_range1" "$work/chunk1"
+  range "$driver_range2" "$work/chunk2"
+  { slice "$work/chunk1" $(($(stat -c %s "$work/chunk1") - driver_tail1)) "$driver_tail1"
+    slice "$work/chunk2" 0 "$driver_head2"; } >"$work/AppleCameraInterface"
+  [[ $(sha "$work/AppleCameraInterface") == "$driver_sha" ]] || die "Apple's camera driver is not the expected one (checksum)"
+  # gzip warns about the driver's bytes after the compressed firmware, which the slice takes too
+  # (exit 2): the firmware's checksum is what decides.
+  slice "$work/AppleCameraInterface" "$firmware_offset" "$firmware_size" | gzip -dcq >"$work/firmware.bin" 2>/dev/null || true
+  [[ $(sha "$work/firmware.bin") == "$firmware_sha" ]] || die "the firmware is not version 5.60.0 (checksum)"
+  range "$assistant_range" "$work/chunk3"
+  slice "$work/chunk3" "$assistant_skip" "$assistant_size" >"$work/AppleCameraAssistant"
+  [[ $(sha "$work/AppleCameraAssistant") == "$assistant_sha" ]] || die "Apple's camera assistant is not the expected one (checksum)"
+  while read -r sensor offset size sum; do
+    slice "$work/AppleCameraAssistant" "$offset" "$size" >"$work/${sensor}_01XX.dat"
+    [[ $(sha "$work/${sensor}_01XX.dat") == "$sum" ]] || die "the sensor file ${sensor}_01XX.dat is not the expected one (checksum)"
+  done <<<"$setfiles"
+  as_root install -d -m 0755 "$firmware_dir"
+  as_root install -m 0644 "$work/firmware.bin" "$work"/*_01XX.dat "$firmware_dir/"
+  echo "Firmware 5.60.0 and the sensor files are in $firmware_dir"
+fi
+
+# bdc_pci (a Broadcom USB device controller) claims 14e4:1570 too.
+if [[ ! -f $blacklist ]]; then
+  as_root install -d -m 0755 "$(dirname -- "$blacklist")"
+  printf '# kaizian-install-camera-facetimehd: the FaceTime HD camera is facetimehd'"'"'s, not this driver'"'"'s.\nblacklist bdc_pci\n' |
+    as_root tee "$blacklist" >/dev/null
+fi
+
+installed "$package" || kaizian-pkg-add "$package" || die "the camera driver ($package) did not install"
+
+# Hibernation waits for the camera's driver to be out (and refuses while the camera is in use).
+for unit in systemd-hibernate systemd-hybrid-sleep systemd-suspend-then-hibernate; do
+  as_root install -D -m 0644 "$tree/default/systemd/system/kaizian-facetimehd-hibernate.conf" \
+    "$units/$unit.service.d/20-kaizian-facetimehd.conf"
+done
+as_root systemctl daemon-reload || true
+
+as_root modprobe -r bdc_pci 2>/dev/null || true
+as_root modprobe facetimehd || die "the camera driver did not load: restart, then try again"
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+  if node=$(camera_node); then
+    echo "The FaceTime HD camera is ready ($node)"
+    exit 0
+  fi
+  sleep "${KAIZIAN_FACETIMEHD_PAUSE:-1}"
+done
+die "the camera driver loaded but no camera appeared: restart, then try again"

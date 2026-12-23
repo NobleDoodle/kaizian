@@ -407,5 +407,9 @@
   "windowsVm.proceed": "この設定で続行しますか？",
   "windowsVm.ramHeader": "Windows VM に割り当てる RAM はどれくらいにしますか？",
   "windowsVm.usernameHeader": "Windows のユーザー名を入力:",
-  "windowsVm.usernamePlaceholder": "ユーザー名 (Enter を押してデフォルトを使用: %1)"
+  "windowsVm.usernamePlaceholder": "ユーザー名 (Enter を押してデフォルトを使用: %1)",
+  "macbook81.speakersReady": "MacBook のスピーカーの準備ができました",
+  "macbook81.speakersReadyBody": "ドライバをインストールしました。再起動すると音が出ます。",
+  "facetimehd.hibernateCancelled": "休止状態をキャンセルしました",
+  "facetimehd.hibernateCancelledBody": "カメラを使っているアプリを閉じてから、もう一度お試しください。カメラの使用中は、そのドライバが休止状態を止めてしまいます。"
 }

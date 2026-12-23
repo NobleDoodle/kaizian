@@ -414,5 +414,9 @@
   "windowsVm.proceed": "با این پیکربندی ادامه دهید؟",
   "windowsVm.ramHeader": "چه مقدار RAM به Windows VM اختصاص یابد؟",
   "windowsVm.usernameHeader": "نام کاربری Windows را وارد کنید:",
-  "windowsVm.usernamePlaceholder": "نام کاربری (برای استفاده از پیش‌فرض Enter بزنید: %1)"
+  "windowsVm.usernamePlaceholder": "نام کاربری (برای استفاده از پیش‌فرض Enter بزنید: %1)",
+  "macbook81.speakersReady": "بلندگوهای MacBook آماده‌اند",
+  "macbook81.speakersReadyBody": "درایور آن‌ها نصب شد. برای شنیدنشان راه‌اندازی مجدد کنید.",
+  "facetimehd.hibernateCancelled": "خواب زمستانی لغو شد",
+  "facetimehd.hibernateCancelledBody": "برنامه‌ای را که از دوربین استفاده می‌کند ببندید و دوباره امتحان کنید: درایور دوربین هنگام استفاده، خواب زمستانی را متوقف می‌کند."
 }

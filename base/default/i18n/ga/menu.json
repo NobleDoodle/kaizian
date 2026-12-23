@@ -660,6 +660,10 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.camera-facetimehd": {
+    "label": "Ceamara FaceTime",
+    "description": "Dochtearraí Apple agus an tiománaí do cheamara an MacBook seo"
+  },
   "install.browser.chromium": {
     "label": "Chromium"
   },

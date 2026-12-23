@@ -407,5 +407,9 @@
   "windowsVm.proceed": "Tiếp tục với cấu hình này?",
   "windowsVm.ramHeader": "Bạn muốn cấp bao nhiêu RAM cho Windows VM?",
   "windowsVm.usernameHeader": "Nhập tên người dùng Windows:",
-  "windowsVm.usernamePlaceholder": "Tên người dùng (Nhấn Enter để dùng mặc định: %1)"
+  "windowsVm.usernamePlaceholder": "Tên người dùng (Nhấn Enter để dùng mặc định: %1)",
+  "macbook81.speakersReady": "Loa MacBook đã sẵn sàng",
+  "macbook81.speakersReadyBody": "Trình điều khiển của loa đã được cài. Khởi động lại để nghe.",
+  "facetimehd.hibernateCancelled": "Đã hủy ngủ đông",
+  "facetimehd.hibernateCancelledBody": "Đóng ứng dụng đang dùng camera rồi thử lại: trình điều khiển camera làm treo chế độ ngủ đông khi camera đang được dùng."
 }

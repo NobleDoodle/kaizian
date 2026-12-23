@@ -660,6 +660,10 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.camera-facetimehd": {
+    "label": "FaceTime-kamera",
+    "description": "Apples fastvare og driveren for kameraet i denne MacBooken"
+  },
   "install.browser.chromium": {
     "label": "Chromium"
   },

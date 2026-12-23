@@ -660,6 +660,10 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.camera-facetimehd": {
+    "label": "Κάμερα FaceTime",
+    "description": "Το υλικολογισμικό της Apple και το πρόγραμμα οδήγησης για την κάμερα αυτού του MacBook"
+  },
   "install.browser.chromium": {
     "label": "Chromium"
   },

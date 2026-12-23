@@ -407,5 +407,9 @@
   "windowsVm.proceed": "Lanjutkan dengan konfigurasi ini?",
   "windowsVm.ramHeader": "Berapa banyak RAM yang ingin dialokasikan ke Windows VM?",
   "windowsVm.usernameHeader": "Masukkan nama pengguna Windows:",
-  "windowsVm.usernamePlaceholder": "Nama pengguna (Tekan enter untuk menggunakan default: %1)"
+  "windowsVm.usernamePlaceholder": "Nama pengguna (Tekan enter untuk menggunakan default: %1)",
+  "macbook81.speakersReady": "Speaker MacBook siap",
+  "macbook81.speakersReadyBody": "Driver-nya sudah terpasang. Mulai ulang untuk mendengarnya.",
+  "facetimehd.hibernateCancelled": "Hibernasi dibatalkan",
+  "facetimehd.hibernateCancelledBody": "Tutup aplikasi yang memakai kamera, lalu coba lagi: driver kamera membuat hibernasi macet saat kamera sedang dipakai."
 }

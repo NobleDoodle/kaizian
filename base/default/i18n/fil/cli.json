@@ -414,5 +414,9 @@
   "windowsVm.proceed": "Ituloy ang configuration na ito?",
   "windowsVm.ramHeader": "Gaano karaming RAM ang ilalaan sa Windows VM?",
   "windowsVm.usernameHeader": "Ilagay ang username sa Windows:",
-  "windowsVm.usernamePlaceholder": "Username (Pindutin ang Enter para gamitin ang default: %1)"
+  "windowsVm.usernamePlaceholder": "Username (Pindutin ang Enter para gamitin ang default: %1)",
+  "macbook81.speakersReady": "Handa na ang mga speaker ng MacBook",
+  "macbook81.speakersReadyBody": "Naka-install na ang driver nila. Mag-restart para marinig sila.",
+  "facetimehd.hibernateCancelled": "Nakansela ang hibernate",
+  "facetimehd.hibernateCancelledBody": "Isara ang app na gumagamit ng camera, saka subukang muli: nabibitin ng driver ng camera ang hibernate habang ginagamit ito."
 }

@@ -3,7 +3,10 @@
 # sysfs trees and a fake modprobe, on the model and on another machine (where nothing may change).
 #   - the dw_dmac_pci guard (modprobe.d install rule), in every POSIX shell found here;
 #   - the system-sleep hook (applespi, the SPI controller, the Wi-Fi driver);
-#   - the detectors kaizian-hw-macbook8-1 and kaizian-hw-facetimehd.
+#   - the detectors kaizian-hw-macbook8-1 and kaizian-hw-facetimehd;
+#   - kaizian-apply-macbook8-1, the speaker driver's pre-build step and options;
+#   - kaizian-install-camera-facetimehd and the camera's hibernation guard. With
+#     KZ_TEST_NETWORK=1 the camera's firmware really comes from Apple's update (about 18 MB).
 # What only the machine itself can show is in kaizian_assets/macbook8-1-report.md. Exits 1 on a
 # finding.
 set -uo pipefail
@@ -19,6 +22,10 @@ work=$(mktemp -d -t kz-macbook8-1.XXXXXX); trap 'rm -rf "$work"' EXIT
 
 echo "MacBook8,1" >"$work/dmi-mb81"
 echo "Latitude 7490" >"$work/dmi-other"
+# PCI trees with the FaceTime HD camera, and with only the Broadcom Wi-Fi.
+mkdir -p "$work/pci-cam/0000:02:00.0" "$work/pci-nocam/0000:02:00.0"
+echo 0x14e4 >"$work/pci-cam/0000:02:00.0/vendor"; echo 0x1570 >"$work/pci-cam/0000:02:00.0/device"
+echo 0x14e4 >"$work/pci-nocam/0000:02:00.0/vendor"; echo 0x43a3 >"$work/pci-nocam/0000:02:00.0/device"
 
 # A modprobe that records its arguments, one call a line, and loads applespi into the fake
 # input list (as the real driver registers "Apple SPI Keyboard") unless told it never comes.
@@ -279,6 +286,106 @@ grep -q 'ln -sfn "$rule" "$link"' "$REPO/debs/recipes/kaizian-macbook8-1-speaker
   grep -q 'if macbook81; then' "$REPO/debs/recipes/kaizian-macbook8-1-speakers-dkms/debian/postinst" && r=yes || r=no
 is "postinst: the WirePlumber rule is linked in on the model alone" yes "$r"
 
+# ---- the FaceTime HD camera ---------------------------------------------------------------------
+# camera <machine> <dmi> <pci> [args]: the installer on a scratch system (firmware, modprobe.d and
+# unit folders, a video4linux class whose node facetimehd drives once modprobe loads it).
+cam_stubs=$work/cam-stubs; mkdir -p "$cam_stubs"
+cp "$stubs/sudo" "$stubs/systemctl" "$stubs/kaizian-pkg-add" "$cam_stubs/"
+cat >"$cam_stubs/modprobe" <<'EOF'
+#!/bin/sh
+echo "modprobe $*" >>"$KZ_TEST_LOG"
+if [ "$*" = facetimehd ] && [ -z "${KZ_TEST_NO_CAMERA:-}" ]; then
+  mkdir -p "$KZ_TEST_V4L/video0/device" "$KZ_TEST_V4L/drivers/facetimehd"
+  ln -sfn "$KZ_TEST_V4L/drivers/facetimehd" "$KZ_TEST_V4L/video0/device/driver"
+fi
+exit 0
+EOF
+printf '#!/bin/sh\n[ -e "$KZ_TEST_PKG" ] && printf "ii "\nexit 0\n' >"$cam_stubs/dpkg-query"
+chmod +x "$cam_stubs"/*
+camera() {
+  local m=$work/cam-$1 dmi=$2 pcis=$3; shift 3
+  mkdir -p "$m/v4l"
+  : >"$KZ_TEST_LOG"
+  PATH=$cam_stubs:$REPO/base/bin:/usr/bin:/bin KZ_TEST_V4L=$m/v4l KZ_TEST_PKG=$m/pkg-installed \
+    KAIZIAN_DMI_PRODUCT_NAME=$work/$dmi KAIZIAN_PCI_DEVICES_PATH=$work/$pcis \
+    KAIZIAN_FACETIMEHD_FIRMWARE_DIR=$m/firmware KAIZIAN_MODPROBE_DIR=$m/modprobe.d \
+    KAIZIAN_SYSTEMD_SYSTEM_DIR=$m/units KAIZIAN_V4L_CLASS_PATH=$m/v4l KAIZIAN_FACETIMEHD_PAUSE=0 \
+    bash "$REPO/base/bin/kaizian-install-camera-facetimehd" "$@" >"$m/out" 2>&1
+  echo "exit $?"
+}
+is "camera: refused on another machine" "exit 1" "$(camera other dmi-other pci-cam)"
+grep -q 'MacBook8,1) alone' "$work/cam-other/out" && [[ ! -e $work/cam-other/firmware && -z $(calls) ]] && r=yes || r=no
+is "camera: another machine, nothing downloaded, written or installed" yes "$r"
+is "camera: refused without the camera" "exit 1" "$(camera nocam dmi-mb81 pci-nocam)"
+is "camera: --check, not set up" "exit 1" "$(camera mb dmi-mb81 pci-cam --check)"
+is "camera: a wrong argument" "exit 2" "$(camera mb dmi-mb81 pci-cam --nonsense)"
+# fake_update <file> <KiB of each stream>: an "update" with other bytes where Apple's driver chunks
+# are. A stream shorter than its range ends in zero padding, which xz reads as stream padding
+# (both ranges are a multiple of four bytes long); a longer one is cut off.
+fake_update() {
+  local r
+  truncate -s 708000000 "$1"
+  for r in 699186570-703316225 703316242-707986973; do
+    head -c "$(($2 * 1024))" /dev/urandom | xz -0 >"$work/stream.xz"
+    dd if="$work/stream.xz" of="$1" bs=1M seek="${r%-*}" oflag=seek_bytes conv=notrunc status=none
+  done
+}
+fake_update "$work/cut.dmg" 5000
+r=$(KAIZIAN_FACETIMEHD_UPDATE_URL=file://$work/cut.dmg camera cut dmi-mb81 pci-cam)
+is "camera: a range that is not a whole xz stream is refused" \
+  "exit 1|kaizian-install-camera-facetimehd: Apple's update did not decode: the update or its layout changed" "$r|$(tail -n1 "$work/cam-cut/out")"
+fake_update "$work/other.dmg" 600
+r=$(KAIZIAN_FACETIMEHD_UPDATE_URL=file://$work/other.dmg camera fake dmi-mb81 pci-cam)
+is "camera: a driver that is not Apple's 10.12.6 one is refused" "exit 1|kaizian-install-camera-facetimehd: Apple's camera driver is not the expected one (checksum)" \
+  "$r|$(tail -n1 "$work/cam-fake/out")"
+[[ ! -e $work/cam-fake/firmware && ! -e $work/cam-fake/modprobe.d && -z $(calls) ]] && r=yes || r=no
+is "camera: and nothing is written or installed" yes "$r"
+rm -f "$work/cut.dmg" "$work/other.dmg"
+if [[ ${KZ_TEST_NETWORK:-} == 1 ]]; then
+  r=$(camera net dmi-mb81 pci-cam)
+  is "camera (network): set up from Apple's update" "exit 0" "$r"
+  [[ $r == "exit 0" ]] || sed 's/^/      /' "$work/cam-net/out" >&2
+  (cd "$work/cam-net/firmware" 2>/dev/null && sha256sum firmware.bin 1675_01XX.dat | cut -c1-64 | paste -sd' ') >"$work/sums"
+  is "camera (network): firmware 5.60.0 and the MacBook8,1's sensor file" \
+    "240ef2e991f1d089d8228ce11d92b66bfa4b3d7289ec4fee228b64a713024330 b7a38aef2755721bb28c92d84a15654b17e9fb3b0a0f088a384a981fc8fe16d6" "$(cat "$work/sums")"
+  is "camera (network): all eleven sensor files" 11 "$(find "$work/cam-net/firmware" -name '*_01XX.dat' | wc -l)"
+  is "camera (network): bdc_pci kept out, the driver installed and loaded" \
+    "kaizian-pkg-add kaizian-facetimehd-dkms|systemctl daemon-reload|modprobe -r bdc_pci|modprobe facetimehd" "$(calls)"
+  grep -qx 'blacklist bdc_pci' "$work/cam-net/modprobe.d/kaizian-facetimehd.conf" && r=yes || r=no
+  is "camera (network): the blacklist" yes "$r"
+  is "camera (network): the hibernation guard on the three hibernating units" 3 \
+    "$(grep -l 'kaizian-system-sleep-facetimehd pre' "$work"/cam-net/units/systemd-*.service.d/20-kaizian-facetimehd.conf | wc -l)"
+  touch "$work/cam-net/pkg-installed"
+  is "camera (network): --check, set up" "exit 0" "$(camera net dmi-mb81 pci-cam --check)"
+  is "camera (network): a second run downloads nothing" "exit 0" "$(camera net dmi-mb81 pci-cam)"
+  grep -q 'already in place' "$work/cam-net/out" && r=yes || r=no
+  is "camera (network): it says the firmware is in place" yes "$r"
+else
+  echo "skip  the camera's firmware from Apple's update (KZ_TEST_NETWORK=1 runs it)"
+fi
+
+# The hibernation guard: refuses while an app holds the camera, brings back only what it unloaded.
+fthd_sleep() { # <machine> <module loaded: yes|no> <modprobe -r fails: yes|no> <step>
+  local m=$work/fs-$1
+  mkdir -p "$m/run" "$m/proc/42/fd"
+  [[ $2 == yes ]] && mkdir -p "$m/module" || rm -rf "$m/module"
+  echo cheese >"$m/proc/42/comm"; ln -sfn /dev/video0 "$m/proc/42/fd/7"
+  printf '#!/bin/sh\necho "modprobe $*" >>"$KZ_TEST_LOG"\n[ "$1" = -r ] && [ "%s" = yes ] && exit 1\nexit 0\n' "$3" >"$m/modprobe"
+  chmod +x "$m/modprobe"
+  : >"$KZ_TEST_LOG"
+  PATH=$m:$stubs:$REPO/base/bin:/usr/bin:/bin KAIZIAN_FACETIMEHD_MODULE=$m/module KAIZIAN_FACETIMEHD_PROC=$m/proc \
+    KAIZIAN_FACETIMEHD_PCI=$work/pci-cam KAIZIAN_FACETIMEHD_RUN=$m/run KAIZIAN_FACETIMEHD_PROBE_WAIT=0 \
+    bash "$REPO/base/bin/kaizian-system-sleep-facetimehd" "$4" >"$m/out" 2>&1
+  echo "exit $?|$(calls)"
+}
+is "camera sleep: no driver loaded, nothing to do" "exit 0|" "$(fthd_sleep a no no pre)"
+is "camera sleep: nothing unloaded, nothing loaded after" "exit 0|" "$(fthd_sleep a no no post)"
+is "camera sleep: the driver goes out before hibernating" "exit 0|modprobe -r facetimehd" "$(fthd_sleep b yes no pre)"
+is "camera sleep: and comes back after" "exit 0|modprobe facetimehd" "$(fthd_sleep b yes no post)"
+is "camera sleep: the camera in use cancels the hibernation" "exit 1|modprobe -r facetimehd" "$(fthd_sleep c yes yes pre)"
+grep -q 'in use by cheese' "$work/fs-c/out" && r=yes || r=no
+is "camera sleep: and names the app" yes "$r"
+
 # ---- detectors ---------------------------------------------------------------------------------
 KAIZIAN_DMI_PRODUCT_NAME=$work/dmi-mb81 bash "$REPO/base/bin/kaizian-hw-macbook8-1" && r=yes || r=no
 is "kaizian-hw-macbook8-1 on the model" yes "$r"
@@ -287,9 +394,6 @@ for d in dmi-other dmi-near no-such-file; do
   KAIZIAN_DMI_PRODUCT_NAME=$work/$d bash "$REPO/base/bin/kaizian-hw-macbook8-1" && r=yes || r=no
   is "kaizian-hw-macbook8-1 refuses $d" no "$r"
 done
-mkdir -p "$work/pci-cam/0000:02:00.0" "$work/pci-nocam/0000:02:00.0"
-echo 0x14e4 >"$work/pci-cam/0000:02:00.0/vendor"; echo 0x1570 >"$work/pci-cam/0000:02:00.0/device"
-echo 0x14e4 >"$work/pci-nocam/0000:02:00.0/vendor"; echo 0x43a3 >"$work/pci-nocam/0000:02:00.0/device"
 KAIZIAN_PCI_DEVICES_PATH=$work/pci-cam bash "$REPO/base/bin/kaizian-hw-facetimehd" && r=yes || r=no
 is "kaizian-hw-facetimehd finds 14e4:1570" yes "$r"
 KAIZIAN_PCI_DEVICES_PATH=$work/pci-nocam bash "$REPO/base/bin/kaizian-hw-facetimehd" && r=yes || r=no

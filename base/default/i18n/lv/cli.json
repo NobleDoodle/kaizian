@@ -421,5 +421,9 @@
   "windowsVm.proceed": "Turpināt ar šo konfigurāciju?",
   "windowsVm.ramHeader": "Cik daudz RAM atvēlēt Windows VM?",
   "windowsVm.usernameHeader": "Ievadi Windows lietotājvārdu:",
-  "windowsVm.usernamePlaceholder": "Lietotājvārds (nospied Enter, lai izmantotu noklusējuma vērtību: %1)"
+  "windowsVm.usernamePlaceholder": "Lietotājvārds (nospied Enter, lai izmantotu noklusējuma vērtību: %1)",
+  "macbook81.speakersReady": "MacBook skaļruņi ir gatavi",
+  "macbook81.speakersReadyBody": "To draiveris ir instalēts. Restartējiet, lai tos dzirdētu.",
+  "facetimehd.hibernateCancelled": "Hibernācija atcelta",
+  "facetimehd.hibernateCancelledBody": "Aizveriet lietotni, kas izmanto kameru, un mēģiniet vēlreiz: kameras draiveris iesaldē hibernāciju, kamēr kamera tiek lietota."
 }

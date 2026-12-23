@@ -660,6 +660,10 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.camera-facetimehd": {
+    "label": "FaceTime ক্যামেরা",
+    "description": "এই MacBook-এর ক্যামেরার জন্য Apple-এর ফার্মওয়্যার ও ড্রাইভার"
+  },
   "install.browser.chromium": {
     "label": "Chromium"
   },

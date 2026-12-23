@@ -660,6 +660,10 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.camera-facetimehd": {
+    "label": "Kamera FaceTime",
+    "description": "Appleov firmver i upravljački program za kameru ovog MacBooka"
+  },
   "install.browser.chromium": {
     "label": "Chromium"
   },

@@ -421,5 +421,9 @@
   "windowsVm.proceed": "Pokračovat s touto konfigurací?",
   "windowsVm.ramHeader": "Kolik RAM chcete přidělit Windows VM?",
   "windowsVm.usernameHeader": "Zadejte uživatelské jméno Windows:",
-  "windowsVm.usernamePlaceholder": "Uživatelské jméno (Enter pro výchozí: %1)"
+  "windowsVm.usernamePlaceholder": "Uživatelské jméno (Enter pro výchozí: %1)",
+  "macbook81.speakersReady": "Reproduktory MacBooku jsou připraveny",
+  "macbook81.speakersReadyBody": "Jejich ovladač je nainstalován. Restartujte, abyste je slyšeli.",
+  "facetimehd.hibernateCancelled": "Hibernace zrušena",
+  "facetimehd.hibernateCancelledBody": "Zavřete aplikaci, která používá kameru, a zkuste to znovu: ovladač kamery při jejím používání zablokuje hibernaci."
 }

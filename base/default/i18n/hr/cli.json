@@ -421,5 +421,9 @@
   "windowsVm.proceed": "Nastaviti s ovom konfiguracijom?",
   "windowsVm.ramHeader": "Koliko RAM-a želite dodijeliti Windows VM-u?",
   "windowsVm.usernameHeader": "Unesite Windows korisničko ime:",
-  "windowsVm.usernamePlaceholder": "Korisničko ime (pritisnite Enter za zadanu vrijednost: %1)"
+  "windowsVm.usernamePlaceholder": "Korisničko ime (pritisnite Enter za zadanu vrijednost: %1)",
+  "macbook81.speakersReady": "Zvučnici MacBooka su spremni",
+  "macbook81.speakersReadyBody": "Njihov upravljački program je instaliran. Ponovno pokrenite da biste ih čuli.",
+  "facetimehd.hibernateCancelled": "Hibernacija je otkazana",
+  "facetimehd.hibernateCancelledBody": "Zatvorite aplikaciju koja koristi kameru i pokušajte ponovno: upravljački program kamere blokira hibernaciju dok se ona koristi."
 }

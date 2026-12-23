@@ -414,5 +414,9 @@
   "windowsVm.proceed": "এই কনফিগারেশন নিয়ে এগোবেন?",
   "windowsVm.ramHeader": "Windows VM-এর জন্য কত RAM বরাদ্দ করতে চান?",
   "windowsVm.usernameHeader": "Windows ব্যবহারকারীর নাম দিন:",
-  "windowsVm.usernamePlaceholder": "ব্যবহারকারীর নাম (ডিফল্ট ব্যবহার করতে এন্টার চাপুন: %1)"
+  "windowsVm.usernamePlaceholder": "ব্যবহারকারীর নাম (ডিফল্ট ব্যবহার করতে এন্টার চাপুন: %1)",
+  "macbook81.speakersReady": "MacBook স্পিকার প্রস্তুত",
+  "macbook81.speakersReadyBody": "এদের ড্রাইভার ইনস্টল হয়েছে। শুনতে রিস্টার্ট করুন।",
+  "facetimehd.hibernateCancelled": "হাইবারনেশন বাতিল হয়েছে",
+  "facetimehd.hibernateCancelledBody": "ক্যামেরা ব্যবহার করা অ্যাপটি বন্ধ করে আবার চেষ্টা করুন: ক্যামেরা চালু থাকলে এর ড্রাইভার হাইবারনেশন আটকে দেয়।"
 }

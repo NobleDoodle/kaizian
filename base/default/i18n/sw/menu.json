@@ -660,6 +660,10 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.camera-facetimehd": {
+    "label": "Kamera ya FaceTime",
+    "description": "Firmware ya Apple na kiendeshaji cha kamera ya MacBook hii"
+  },
   "install.browser.chromium": {
     "label": "Chromium"
   },

@@ -660,6 +660,10 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.camera-facetimehd": {
+    "label": "Camera FaceTime",
+    "description": "Firmware-ul Apple și driverul pentru camera acestui MacBook"
+  },
   "install.browser.chromium": {
     "label": "Chromium"
   },

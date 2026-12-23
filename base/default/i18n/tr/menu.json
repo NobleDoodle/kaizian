@@ -660,6 +660,10 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.camera-facetimehd": {
+    "label": "FaceTime Kamerası",
+    "description": "Bu MacBook’un kamerası için Apple’ın donanım yazılımı ve sürücüsü"
+  },
   "install.browser.chromium": {
     "label": "Chromium"
   },

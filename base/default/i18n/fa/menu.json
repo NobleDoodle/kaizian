@@ -660,6 +660,10 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.camera-facetimehd": {
+    "label": "دوربین FaceTime",
+    "description": "سفت‌افزار Apple و درایور دوربین این MacBook"
+  },
   "install.browser.chromium": {
     "label": "Chromium"
   },

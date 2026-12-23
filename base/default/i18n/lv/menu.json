@@ -660,6 +660,10 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.camera-facetimehd": {
+    "label": "FaceTime kamera",
+    "description": "Apple aparātprogrammatūra un šī MacBook kameras draiveris"
+  },
   "install.browser.chromium": {
     "label": "Chromium"
   },

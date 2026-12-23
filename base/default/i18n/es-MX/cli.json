@@ -421,5 +421,9 @@
   "windowsVm.proceed": "¿Continuar con esta configuración?",
   "windowsVm.ramHeader": "¿Cuánta RAM quieres asignar a la VM de Windows?",
   "windowsVm.usernameHeader": "Ingresa el nombre de usuario de Windows:",
-  "windowsVm.usernamePlaceholder": "Nombre de usuario (presiona Enter para usar el predeterminado: %1)"
+  "windowsVm.usernamePlaceholder": "Nombre de usuario (presiona Enter para usar el predeterminado: %1)",
+  "macbook81.speakersReady": "Bocinas de la MacBook listas",
+  "macbook81.speakersReadyBody": "Su controlador está instalado. Reinicia para escucharlas.",
+  "facetimehd.hibernateCancelled": "Hibernación cancelada",
+  "facetimehd.hibernateCancelledBody": "Cierra la app que usa la cámara e inténtalo de nuevo: el controlador de la cámara bloquea la hibernación mientras está en uso."
 }

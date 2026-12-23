@@ -660,6 +660,10 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.camera-facetimehd": {
+    "label": "FaceTime کیمرا",
+    "description": "اس MacBook کے کیمرے کے لیے Apple کا فرم ویئر اور ڈرائیور"
+  },
   "install.browser.chromium": {
     "label": "Chromium"
   },

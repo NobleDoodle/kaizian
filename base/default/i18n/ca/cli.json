@@ -421,5 +421,9 @@
   "windowsVm.proceed": "Voleu continuar amb aquesta configuració?",
   "windowsVm.ramHeader": "Quanta RAM voleu assignar a la VM de Windows?",
   "windowsVm.usernameHeader": "Introduïu el nom d'usuari de Windows:",
-  "windowsVm.usernamePlaceholder": "Nom d'usuari (premeu Enter per usar el valor per defecte: %1)"
+  "windowsVm.usernamePlaceholder": "Nom d'usuari (premeu Enter per usar el valor per defecte: %1)",
+  "macbook81.speakersReady": "Altaveus del MacBook a punt",
+  "macbook81.speakersReadyBody": "El seu controlador està instal·lat. Reinicieu per sentir-los.",
+  "facetimehd.hibernateCancelled": "S’ha cancel·lat la hibernació",
+  "facetimehd.hibernateCancelledBody": "Tanqueu l’aplicació que fa servir la càmera i torneu-ho a provar: el controlador de la càmera bloqueja la hibernació mentre s’utilitza."
 }

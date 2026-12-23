@@ -407,5 +407,9 @@
   "windowsVm.proceed": "이 설정으로 진행하시겠습니까?",
   "windowsVm.ramHeader": "Windows VM에 RAM을 얼마나 할당하시겠습니까?",
   "windowsVm.usernameHeader": "Windows 사용자 이름 입력:",
-  "windowsVm.usernamePlaceholder": "사용자 이름 (Enter를 누르면 기본값 사용: %1)"
+  "windowsVm.usernamePlaceholder": "사용자 이름 (Enter를 누르면 기본값 사용: %1)",
+  "macbook81.speakersReady": "MacBook 스피커 준비 완료",
+  "macbook81.speakersReadyBody": "드라이버가 설치되었습니다. 다시 시작하면 소리가 납니다.",
+  "facetimehd.hibernateCancelled": "최대 절전 모드 취소됨",
+  "facetimehd.hibernateCancelledBody": "카메라를 사용하는 앱을 닫은 뒤 다시 시도하세요. 카메라를 사용하는 동안에는 카메라 드라이버가 최대 절전 모드를 멈추게 합니다."
 }

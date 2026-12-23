@@ -414,5 +414,9 @@
   "windowsVm.proceed": "Mit dieser Konfiguration fortfahren?",
   "windowsVm.ramHeader": "Wie viel RAM soll der Windows VM zugewiesen werden?",
   "windowsVm.usernameHeader": "Windows-Benutzernamen eingeben:",
-  "windowsVm.usernamePlaceholder": "Benutzername (Enter drücken für Standardwert: %1)"
+  "windowsVm.usernamePlaceholder": "Benutzername (Enter drücken für Standardwert: %1)",
+  "macbook81.speakersReady": "MacBook-Lautsprecher bereit",
+  "macbook81.speakersReadyBody": "Ihr Treiber ist installiert. Starte neu, um sie zu hören.",
+  "facetimehd.hibernateCancelled": "Ruhezustand abgebrochen",
+  "facetimehd.hibernateCancelledBody": "Schließe die App, die die Kamera verwendet, und versuche es erneut: Der Kameratreiber blockiert den Ruhezustand, solange die Kamera benutzt wird."
 }

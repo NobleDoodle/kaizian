@@ -414,5 +414,9 @@
   "windowsVm.proceed": "Bu yapılandırmayla devam edilsin mi?",
   "windowsVm.ramHeader": "Windows VM için ne kadar RAM ayrılsın?",
   "windowsVm.usernameHeader": "Windows kullanıcı adını girin:",
-  "windowsVm.usernamePlaceholder": "Kullanıcı adı (Varsayılanı kullanmak için Enter'a basın: %1)"
+  "windowsVm.usernamePlaceholder": "Kullanıcı adı (Varsayılanı kullanmak için Enter'a basın: %1)",
+  "macbook81.speakersReady": "MacBook hoparlörleri hazır",
+  "macbook81.speakersReadyBody": "Sürücüleri yüklendi. Duymak için yeniden başlatın.",
+  "facetimehd.hibernateCancelled": "Hazırda bekletme iptal edildi",
+  "facetimehd.hibernateCancelledBody": "Kamerayı kullanan uygulamayı kapatıp yeniden deneyin: kamera kullanımdayken sürücüsü hazırda bekletmeyi kilitler."
 }

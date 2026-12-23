@@ -660,6 +660,10 @@
   "install.windows": {
     "label": "Windows"
   },
+  "install.camera-facetimehd": {
+    "label": "Kamera FaceTime",
+    "description": "Firmware od Applu a ovladač pro kameru tohoto MacBooku"
+  },
   "install.browser.chromium": {
     "label": "Chromium"
   },

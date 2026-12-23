@@ -435,5 +435,9 @@
   "windowsVm.proceed": "Ar aghaidh leis an gcumraíocht seo?",
   "windowsVm.ramHeader": "Cé mhéad RAM ar mhaith leat a leithdháileadh do VM Windows?",
   "windowsVm.usernameHeader": "Iontráil ainm úsáideora Windows:",
-  "windowsVm.usernamePlaceholder": "Ainm úsáideora (Brúigh enter chun an réamhshocrú a úsáid: %1)"
+  "windowsVm.usernamePlaceholder": "Ainm úsáideora (Brúigh enter chun an réamhshocrú a úsáid: %1)",
+  "macbook81.speakersReady": "Tá callairí an MacBook réidh",
+  "macbook81.speakersReadyBody": "Tá a dtiománaí suiteáilte. Atosaigh chun iad a chloisteáil.",
+  "facetimehd.hibernateCancelled": "Cuireadh an geimhriú ar ceal",
+  "facetimehd.hibernateCancelledBody": "Dún an aip atá ag úsáid an cheamara agus bain triail eile as: cuireann tiománaí an cheamara an geimhriú i bhfostú fad atá sé in úsáid."
 }
