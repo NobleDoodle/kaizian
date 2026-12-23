@@ -178,7 +178,7 @@
 
         <div class="tip">
           <h3>Make a shortcut your own</h3>
-          <p>Keybindings are edited in Settings &rsaquo; Keyboard &rsaquo; Bindings, or by hand in <code>~/.config/hypr/bindings.lua</code>. Unbind a default before giving its keys a new job:</p>
+          <p>Keybindings are edited in Settings &rsaquo; Keyboard &rsaquo; Keybindings, or by hand in <code>~/.config/hypr/bindings.lua</code>. Unbind a default before giving its keys a new job:</p>
 <pre><code>hl.unbind("SUPER + SHIFT + B")
 o.bind("SUPER + SHIFT + B", "Browser", "kaizian-launch-browser")</code></pre>
         </div>
@@ -230,26 +230,87 @@ o.bind("SUPER + SHIFT + B", "Browser", "kaizian-launch-browser")</code></pre>
       <div class="container">
         <div class="section-header">
           <div class="section-kicker">Settings</div>
-          <h2>Where everything lives</h2>
-          <p>Open Settings from the app launcher: tap <kbd>Super</kbd> and type <em>Settings</em>. The search box at the top finds any option by name.</p>
+          <h2>A walk through Settings</h2>
+          <p>Open Settings from the app launcher: tap <kbd>Super</kbd> and type <em>Settings</em>. Everything Kaizian lets you change is here, in one window, and almost all of it takes effect the moment you change it.</p>
         </div>
-        <div class="story-grid">
-          <article class="story-card">
-            <span class="story-kanji">Experience</span>
-            <h3>How it looks and feels</h3>
-            <p><strong>System Layout</strong>, <strong>Appearance</strong> (theme, icons, Theme Sync, font, wallpaper), <strong>Lock screen</strong>, <strong>Effects</strong>, <strong>Bar</strong>, <strong>Windows</strong>, <strong>Workspaces</strong>, <strong>Keyboard</strong>, <strong>Mouse &amp; touchpad</strong>, <strong>Sound</strong> and <strong>Displays</strong>.</p>
-          </article>
-          <article class="story-card">
-            <span class="story-kanji">System</span>
-            <h3>The machine itself</h3>
-            <p><strong>Network</strong>, <strong>Bluetooth</strong>, <strong>Power</strong>, <strong>Idle</strong>, <strong>Security</strong> (fingerprint, password), <strong>Storage</strong> (disks and snapshots), <strong>Processes</strong>, <strong>Date &amp; Time</strong> and <strong>About</strong>.</p>
-          </article>
-          <article class="story-card">
-            <span class="story-kanji">Apps &amp; Packages</span>
-            <h3>What you run</h3>
-            <p><strong>Default Apps</strong>, <strong>Apps</strong>, <strong>Packages</strong>, <strong>Plugins</strong>, <strong>Usage</strong>, and <strong>Configs</strong> for Herdr, tmux and Neovim.</p>
+
+        <ol class="steps">
+          <li><strong>The sidebar.</strong> Every page is on screen at once, grouped under <em>Experience</em>, <em>System</em> and <em>Apps &amp; Packages</em>. An item with more than one page, such as Appearance, shows its pages indented beneath it while it is open.</li>
+          <li><strong>Search.</strong> The search box at the top of the sidebar finds any setting by name, on any page. Press <kbd>/</kbd> or <kbd>Ctrl</kbd> <kbd>F</kbd> to jump to it.</li>
+          <li><strong>Changed settings.</strong> A setting you have changed from its default is marked, and <kbd>Backspace</kbd> puts it back. The top of the window counts what this window has changed, and <strong>Undo all</strong> (or <kbd>Ctrl</kbd> <kbd>Backspace</kbd>) puts every one of them back after asking.</li>
+        </ol>
+
+        <div class="key-grid settings-keys">
+          <article class="key-card">
+            <h3>Settings from the keyboard</h3>
+            <dl>
+              <dt><kbd>&uarr;</kbd> <kbd>&darr;</kbd> <span>or j k</span></dt><dd>Move between settings</dd>
+              <dt><kbd>&larr;</kbd> <kbd>&rarr;</kbd> <span>or h l</span></dt><dd>Change the value: a choice, a slider, a switch</dd>
+              <dt><kbd>Enter</kbd> <span>or Space</span></dt><dd>Press a button, open a list</dd>
+              <dt><kbd>Alt</kbd> <kbd>&uarr;</kbd> <kbd>&darr;</kbd></dt><dd>Previous or next page</dd>
+              <dt><kbd>Tab</kbd></dt><dd>Between the sidebar and the page</dd>
+              <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>First or last setting</dd>
+              <dt><kbd>Backspace</kbd></dt><dd>Back to the default</dd>
+              <dt><kbd>Esc</kbd></dt><dd>Close Settings</dd>
+            </dl>
           </article>
         </div>
+
+        <h3 class="walk-heading">Page by page</h3>
+        <div class="table-wrap">
+          <table class="defaults walk">
+            <thead><tr><th>Page</th><th>What you'll find there</th></tr></thead>
+            <tbody>
+              <tr><td>Overview</td><td>Anything that needs your attention, and whether a Kaizian update is waiting.</td></tr>
+              <tr><td>Network</td><td>The connection you're on: addresses, signal, speed and the router's ping. The Wi-Fi band, the <strong>DNS provider</strong>, and the hosts file for names you want resolved on this computer.</td></tr>
+              <tr><td>Bluetooth</td><td>Connected, paired and nearby devices, and whether other devices can find this one.</td></tr>
+
+              <tr><th colspan="2" class="group">Experience</th></tr>
+              <tr><td>System Layout</td><td>The eight layouts, plus any you save from your own setup. Below them: <strong>Window mode</strong> (tiling, floating or scrolling), the bar's style and size, and the dock: its edge, style, when it hides, icon size and launcher button.</td></tr>
+              <tr><td>Appearance &rsaquo; Theme</td><td>Every theme as a picture; pick one and the whole desktop follows. <strong>Theme Maker</strong> designs a theme of your own from a picture or by hand.</td></tr>
+              <tr><td>Appearance &rsaquo; Icons</td><td>The icon set, where folders take their color from, rounded covers for apps the set has no icon for, and <strong>Draw the icons again</strong> after installing apps.</td></tr>
+              <tr><td>Appearance &rsaquo; Theme Sync</td><td>Which apps follow your theme: GTK and GNOME apps, Dark Reader, Firefox-family browsers and Vivaldi, Flatpak apps, Thunderbird, Vesktop and Pear Desktop. <strong>Synchronize everything again</strong> for an app that missed a change, and an offer to restart apps that only take a theme when they start.</td></tr>
+              <tr><td>Appearance &rsaquo; Font</td><td>The font, and one text size for the desktop, GTK apps and terminals together.</td></tr>
+              <tr><td>Appearance &rsaquo; Wallpaper</td><td>The backgrounds that come with your theme. <strong>Add wallpaper</strong> puts a picture of your own beside them.</td></tr>
+              <tr><td>Appearance &rsaquo; Branding</td><td>The art on the screensaver and in the About screen: edit the text or use a picture.</td></tr>
+              <tr><td>Lockscreen &rsaquo; Design</td><td>The lock screen's design, with a preview, favorites, designs that take turns, and <strong>Lock now</strong> to try it. Browse every design, or make your own in the visual designer, the code editor or from a video clip.</td></tr>
+              <tr><td>Lockscreen &rsaquo; Look &amp; Unlock</td><td>The clock, wallpaper blur and dim, size, reduced motion, your profile picture and an owner message for whoever finds the computer. How the lock screen leaves when you unlock, and what the password field shows.</td></tr>
+              <tr><td>Lockscreen &rsaquo; Screen &amp; Security</td><td>When the display blanks, power and media buttons, which monitor asks for the password. Notices of failed attempts, unlocking with a security key or a fingerprint, and locking when the key is removed.</td></tr>
+              <tr><td>Lockscreen &rsaquo; Boot &amp; More</td><td>The disk unlock screen at startup: its design, its clock, and whether it follows theme changes. Changing it asks for your password and takes about a minute.</td></tr>
+              <tr><td>Effects</td><td>Animations, the bar's background (transparent, gradient or solid), blur, window shadows and the glow around the focused window.</td></tr>
+              <tr><td>Bar &rsaquo; Bar</td><td>Where the bar sits and how it looks, which widgets are on its left, center and right (move them between sections, or add spacers), and where the Kaizian menu opens.</td></tr>
+              <tr><td>Bar &rsaquo; Pocket</td><td>Widgets and app icons tucked away behind the pocket's mark, to keep the bar quiet.</td></tr>
+              <tr><td>Windows &rsaquo; General</td><td>Gaps, borders and rounded corners; title bars and their buttons; snapping; <strong>zones</strong> (snap to halves and quarters with <kbd>Super</kbd> and the arrows, or by dragging to a screen edge); Alt-Tab; opacity and dimming; animation speed.</td></tr>
+              <tr><td>Windows &rsaquo; Layout</td><td>How tiling arranges windows: dwindle, master or scrolling columns, each with its own options.</td></tr>
+              <tr><td>Windows &rsaquo; Groups</td><td>The tab strip on grouped windows.</td></tr>
+              <tr><td>Workspaces</td><td>Which workspace each app opens on and whether it starts at login. Each workspace's name, display, layout, and whether it stays in the bar when empty.</td></tr>
+              <tr><td>Keyboard &rsaquo; Keyboard</td><td>Layouts and variants, which of the Kaizian menu and the runner a tap of <kbd>Super</kbd> opens, key repeat, Num Lock at login, and settings for one keyboard only.</td></tr>
+              <tr><td>Keyboard &rsaquo; Keybindings</td><td>Every binding, searchable, and a form to add your own.</td></tr>
+              <tr><td>Keyboard &rsaquo; Compose Keys</td><td>Your own compose sequences, for characters your keyboard lacks.</td></tr>
+              <tr><td>Mouse &amp; touchpad</td><td>Sensitivity, acceleration and focus follows mouse. For a touchpad: natural scrolling, tap to click, right click, disable while typing, and which way a three-finger swipe moves. Settings for one device only.</td></tr>
+              <tr><td>Sound</td><td>Output and input devices, their volume, and mute.</td></tr>
+              <tr><td>Displays</td><td>Arrange your monitors; for each, resolution, refresh rate, scale, rotation, variable refresh, HDR, mirroring and brightness.</td></tr>
+
+              <tr><th colspan="2" class="group">System</th></tr>
+              <tr><td>Power</td><td>Battery charge and health, and the power profile on battery and plugged in.</td></tr>
+              <tr><td>Idle</td><td>How long before the screensaver starts and the screen locks.</td></tr>
+              <tr><td>Security</td><td>The firewall and the ports open through it, what is listening, and the ways to sign in: fingerprint, security key and the SSH server.</td></tr>
+              <tr><td>Storage</td><td>Each disk: capacity, encryption, activity and health. Mounts, swap, and the list of <strong>snapshots</strong>.</td></tr>
+              <tr><td>Processes</td><td>CPU, memory and load, the busiest processes, and <strong>Force quit</strong> for one that won't close.</td></tr>
+              <tr><td>Date &amp; Time</td><td>Time zone and the system clock.</td></tr>
+              <tr><td>About</td><td>The hardware and software, when the system was last updated, and the <strong>release channel</strong> it updates from.</td></tr>
+
+              <tr><th colspan="2" class="group">Apps &amp; Packages</th></tr>
+              <tr><td>Default Apps</td><td>Browser, file manager, terminal, editor, media player and image viewer. Dictation, and the switch that takes AI off the desktop.</td></tr>
+              <tr><td>Apps</td><td>Every app: where it opens, whether it starts at login, what it's the default for. Make a web app or a terminal app, or uninstall one.</td></tr>
+              <tr><td>Packages</td><td>Updates waiting, and every installed package: what it is, why it's here, what needs it, and removing it.</td></tr>
+              <tr><td>Plugins</td><td>Plugins built into Kaizian and ones you've added from a Git address: turn them on or off, update or remove them.</td></tr>
+              <tr><td>Usage</td><td>How much of your coding agent's limits you've used, when a collector for it is installed.</td></tr>
+              <tr><td>Configs</td><td>The everyday settings for Herdr, tmux and Neovim, and a button to open each one's full config.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Can't find something? Search for it: the search box covers every page. The Herdr, tmux and Neovim pages appear once that app is installed.</p>
       </div>
     </section>
 

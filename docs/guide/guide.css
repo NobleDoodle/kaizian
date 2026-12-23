@@ -136,3 +136,9 @@ table.defaults tr:last-child td { border-bottom: 0; }
   white-space: nowrap;
 }
 .close-hint[hidden] { display: none; }
+
+/* Settings walkthrough */
+.settings-keys { grid-template-columns: minmax(0, 640px); margin-top: 22px; }
+.walk-heading { margin: 40px 0 16px; color: var(--fg-bright); }
+table.walk td:first-child { width: 15em; }
+@media (max-width: 720px) { table.walk td:first-child { white-space: normal; width: auto; } }
