@@ -63,6 +63,13 @@ NOT_A_SETTING = {
     # Picking any boot screen snapshots the lock screen, asks for the password (pkexec) and
     # rebuilds the boot image: on a locked session the prompt waits for ever. By hand.
     ("lockscreen.boot", "Boot screen"): "rebuilds the boot image after a password prompt: by hand",
+    # With a snapshot boot screen in use, its restart and shutdown screen is baked into it: a
+    # new choice rebuilds the boot image too (BootScreen.qml, setBootShutdown).
+    ("lockscreen.boot", "Restart and shutdown"): "rebuilds the boot image after a password prompt: by hand",
+    # When other workspaces have another layout, a new window mode asks whether it goes on every
+    # workspace (askWindowMode): a question a key press can't answer, and every key after it on
+    # the page went to it.
+    ("system-layout", "Window mode"): "asks whether the mode goes on every workspace: by hand",
     # The channel switch runs in a terminal that asks for sudo, and Settings hides itself to
     # hand over to it; a walk that stepped it lost the window and the keyboard.
     ("about", "Release channel"): "switches the update channel in a terminal (sudo), hiding Settings: by hand",
@@ -307,7 +314,12 @@ def keys(name, times):
     ensure_keyboard()
     # 30 ms apart: faster than any key repeat, and every press arrives (all of them in one
     # instant, a third of them never reached the window).
-    run("wtype", *sum([["-k", name, "-s", "30"] for _ in range(times)], []), timeout=10 + times * 0.1)
+    # Each wtype is a keyboard of its own, and Settings takes its keymap as it appears: the first
+    # press then sometimes fell into that switch, so a switch never flipped and a slider ended one
+    # step short (whole pages "failed", and passed by hand). A Shift, which no control acts on,
+    # takes that first moment.
+    run("wtype", "-M", "shift", "-m", "shift", "-s", "80",
+        *sum([["-k", name, "-s", "30"] for _ in range(times)], []), timeout=10 + times * 0.1)
 
 
 def at(rect, fx=0.5, fy=0.5):
